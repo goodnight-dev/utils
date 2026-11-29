@@ -1,6 +1,6 @@
 {
   "name": "@goodnight-dev/node",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Node-platform utilities (filesystem, child processes, PATH) — part of the @goodnight-dev utility suite.",
   "keywords": [
     "utils",
