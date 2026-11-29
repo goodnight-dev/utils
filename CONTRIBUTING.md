@@ -105,7 +105,7 @@ function's code is absent.
 
 ## Development
 
-This is a [pnpm](https://pnpm.io) workspace; Node `>=20` (see `.nvmrc`).
+This is a [pnpm](https://pnpm.io) workspace; Node `>=22` (see `.nvmrc`).
 
 ```sh
 pnpm install        # install + link workspace packages
