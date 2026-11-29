@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // This package compiles against the Node platform. Declare `@types/node`
+    // explicitly: under pnpm's symlinked layout tsc does not reliably
+    // auto-include it for a leaf, and being explicit documents the dependency.
+    "types": ["node"]
+  },
+  "include": ["src", "tsdown.config.ts"]
+}

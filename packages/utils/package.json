@@ -26,6 +26,10 @@
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
     },
+    "./node": {
+      "types": "./dist/node.d.mts",
+      "import": "./dist/node.mjs"
+    },
     "./predicate": {
       "types": "./dist/predicate.d.mts",
       "import": "./dist/predicate.mjs"
@@ -49,6 +53,7 @@
     "build": "tsdown"
   },
   "dependencies": {
+    "@goodnight-dev/node": "workspace:*",
     "@goodnight-dev/predicate": "workspace:*",
     "@goodnight-dev/string": "workspace:*"
   },

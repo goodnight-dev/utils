@@ -27,6 +27,10 @@ async function bundleNamedImport(
     bundle: true,
     write: false,
     format: 'esm',
+    // The umbrella barrel re-exports @goodnight-dev/node, whose functions import
+    // `node:` builtins; bundle for Node so esbuild externalizes them instead of
+    // failing to resolve them while loading the barrel to tree-shake it.
+    platform: 'node',
     treeShaking: true,
     logLevel: 'silent',
   }).catch((cause: unknown) => {
@@ -46,6 +50,7 @@ async function bundleNamedImport(
 const CAPITALIZE_FN = /\bcapitalize\b/;
 const CAMEL_CASE_FN = /\bcamelCase\b/;
 const IS_ASCII_STRING_FN = /\bisAsciiString\b/;
+const FIND_UP_SYNC_FN = /\bfindUpSync\b/;
 // Internal sentinels unique to one function, as a second, independent check.
 const CAPITALIZE_INTERNAL = 'slice(1)';
 const CAMEL_CASE_INTERNAL = 'UNICODE_ALPHANUMERIC_REGEX';
@@ -117,6 +122,17 @@ describe('tree-shaking across packages', () => {
     const bundle = await bundleNamedImport('@goodnight-dev/utils', 'camelCase');
 
     expect(bundle).toMatch(CAMEL_CASE_FN);
+    expect(bundle).not.toMatch(IS_ASCII_STRING_FN);
+  });
+
+  it('umbrella barrel: importing findUpSync excludes the string and predicate packages', async () => {
+    const bundle = await bundleNamedImport(
+      '@goodnight-dev/utils',
+      'findUpSync',
+    );
+
+    expect(bundle).toMatch(FIND_UP_SYNC_FN);
+    expect(bundle).not.toMatch(CAMEL_CASE_FN);
     expect(bundle).not.toMatch(IS_ASCII_STRING_FN);
   });
 });

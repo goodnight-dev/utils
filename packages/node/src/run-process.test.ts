@@ -1,0 +1,97 @@
+import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { describe, expect, it } from 'vitest';
+
+import { runProcess } from './run-process';
+
+// The current Node binary is a guaranteed-present executable; `-e` runs an
+// inline script, so these tests need nothing on PATH but Node itself.
+const NODE = process.execPath;
+
+describe('runProcess', () => {
+  it('captures stdout and a zero exit code', async () => {
+    const outcome = await runProcess(NODE, [
+      '-e',
+      'process.stdout.write("hi")',
+    ]);
+    expect(outcome.code).toBe(0);
+    expect(outcome.stdout.toString()).toBe('hi');
+    expect(outcome.stderr.toString()).toBe('');
+    expect(outcome.timedOut).toBe(false);
+    expect(outcome.spawnError).toBeUndefined();
+  });
+
+  it('captures stderr separately from stdout', async () => {
+    const outcome = await runProcess(NODE, [
+      '-e',
+      'process.stderr.write("boom")',
+    ]);
+    expect(outcome.stdout.toString()).toBe('');
+    expect(outcome.stderr.toString()).toBe('boom');
+  });
+
+  it('reports a non-zero exit code without a spawnError', async () => {
+    const outcome = await runProcess(NODE, ['-e', 'process.exit(3)']);
+    expect(outcome.code).toBe(3);
+    expect(outcome.spawnError).toBeUndefined();
+  });
+
+  it('reports a failed spawn as spawnError, never a rejection', async () => {
+    const outcome = await runProcess('this-command-does-not-exist-xyz', []);
+    expect(outcome.code).toBeNull();
+    expect(outcome.spawnError).toBeDefined();
+    expect(outcome.stdout.length).toBe(0);
+  });
+
+  it('pipes input to stdin', async () => {
+    const outcome = await runProcess(
+      NODE,
+      ['-e', 'process.stdin.pipe(process.stdout)'],
+      { input: 'piped-in' },
+    );
+    expect(outcome.stdout.toString()).toBe('piped-in');
+  });
+
+  it('captures output byte-exact as a Buffer', async () => {
+    const outcome = await runProcess(NODE, [
+      '-e',
+      'process.stdout.write(Buffer.from([0, 1, 2, 255]))',
+    ]);
+    expect([...outcome.stdout]).toEqual([0, 1, 2, 255]);
+  });
+
+  it('merges env onto process.env so the child keeps PATH', async () => {
+    const script =
+      'process.stdout.write((process.env.FOO ?? "") + ":" + (process.env.PATH ? "PATH" : "noPATH"))';
+    const outcome = await runProcess(NODE, ['-e', script], {
+      env: { FOO: 'bar' },
+    });
+    expect(outcome.stdout.toString()).toBe('bar:PATH');
+  });
+
+  it('runs in the given cwd', async () => {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), 'run-process-')));
+    try {
+      const outcome = await runProcess(
+        NODE,
+        ['-e', 'process.stdout.write(process.cwd())'],
+        { cwd: dir },
+      );
+      expect(outcome.stdout.toString()).toBe(dir);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('kills a child that exceeds timeoutMs and sets timedOut', async () => {
+    const outcome = await runProcess(
+      NODE,
+      ['-e', 'setTimeout(() => undefined, 10_000)'],
+      { timeoutMs: 250 },
+    );
+    expect(outcome.timedOut).toBe(true);
+    expect(outcome.code).toBeNull();
+  });
+});
