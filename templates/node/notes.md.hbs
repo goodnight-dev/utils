@@ -1,0 +1,37 @@
+# `{{name}}`
+
+> TODO: one-paragraph summary of what `{{name}}` does and how it defines its
+> edge cases (missing paths, symlinks, platform differences, sync/blocking
+> behavior). This file is repo-only — it is never published to npm.
+
+## Chosen implementation
+
+TODO: paste the chosen implementation and explain _why_ this one — the
+trade-offs that made it win over the alternatives below (correctness, the shape
+of the I/O, platform behavior).
+
+## Alternatives considered
+
+TODO: document the approaches you rejected and why. For a Node utility the axes
+are usually correctness and the shape of the I/O (how many syscalls, whether it
+blocks, how it behaves across platforms) rather than raw CPU — argue those
+structurally. If a path genuinely IS CPU-bound and you make a speed claim, back
+it with a reproducible benchmark over a synthetic fixture (see the
+`fingerprint-dir-sync.*` siblings), and regenerate the harness any time with
+`pnpm new` (answer yes to the benchmark prompt).
+
+## Performance
+
+TODO: if this function makes a CPU performance claim, drop the `pnpm bench` table
+here with an environment stamp. If it is I/O-bound (most of this package),
+replace this with a short structural argument — how many syscalls, how much each
+returns — and say why there is no microbench: timing real filesystem or process
+calls is host noise, not a property of the code (see
+[ADR-0003](../../../docs/adr/0003-substantiating-performance-claims.md)).
+Otherwise delete this section.
+
+## Gotchas
+
+TODO: anything a future reader might trip over — sync/blocking behavior, symlink
+handling, Windows vs POSIX differences, what a missing path returns, resource
+cleanup, etc.
