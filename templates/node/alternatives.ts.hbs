@@ -1,0 +1,17 @@
+// Comparison {{name}} implementations, kept runnable so the benchmark can
+// compare strategies and the parity test can prove which are correct. Repo-only:
+// never re-exported from the barrel, never shipped in `dist`. The chosen
+// implementation lives in `{{dashCase name}}.ts` and is the single source of
+// truth; these exist only for comparison.
+
+/**
+ * TODO: a rejected or comparison alternative, kept runnable for the benchmark.
+ * Name it after the approach and document in `{{dashCase name}}.md` why it lost.
+ * A correct alternative must take the same input and produce identical output to
+ * `{{name}}` across the fixture; a deliberately-wrong one earns a disqualifying
+ * assertion instead (see `fingerprint-dir-sync.alternatives.ts`).
+ */
+export function {{name}}Alternative(): unknown {
+  // TODO: implement the alternative approach.
+  throw new Error('{{name}}Alternative is not implemented yet');
+}

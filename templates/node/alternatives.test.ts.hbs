@@ -1,0 +1,31 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { {{name}}Alternative } from './{{dashCase name}}.alternatives';
+import { {{name}} } from './{{dashCase name}}';
+
+// Correctness is the gate, speed is the table. The chosen implementation is the
+// oracle: a correct alternative reproduces its output across the fixture. A
+// deliberately-wrong variant gets its own disqualifying assertion instead (see
+// fingerprint-dir-sync.alternatives.test.ts).
+describe('{{name}} alternatives', () => {
+  let fixture: string;
+
+  beforeEach(() => {
+    fixture = mkdtempSync(join(tmpdir(), '{{dashCase name}}-'));
+    // TODO: populate `fixture` with the input both implementations run against.
+  });
+
+  afterEach(() => {
+    rmSync(fixture, { recursive: true, force: true });
+  });
+
+  it('{{name}}Alternative matches {{name}} across the fixture', () => {
+    // TODO: expect({{name}}Alternative(fixture)).toBe({{name}}(fixture));
+    expect(typeof {{name}}).toBe('function');
+    expect(typeof {{name}}Alternative).toBe('function');
+  });
+});

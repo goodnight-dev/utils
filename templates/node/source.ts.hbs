@@ -1,0 +1,35 @@
+/**
+ * TODO: one-line summary of what {{name}} does — this renders in the public API
+ * docs, so make it good.
+ *
+ * @returns TODO: describe the return value, and add `@param` lines once {{name}}
+ * has its real signature.
+ *
+ * @example
+ * ```ts
+ * {{name}}(); // => TODO
+ * ```
+ */
+export function {{name}}(): unknown {
+  // TODO: give {{name}} its real signature and implement it. This is a
+  // Node-platform package: build on `node:` builtins only (no third-party
+  // runtime deps), choose sync vs async deliberately (the fs helpers here are
+  // synchronous and named `*Sync`), take options as a single object, and follow
+  // the house style in ./find-up-sync.ts — including a why-not-how comment on
+  // any non-obvious choice.
+  throw new Error('{{name}} is not implemented yet');
+}
+
+// ─── SCAFFOLD CHECKLIST — delete this whole block once every box is ticked ───
+// These markers fail `pnpm lint` on purpose, so `pnpm check` stays red until the
+// function is fully wired up. `pnpm new` already added the barrel export in
+// ./index.ts for you; the rest is yours:
+//   TODO: implement {{name}} above (replace the placeholder signature and the
+//   `throw`).
+//   TODO: cover the edge cases in ./{{dashCase name}}.test.ts — Node helpers are
+//   usually exercised against a temp directory (mkdtemp + afterEach rmSync).
+//   TODO: add {{name}} to the package README's API section.
+//   TODO: run `pnpm changeset` (a new function is a minor bump).
+// The entry-point test (./index.test.ts) is also failing right now: {{name}} is
+// exported but missing from its expected-surface list — add it there too.
+// ─────────────────────────────────────────────────────────────────────────────

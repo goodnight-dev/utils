@@ -67,8 +67,16 @@ function resolveTemplate(pkgDir: string, file: string): string {
     : join(REPO_ROOT, 'templates', 'function', file);
 }
 
-function hasSourceOverride(pkgDir: string): boolean {
-  return existsSync(join(REPO_ROOT, 'templates', pkgDir, 'source.ts.hbs'));
+function sourceTemplateUsesInputType(pkgDir: string): boolean {
+  // A package is "typed" — and so asked for its function's input type — only
+  // when its source override actually interpolates {{inputType}} (as predicate
+  // does). A package with a source override that ignores it (node) is not typed,
+  // so the input-type prompt is skipped.
+  const override = join(REPO_ROOT, 'templates', pkgDir, 'source.ts.hbs');
+  return (
+    existsSync(override) &&
+    readFileSync(override, 'utf8').includes('{{inputType}}')
+  );
 }
 
 function sortByExportName(line: string): string {
@@ -245,7 +253,7 @@ export default function (plop: NodePlopAPI): void {
   // which is not assignable to our answer interfaces — so these predicates take
   // the loose map and narrow it.
   const isTypedPackage = (answers: Record<string, unknown>): boolean =>
-    hasSourceOverride((answers as unknown as FunctionAnswers).pkg);
+    sourceTemplateUsesInputType((answers as unknown as FunctionAnswers).pkg);
   const whenAddingFunction = (answers: Record<string, unknown>): boolean =>
     (answers as unknown as PackageAnswers).addFunction;
 
