@@ -1,0 +1,54 @@
+{
+  "name": "@goodnight-dev/node",
+  "version": "0.0.0",
+  "description": "Node-platform utilities (filesystem, child processes, PATH) — part of the @goodnight-dev utility suite.",
+  "keywords": [
+    "utils",
+    "node",
+    "filesystem",
+    "child-process",
+    "path",
+    "which",
+    "find-up",
+    "typescript",
+    "esm",
+    "tree-shakable"
+  ],
+  "license": "MIT",
+  "author": "Ian Goodnight",
+  "homepage": "https://github.com/goodnight-dev/utils/tree/main/packages/node#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/goodnight-dev/utils.git",
+    "directory": "packages/node"
+  },
+  "bugs": {
+    "url": "https://github.com/goodnight-dev/utils/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "tsdown": "^0.23.7",
+    "typescript": "^6.0.3"
+  }
+}
