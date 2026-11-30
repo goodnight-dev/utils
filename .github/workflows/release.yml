@@ -49,6 +49,14 @@ jobs:
         with:
           version-script: pnpm run version-packages
           publish-script: pnpm run release
+          # release-publish.mjs creates the git tags and GitHub Releases itself
+          # (changeset publish can't drive npm's OIDC handshake, so we publish by
+          # hand). Keep changesets/action from also doing it: it reads the
+          # published set from a CHANGESETS_OUTPUT file our custom script never
+          # writes, so otherwise it logs a red warning for work already done.
+          # Both flags are needed — push-git-tags defaults to true on its own.
+          create-github-releases: false
+          push-git-tags: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # No NODE_AUTH_TOKEN on purpose: setting it (real OR empty) makes npm
