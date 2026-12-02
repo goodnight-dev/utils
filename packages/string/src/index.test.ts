@@ -13,6 +13,7 @@ describe('package entry point', () => {
       'capitalize',
       'kebabCase',
       'snakeCase',
+      'tokenize',
     ]);
   });
 

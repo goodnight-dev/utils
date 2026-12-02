@@ -1,0 +1,107 @@
+export interface TokenizeOptions {
+  /**
+   * What to split on. Matched **literally** — never compiled as a pattern — so a
+   * caller cannot introduce a regular expression, and therefore cannot introduce
+   * a ReDoS vector, through this option. An empty string (`''`) splits into
+   * individual code points. Defaults to runs of whitespace.
+   */
+  separator?: string;
+}
+
+/**
+ * Split a string into an array of non-empty tokens.
+ *
+ * By default, splits on runs of Unicode whitespace: leading, trailing, and
+ * repeated whitespace never produce empty tokens, so an empty or whitespace-only
+ * string yields `[]`. Pass `separator` to split on a literal string instead; it
+ * is matched literally (never as a regular expression), and empty tokens are
+ * still dropped, so splitting `'/usr/local/bin'` on `'/'` gives
+ * `['usr', 'local', 'bin']`. A `''` separator splits into code points without
+ * breaking a surrogate pair.
+ *
+ * Only non-empty tokens are returned. For raw splitting that preserves empty
+ * fields (CSV-style), use `String.prototype.split` directly.
+ *
+ * @param value - The string to split.
+ * @param options - Tokenization options.
+ * @returns The array of non-empty tokens; `[]` when there are none.
+ *
+ * @example
+ * ```ts
+ * tokenize('  foo\tbar\nbaz ') // => ['foo', 'bar', 'baz']
+ * tokenize('') // => []
+ * tokenize('/usr/local/bin', { separator: '/' }) // => ['usr', 'local', 'bin']
+ * tokenize('a,b,,c', { separator: ',' }) // => ['a', 'b', 'c']
+ * tokenize('héllo', { separator: '' }) // => ['h', 'é', 'l', 'l', 'o']
+ * ```
+ */
+export function tokenize(value: string, options?: TokenizeOptions): string[] {
+  const separator = options?.separator;
+
+  if (separator === undefined) {
+    return tokenizeWhitespace(value);
+  }
+
+  if (separator === '') {
+    // `Array.from` iterates by code point, so a surrogate pair stays intact —
+    // unlike `value.split('')`, which would split it into two lone surrogates.
+    // This is code-point granularity: a grapheme cluster (a ZWJ emoji, or a base
+    // letter plus a combining mark) still decomposes into its code points, the
+    // same way the rest of this package treats graphemes.
+    return Array.from(value);
+  }
+
+  // A literal-string split never treats `separator` as a pattern, so there is
+  // no caller-supplied-regex surface here; empty tokens are dropped so leading,
+  // trailing, and repeated separators do not yield `''`.
+  return value.split(separator).filter((token) => token !== '');
+}
+
+/**
+ * Whitespace tokenization: a hand-rolled scan rather than `value.split(/\s+/)`.
+ * The benchmark (see `tokenize.md`) shows the scan is faster, and it removes the
+ * regex entirely. `\s+` was a correct, ReDoS-safe candidate — a single
+ * character class with one quantifier is linear and cannot backtrack — but the
+ * scan wins on speed, so there is no reason to keep even a safe regex.
+ */
+function tokenizeWhitespace(value: string): string[] {
+  const tokens: string[] = [];
+  const length = value.length;
+  let start = -1; // index where the current token began; -1 means "in whitespace"
+
+  for (let i = 0; i < length; i++) {
+    const code = value.charCodeAt(i);
+    // ASCII whitespace (space, tab, the four line breaks) is by far the most
+    // common, so it is tested first; the rare Unicode space separators sit
+    // behind a single `>= 0xa0` guard, letting letters and digits fall through
+    // fast. This set is exactly what the regex `\s` matches.
+    const isWhitespace =
+      code === 32 ||
+      (code >= 9 && code <= 13) ||
+      (code >= 0xa0 &&
+        (code === 0xa0 ||
+          code === 0x1680 ||
+          (code >= 0x2000 && code <= 0x200a) ||
+          code === 0x2028 ||
+          code === 0x2029 ||
+          code === 0x202f ||
+          code === 0x205f ||
+          code === 0x3000 ||
+          code === 0xfeff));
+
+    if (isWhitespace) {
+      if (start !== -1) {
+        tokens.push(value.slice(start, i));
+        start = -1;
+      }
+    } else if (start === -1) {
+      start = i;
+    }
+  }
+
+  if (start !== -1) {
+    tokens.push(value.slice(start, length));
+  }
+
+  return tokens;
+}
