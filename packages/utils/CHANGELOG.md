@@ -1,5 +1,12 @@
 # @goodnight-dev/utils
 
+## 0.5.1
+
+### Patch Changes
+
+- Updated dependencies [6786aad]
+  - @goodnight-dev/string@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes
