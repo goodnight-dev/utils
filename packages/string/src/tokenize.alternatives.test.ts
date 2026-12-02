@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  tokenizeNaiveSpace,
+  tokenizeSplitFilter,
+  tokenizeTrimSplit,
+} from './tokenize.alternatives';
+import { tokenize } from './tokenize';
+import { TOKENIZE_INPUTS } from './string.fixtures';
+
+// Correctness is the gate, speed is the table. The chosen implementation is the
+// oracle: an alternative only earns a place in the benchmark if it produces
+// identical output across the whole corpus. This also keeps the checked-in
+// alternatives from silently bit-rotting.
+describe('tokenize alternatives', () => {
+  const correct = { tokenizeSplitFilter, tokenizeTrimSplit };
+
+  for (const [name, fn] of Object.entries(correct)) {
+    it(`${name} matches tokenize across the corpus`, () => {
+      for (const input of TOKENIZE_INPUTS) {
+        expect(fn(input), input).toStrictEqual(tokenize(input));
+      }
+    });
+  }
+
+  it('tokenizeNaiveSpace is disqualified — it only splits on the space character', () => {
+    // It ignores tab / newline / Unicode whitespace; benchmarked for reference
+    // only, and never a shippable candidate.
+    expect(tokenizeNaiveSpace('a\tb')).not.toStrictEqual(tokenize('a\tb'));
+  });
+});

@@ -28,3 +28,23 @@ export const STRING_INPUTS = [
   // a longer, mixed string to exercise throughput rather than fixed overhead
   `${'lorem ipsum dolor sit amet '.repeat(8)}consecteturAdipiscing-elit`,
 ];
+
+// Whitespace- and separator-shaped inputs for `tokenize`. The STRING_INPUTS
+// corpus above is case-conversion-shaped and exercises few of the whitespace
+// edges (tabs, blank lines, Unicode spaces) that tokenize turns on, so it gets
+// its own corpus per the one-corpus-per-shape rule.
+export const TOKENIZE_INPUTS = [
+  '',
+  '   ',
+  'hello world',
+  '  leading and   trailing  ',
+  'tabs\tand\nnewlines\r\nhere',
+  'multiple   internal    spaces',
+  'single',
+  'unicode nbsp spaces　here',
+  'trailing-newline\n',
+  '\n\nleading blank lines',
+  'punctuation, stays. attached!',
+  // a longer string to exercise throughput rather than fixed overhead
+  `${'lorem ipsum dolor sit amet '.repeat(16)}consectetur`,
+];

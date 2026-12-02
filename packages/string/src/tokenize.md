@@ -1,0 +1,236 @@
+# `tokenize`
+
+> Split a string into an array of non-empty tokens. By default, split on runs of
+> Unicode whitespace, dropping the empty tokens that leading, trailing, and
+> repeated whitespace would otherwise produce — so an empty or whitespace-only
+> string yields `[]`. An optional `separator` splits on a literal string instead
+> (matched literally, never compiled as a pattern); `''` splits into code
+> points. Only non-empty tokens are returned. Repo-only notes — never published
+> to npm.
+
+## Chosen implementation
+
+```ts
+export interface TokenizeOptions {
+  separator?: string;
+}
+
+export function tokenize(value: string, options?: TokenizeOptions): string[] {
+  const separator = options?.separator;
+
+  if (separator === undefined) {
+    return tokenizeWhitespace(value);
+  }
+
+  if (separator === '') {
+    // Spreading iterates by code point, so a surrogate pair stays intact.
+    return [...value];
+  }
+
+  return value.split(separator).filter((token) => token !== '');
+}
+
+function tokenizeWhitespace(value: string): string[] {
+  const tokens: string[] = [];
+  const length = value.length;
+  let start = -1; // index where the current token began; -1 means "in whitespace"
+
+  for (let i = 0; i < length; i++) {
+    const code = value.charCodeAt(i);
+    const isWhitespace =
+      code === 32 ||
+      (code >= 9 && code <= 13) ||
+      (code >= 0xa0 &&
+        (code === 0xa0 ||
+          code === 0x1680 ||
+          (code >= 0x2000 && code <= 0x200a) ||
+          code === 0x2028 ||
+          code === 0x2029 ||
+          code === 0x202f ||
+          code === 0x205f ||
+          code === 0x3000 ||
+          code === 0xfeff));
+
+    if (isWhitespace) {
+      if (start !== -1) {
+        tokens.push(value.slice(start, i));
+        start = -1;
+      }
+    } else if (start === -1) {
+      start = i;
+    }
+  }
+
+  if (start !== -1) {
+    tokens.push(value.slice(start, length));
+  }
+
+  return tokens;
+}
+```
+
+Why this one:
+
+- **Zero regex, by evidence and not by dogma.** `value.split(/\s+/)` is a
+  perfectly correct, ReDoS-safe candidate — a single character class with one
+  quantifier is linear and has nothing to backtrack into — but the hand-rolled
+  scan is at least as fast as every correct rival (see the benchmark) _and_
+  removes the regex surface entirely. When the safest option is also (tied for)
+  the fastest, there is no trade to make. The regex was measured, not assumed
+  guilty.
+- **No caller-supplied-regex surface at all.** The non-default path is
+  `value.split(separator)` on a _literal_ string; the function never compiles or
+  runs a pattern a caller hands it. The "every other npm CVE is an unbounded
+  regex" failure mode — a caller-controlled pattern going super-linear — simply
+  cannot occur here. A caller who wants regex splitting uses
+  `String.prototype.split` directly and owns that pattern's safety.
+- **Single pass, single array.** The scan emits the token list in one
+  left-to-right pass with one `push` per token. There is no intermediate array
+  of boundary empty strings to `filter` away (as in `split(/\s+/)` + filter) and
+  no separate `trim` pass (as in `trim()` + split).
+- **ASCII-first whitespace test.** Space, tab, and the four line terminators are
+  the overwhelming majority of real whitespace, so they are tested with plain
+  numeric comparisons first; the rarer Unicode space separators sit behind a
+  single `code >= 0xa0` guard, so letters and digits — the bulk of real input —
+  fall through after two or three comparisons.
+- **The whitespace set is exactly ECMAScript `\s`.** Enumerated to match
+  `WhiteSpace` + `LineTerminator`: tab/LF/VT/FF/CR (`9`–`13`), space (`32`),
+  NBSP (`00a0`), the `Zs` separators (`1680`, `2000`–`200a`, `202f`, `205f`,
+  `3000`), the line/paragraph separators (`2028`/`2029`), and ZWNBSP/BOM
+  (`feff`). The parity test gates this against a real `\s` split across the
+  corpus, so the two definitions cannot silently drift.
+- **Surrogate-safe without code-point bookkeeping.** Every whitespace character
+  is in the BMP, so a per-code-unit scan can never misclassify one half of a
+  surrogate pair as whitespace. Tokens are produced by `slice`, which keeps any
+  astral code point inside a token intact. Unlike `camelCase`, no `codePointAt`
+  / width-stepping is needed — the Unicode correctness falls out of _where_ the
+  boundaries are, not _how_ the characters are read.
+- **Dropping empty tokens is the point of `tokenize`.** It is what distinguishes
+  this from `String.prototype.split`: whitespace runs, leading/trailing
+  whitespace, and repeated separators all behave the way word/segment extraction
+  wants (`'/usr/local/bin'` on `'/'` is three segments, not five with two
+  empties). Callers who need empty fields preserved (CSV-style) have native
+  `split`, which is the honest dividing line.
+
+## Alternatives considered
+
+### 1. `split(/\s+/)` + filter
+
+```ts
+value.split(/\s+/).filter((token) => token !== '');
+```
+
+- Correct and compact, and the regex is ReDoS-safe (one class, one quantifier →
+  linear). Perfectly fine for a non-hot path.
+- Allocates an intermediate array that includes the leading/trailing empty
+  strings, then a second array to filter them out — two passes, two allocations.
+- Measured ~8% slower than the chosen scan (outside the noise band), and it
+  keeps a regex where the scan needs none. Rejected as the default on both
+  counts.
+
+### 2. `trim()` + `split(/\s+/)`
+
+```ts
+const trimmed = value.trim();
+return trimmed === '' ? [] : trimmed.split(/\s+/);
+```
+
+- Also correct. Trimming first removes the boundary empties, so it trades the
+  `filter` pass for a `trim` pass plus an empty-input guard.
+- The common idiom, and on the benchmark it is a statistical **tie** with the
+  chosen scan (within the combined noise band) — so it loses only on the
+  tiebreaker that matters for this library: it still runs a regex. Rejected
+  narrowly; it would be an entirely reasonable implementation if the scan's
+  whitespace enumeration were ever judged too much code to maintain.
+
+### 3. Single-space split
+
+```ts
+value.split(' ').filter((token) => token !== '');
+```
+
+- The naive reach, and regex-free, so it looks like it fits the house style.
+- **Incorrect:** it only splits on `U+0020`, so tabs, newlines, and every
+  Unicode space separator are swallowed into tokens. The parity test asserts it
+  diverges (`tokenize('a\tb')` is `['a', 'b']`; this yields `['a\tb']`).
+- And it is not even a speed win here — on the corpus it benchmarks _slower_
+  than the chosen scan. So there is nothing to trade away: it is wrong and no
+  faster. Kept only as the correctness floor, the same role the ASCII-bitwise
+  variant plays for `camelCase`.
+
+### Rejected API option: a RegExp separator
+
+Allowing `separator` to be a `RegExp` (so callers could pass, say, `/[,;]/`)
+would be more powerful, but it reintroduces exactly the caller-controlled-regex
+(ReDoS) surface the string-only design removes — `tokenize` would be compiling
+and running patterns it did not write. `String.prototype.split` already accepts
+a `RegExp` for callers who want that and accept responsibility for the pattern,
+so the capability is not lost, only moved to where the safety trade-off is
+explicit. If a future need is real, a separate, clearly-named entry point (not a
+widening of this option's type) would be the way in.
+
+## Benchmarks
+
+Evidence for the claims above — not a guarantee. Microbenchmarks are noisy and
+environment-specific; what these numbers substantiate is the _relative_ ordering
+of the candidates. Regenerate with `pnpm bench` (Vitest + tinybench). The
+runnable candidates live in
+[`tokenize.alternatives.ts`](./tokenize.alternatives.ts), and their correctness
+is gated separately by
+[`tokenize.alternatives.test.ts`](./tokenize.alternatives.test.ts) — only
+implementations that match the chosen one across the corpus are eligible.
+
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-12-02, over
+the `TOKENIZE_INPUTS` corpus in [`string.fixtures.ts`](./string.fixtures.ts).
+Higher `hz` (operations per second over the corpus) is better.
+
+| Implementation                                  | hz (ops/s) |    RME | vs. chosen           |
+| ----------------------------------------------- | ---------: | -----: | -------------------- |
+| **chosen** (hand-rolled scan, no regex)         |    368,762 | ±0.87% | —                    |
+| `trim()` + `split(/\s+/)`                       |    362,223 | ±1.47% | tie (within noise)   |
+| `split(/\s+/)` + filter                         |    341,443 | ±0.37% | chosen 1.08× faster  |
+| single-space split (**not** whitespace-correct) |    334,078 | ±1.42% | disqualified (wrong) |
+
+Reading the table:
+
+- The chosen scan is ~8% faster than `split(/\s+/)` + filter — a real gap given
+  the tight relative-margin-of-error on both — and a statistical tie with the
+  `trim` + split idiom. So among correct implementations it is never slower, and
+  it is the only one with no regex at all; that combination is why it wins.
+- The single-space split is in the table only to make the correctness floor
+  concrete: it is **not** Unicode-whitespace-correct (it fails parity on the
+  tab/newline/Unicode-space inputs) and, on this corpus, it is not faster
+  either. Unlike `camelCase`'s ASCII-bitwise variant — which bought a real 3×
+  for its incorrectness — this shortcut buys nothing.
+
+## Gotchas
+
+- **Only non-empty tokens are returned.** This is deliberate, and the one real
+  behavioral difference from `String.prototype.split`. If you need empty fields
+  preserved (parsing `a,,b` as three fields including the empty middle), use
+  native `split`; `tokenize` is for extracting meaningful tokens, not for
+  round-tripping delimited data.
+- **`separator: ''` splits by code point, not UTF-16 code unit.** It returns
+  `Array.from(value)`, so `tokenize('a😀b', { separator: '' })` is
+  `['a', '😀', 'b']` — native `'a😀b'.split('')` would split the emoji into two
+  lone surrogates. It is code-point granularity, though: a grapheme cluster (a
+  ZWJ emoji, or a base letter plus a combining mark) still decomposes into its
+  code points. Reach for `Intl.Segmenter` if you need grapheme-aware splitting.
+- **`separator` is matched literally.** Regex metacharacters are not special:
+  `tokenize('a.b.c', { separator: '.' })` splits on the dot, not on "any
+  character." This is both the safety property (no pattern compilation) and an
+  ergonomic one (no escaping needed).
+- **The whitespace set mirrors `\s` exactly, and is verified to.** The parity
+  test compares the scan against a real `/\s+/` split across the corpus. If a
+  future ECMAScript edition ever changed what `\s` matches (it effectively never
+  has), that test would catch the divergence — but the enumerated set in the
+  scan would then need a matching update.
+- **Whitespace detection is per code unit**, which is sound only because every
+  whitespace code point is in the BMP (there is no astral whitespace). Tokens
+  themselves may contain astral code points; they are carried through by `slice`
+  untouched.
+- **No locale awareness, no grapheme or word segmentation.** Tokens are the
+  substrings between whitespace (or separator) boundaries, nothing more. A
+  segmentation-aware tokenizer over `Intl.Segmenter` would be a separate,
+  explicitly-named function if a real need appears — not a silent change to this
+  one.
