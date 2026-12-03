@@ -6,7 +6,7 @@
   "description": "Monorepo for the @goodnight-dev utility suite.",
   "license": "MIT",
   "author": "Ian Goodnight",
-  "packageManager": "pnpm@11.10.0",
+  "packageManager": "pnpm@12.25.0",
   "engines": {
     "node": ">=22"
   },
