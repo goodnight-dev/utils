@@ -60,7 +60,9 @@ for the alternatives considered and why this approach was chosen.
 
 ### `capitalize(value: string): string`
 
-Uppercases the first character and lowercases the rest. See the
+Uppercases the first character and lowercases the rest. The first character is a
+full Unicode code point, so a cased letter outside the Basic Multilingual Plane
+(Deseret, Osage, Adlam, …) is capitalized too. See the
 [implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/string/src/capitalize.md)
 for the alternatives considered and why this approach was chosen.
 

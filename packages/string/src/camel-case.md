@@ -191,7 +191,7 @@ if (cc >= 97 && cc <= 122) cc -= 32; // lower -> upper, ASCII only
 - **Not bomb-proof:** non-ASCII letters pass through unconverted rather than
   erroring, and astral-plane input risks surrogate-pair corruption if
   implemented over a fixed-width buffer.
-- Rejected: same reasoning as `capitalize` §3 and the original `camelCase`
+- Rejected: same reasoning as `capitalize` §6 and the original `camelCase`
   writeup — a function named `camelCase` carries an implicit contract to handle
   arbitrary string input correctly, and that's true with even more force now
   that non-alphanumeric _detection_ (not just casing) needs to be Unicode-aware
@@ -270,10 +270,10 @@ Reading the table:
   re-verify the two paths still agree at the boundary.
 - Locale-sensitive casing (e.g. Turkish dotless `ı`/`İ`) is **not** handled —
   this uses `toUpperCase`/`toLowerCase`, not `toLocaleUpperCase`/
-  `toLocaleLowerCase`, for the same determinism rationale as `capitalize` §4. A
+  `toLocaleLowerCase`, for the same determinism rationale as `capitalize` §7. A
   locale-aware variant would be a separate opt-in if a real need appears.
 - Grapheme clusters spanning multiple code points (emoji ZWJ sequences,
   combining marks) are processed per code point, not per grapheme — same caveat
-  as `capitalize`'s astral-plane note. Acceptable for the general case; a
+  as `capitalize`'s first-code-point gotcha. Acceptable for the general case; a
   `camelCaseGrapheme` via `Intl.Segmenter` would be the fix if this ever matters
   in practice.

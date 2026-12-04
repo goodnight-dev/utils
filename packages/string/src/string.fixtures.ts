@@ -25,6 +25,9 @@ export const STRING_INPUTS = [
   '日本語Text',
   '_user_id',
   'foo😀bar',
+  // a cased letter outside the Basic Multilingual Plane (Deseret) leading the
+  // string: a surrogate pair that case changes must treat as one character
+  '𐐼𐐯𐑅𐐨𐑉𐐯𐐻 alphabet',
   // a longer, mixed string to exercise throughput rather than fixed overhead
   `${'lorem ipsum dolor sit amet '.repeat(8)}consecteturAdipiscing-elit`,
 ];
