@@ -60,5 +60,11 @@ gate merges until it is added to the required checks too.
               | .parameters.required_status_checks'
    ```
 
-Land both edits together so `main` is never guarded by a check that no longer
-runs, or missing one that does.
+5. If the change moves the oldest version in the matrix, move the `engines.node`
+   floor to match, in three places: every `packages/*/package.json`, the package
+   scaffold (`templates/package/package.json.hbs`), and the example manifest in
+   [Adding a package](./adding-a-package.md). The scaffold is the easy one to
+   miss — a stale floor there reappears in every new package.
+
+Land the matrix and ruleset edits together so `main` is never guarded by a check
+that no longer runs, or missing one that does.
