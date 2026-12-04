@@ -159,5 +159,6 @@ dependency update — you do not need a separate changeset for it.
 ## 8. Commit and open a PR
 
 Use a Conventional Commit message, e.g. `feat(string): add capitalize`, and open
-a PR. CI runs `pnpm check` on Node 20, 22, and 24; merge once it's green. Docs
+a PR. CI runs `pnpm check` on every Node version in the
+[matrix](./changing-the-node-version-matrix.md); merge once it's green. Docs
 redeploy to GitHub Pages automatically on the next push to `main`.
