@@ -1,4 +1,4 @@
-import { bench, describe } from 'vitest';
+import { test } from 'vitest';
 
 import { snakeCaseAsciiOnly, snakeCaseRegex } from './snake-case.alternatives';
 import { snakeCase } from './snake-case';
@@ -16,18 +16,21 @@ function run(fn: (value: string) => string): void {
   }
 }
 
-describe('snakeCase — correct candidates', () => {
-  bench('snakeCase (chosen: inline classification, push)', () => {
-    run(snakeCase);
-  });
-
-  bench('two-pass regex (split and join)', () => {
-    run(snakeCaseRegex);
-  });
+test('snakeCase — correct candidates', async ({ bench }) => {
+  await bench.compare(
+    bench('snakeCase (chosen: inline classification, push)', () => {
+      run(snakeCase);
+    }),
+    bench('two-pass regex (split and join)', () => {
+      run(snakeCaseRegex);
+    }),
+  );
 });
 
-describe('snakeCase — reference only (fails parity, never shipped)', () => {
-  bench('ASCII only (not Unicode-correct)', () => {
+test('snakeCase — reference only (fails parity, never shipped)', async ({
+  bench,
+}) => {
+  await bench('ASCII only (not Unicode-correct)', () => {
     run(snakeCaseAsciiOnly);
-  });
+  }).run();
 });

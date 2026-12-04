@@ -1,4 +1,4 @@
-import { bench, describe } from 'vitest';
+import { test } from 'vitest';
 
 import { {{name}}Alternative } from './{{dashCase name}}.alternatives';
 import { {{name}} } from './{{dashCase name}}';
@@ -15,13 +15,14 @@ function run(fn: (value: {{inputType}}) => boolean): void {
   }
 }
 
-describe('{{name}}', () => {
-  bench('{{name}} (chosen)', () => {
-    run({{name}});
-  });
-
-  // TODO: add a `bench(...)` per alternative you want to compare against.
-  bench('{{name}}Alternative', () => {
-    run({{name}}Alternative);
-  });
+test('{{name}}', async ({ bench }) => {
+  await bench.compare(
+    bench('{{name}} (chosen)', () => {
+      run({{name}});
+    }),
+    // TODO: add a `bench(...)` arg per alternative you want to compare against.
+    bench('{{name}}Alternative', () => {
+      run({{name}}Alternative);
+    }),
+  );
 });

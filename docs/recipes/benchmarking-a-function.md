@@ -63,15 +63,17 @@ Group correct candidates together; put any reference-only incorrect candidate in
 a separate, clearly labelled group.
 
 ```ts
-import { bench, describe } from 'vitest';
+import { test } from 'vitest';
 
-describe('camelCase — correct candidates', () => {
-  bench('camelCase (chosen)', () => {
-    run(camelCase);
-  });
-  bench('for...of', () => {
-    run(camelCaseForOf);
-  });
+test('camelCase — correct candidates', async ({ bench }) => {
+  await bench.compare(
+    bench('camelCase (chosen)', () => {
+      run(camelCase);
+    }),
+    bench('for...of', () => {
+      run(camelCaseForOf);
+    }),
+  );
 });
 ```
 

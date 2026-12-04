@@ -1,4 +1,4 @@
-import { bench, describe } from 'vitest';
+import { test } from 'vitest';
 
 import {
   tokenizeNaiveSpace,
@@ -19,22 +19,24 @@ function run(fn: (value: string) => string[]): void {
   }
 }
 
-describe('tokenize — correct candidates', () => {
-  bench('tokenize (chosen: hand-rolled scan, no regex)', () => {
-    run(tokenize);
-  });
-
-  bench('split(/\\s+/) + filter', () => {
-    run(tokenizeSplitFilter);
-  });
-
-  bench('trim + split(/\\s+/)', () => {
-    run(tokenizeTrimSplit);
-  });
+test('tokenize — correct candidates', async ({ bench }) => {
+  await bench.compare(
+    bench('tokenize (chosen: hand-rolled scan, no regex)', () => {
+      run(tokenize);
+    }),
+    bench('split(/\\s+/) + filter', () => {
+      run(tokenizeSplitFilter);
+    }),
+    bench('trim + split(/\\s+/)', () => {
+      run(tokenizeTrimSplit);
+    }),
+  );
 });
 
-describe('tokenize — reference only (fails parity, never shipped)', () => {
-  bench('split(space) + filter (not whitespace-correct)', () => {
+test('tokenize — reference only (fails parity, never shipped)', async ({
+  bench,
+}) => {
+  await bench('split(space) + filter (not whitespace-correct)', () => {
     run(tokenizeNaiveSpace);
-  });
+  }).run();
 });
