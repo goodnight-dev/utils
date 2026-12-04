@@ -57,7 +57,7 @@ Create `packages/array/` with these files.
     "./package.json": "./package.json"
   },
   "files": ["dist"],
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22" },
   "publishConfig": { "access": "public" },
   "scripts": { "build": "tsdown" }
 }
