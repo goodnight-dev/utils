@@ -1,4 +1,4 @@
-import { bench, describe } from 'vitest';
+import { test } from 'vitest';
 
 import {
   isAsciiStringEvery,
@@ -14,17 +14,19 @@ function run(fn: (value: string) => boolean): void {
   }
 }
 
-describe('isAsciiString', () => {
-  bench('isAsciiString (chosen: ReDoS-safe regex)', () => {
-    run(isAsciiString);
-  });
-  bench('for loop (charCodeAt)', () => {
-    run(isAsciiStringForLoop);
-  });
-  bench('while loop (cached length)', () => {
-    run(isAsciiStringWhileCachedLength);
-  });
-  bench('spread + every', () => {
-    run(isAsciiStringEvery);
-  });
+test('isAsciiString', async ({ bench }) => {
+  await bench.compare(
+    bench('isAsciiString (chosen: ReDoS-safe regex)', () => {
+      run(isAsciiString);
+    }),
+    bench('for loop (charCodeAt)', () => {
+      run(isAsciiStringForLoop);
+    }),
+    bench('while loop (cached length)', () => {
+      run(isAsciiStringWhileCachedLength);
+    }),
+    bench('spread + every', () => {
+      run(isAsciiStringEvery);
+    }),
+  );
 });

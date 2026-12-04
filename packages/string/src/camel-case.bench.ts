@@ -1,4 +1,4 @@
-import { bench, describe } from 'vitest';
+import { test } from 'vitest';
 
 import {
   camelCaseAsciiBitwise,
@@ -20,22 +20,24 @@ function run(fn: (value: string) => string): void {
   }
 }
 
-describe('camelCase — correct candidates', () => {
-  bench('camelCase (chosen: indexed, pre-sized array)', () => {
-    run(camelCase);
-  });
-
-  bench('for...of (code-point iteration, push)', () => {
-    run(camelCaseForOf);
-  });
-
-  bench('indexed, push (no pre-sized array)', () => {
-    run(camelCasePush);
-  });
+test('camelCase — correct candidates', async ({ bench }) => {
+  await bench.compare(
+    bench('camelCase (chosen: indexed, pre-sized array)', () => {
+      run(camelCase);
+    }),
+    bench('for...of (code-point iteration, push)', () => {
+      run(camelCaseForOf);
+    }),
+    bench('indexed, push (no pre-sized array)', () => {
+      run(camelCasePush);
+    }),
+  );
 });
 
-describe('camelCase — reference only (fails parity, never shipped)', () => {
-  bench('ASCII bitwise (not Unicode-correct)', () => {
+test('camelCase — reference only (fails parity, never shipped)', async ({
+  bench,
+}) => {
+  await bench('ASCII bitwise (not Unicode-correct)', () => {
     run(camelCaseAsciiBitwise);
-  });
+  }).run();
 });

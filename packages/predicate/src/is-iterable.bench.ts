@@ -1,4 +1,4 @@
-import { bench, describe } from 'vitest';
+import { test } from 'vitest';
 
 import { isIterableObjectCoerce } from './is-iterable.alternatives';
 import { isIterable } from './is-iterable';
@@ -15,12 +15,13 @@ function run(fn: (value: unknown) => boolean): void {
   }
 }
 
-describe('isIterable', () => {
-  bench('isIterable (chosen)', () => {
-    run(isIterable);
-  });
-
-  bench('Symbol.iterator in Object(value)', () => {
-    run(isIterableObjectCoerce);
-  });
+test('isIterable', async ({ bench }) => {
+  await bench.compare(
+    bench('isIterable (chosen)', () => {
+      run(isIterable);
+    }),
+    bench('Symbol.iterator in Object(value)', () => {
+      run(isIterableObjectCoerce);
+    }),
+  );
 });

@@ -1,4 +1,4 @@
-import { bench, describe } from 'vitest';
+import { test } from 'vitest';
 
 import {
   kebabCaseAsciiOnly,
@@ -19,22 +19,24 @@ function run(fn: (value: string) => string): void {
   }
 }
 
-describe('kebabCase — correct candidates', () => {
-  bench('kebabCase (chosen: shared engine, one pass)', () => {
-    run(kebabCase);
-  });
-
-  bench('delegate to snakeCase, then swap separators', () => {
-    run(kebabCaseViaSnake);
-  });
-
-  bench('two-pass regex (split and join)', () => {
-    run(kebabCaseRegex);
-  });
+test('kebabCase — correct candidates', async ({ bench }) => {
+  await bench.compare(
+    bench('kebabCase (chosen: shared engine, one pass)', () => {
+      run(kebabCase);
+    }),
+    bench('delegate to snakeCase, then swap separators', () => {
+      run(kebabCaseViaSnake);
+    }),
+    bench('two-pass regex (split and join)', () => {
+      run(kebabCaseRegex);
+    }),
+  );
 });
 
-describe('kebabCase — reference only (fails parity, never shipped)', () => {
-  bench('ASCII only (not Unicode-correct)', () => {
+test('kebabCase — reference only (fails parity, never shipped)', async ({
+  bench,
+}) => {
+  await bench('ASCII only (not Unicode-correct)', () => {
     run(kebabCaseAsciiOnly);
-  });
+  }).run();
 });

@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterAll, beforeAll, bench, describe } from 'vitest';
+import { test } from 'vitest';
 
 import { {{name}}Alternative } from './{{dashCase name}}.alternatives';
 import { {{name}} } from './{{dashCase name}}';
@@ -14,27 +14,21 @@ import { {{name}} } from './{{dashCase name}}';
 // the notes with an environment stamp. Correctness is enforced separately by
 // {{dashCase name}}.alternatives.test.ts.
 
-let fixture = '';
-
-beforeAll(() => {
-  fixture = mkdtempSync(join(tmpdir(), '{{dashCase name}}-bench-'));
+test('{{name}}', async ({ bench }) => {
+  const fixture = mkdtempSync(join(tmpdir(), '{{dashCase name}}-bench-'));
   // TODO: populate `fixture` with enough input that the benchmark measures real
   // work, not fixed overhead.
-});
-
-afterAll(() => {
-  if (fixture !== '') {
+  try {
+    await bench.compare(
+      bench('{{name}} (chosen)', () => {
+        // TODO: pass `fixture` once {{name}} takes it.
+        {{name}}();
+      }),
+      bench('{{name}}Alternative', () => {
+        {{name}}Alternative();
+      }),
+    );
+  } finally {
     rmSync(fixture, { recursive: true, force: true });
   }
-});
-
-describe('{{name}}', () => {
-  bench('{{name}} (chosen)', () => {
-    // TODO: pass `fixture` once {{name}} takes it.
-    {{name}}();
-  });
-
-  bench('{{name}}Alternative', () => {
-    {{name}}Alternative();
-  });
 });

@@ -1,4 +1,4 @@
-import { bench, describe } from 'vitest';
+import { test } from 'vitest';
 
 import { isRecordWalkProto } from './is-record.alternatives';
 import { isRecord } from './is-record';
@@ -15,12 +15,13 @@ function run(fn: (value: unknown) => boolean): void {
   }
 }
 
-describe('isRecord', () => {
-  bench('isRecord (chosen)', () => {
-    run(isRecord);
-  });
-
-  bench('walk the prototype chain to its root', () => {
-    run(isRecordWalkProto);
-  });
+test('isRecord', async ({ bench }) => {
+  await bench.compare(
+    bench('isRecord (chosen)', () => {
+      run(isRecord);
+    }),
+    bench('walk the prototype chain to its root', () => {
+      run(isRecordWalkProto);
+    }),
+  );
 });
