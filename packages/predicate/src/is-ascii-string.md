@@ -15,7 +15,7 @@ export function isAsciiString(value: string): boolean {
 ```
 
 A regex — which is the surprise. `camelCase` and `snakeCase` both rejected regex
-in favour of a hand-rolled loop, and
+in favor of a hand-rolled loop, and
 [CONTRIBUTING §1](../../../CONTRIBUTING.md#1-the-safest-most-performant-implementation-wins)
 calls regex "a last resort." But §1's actual rule is _the fastest correct
 implementation wins, measured rather than assumed_, and here the measurement

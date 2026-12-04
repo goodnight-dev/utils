@@ -135,7 +135,7 @@ Reading the table:
   `'xml-http-request'`), digits attach to the preceding word but a
   digit→uppercase transition is a boundary (`'foo2Bar'` → `'foo2-bar'`), and
   consecutive or leading/trailing delimiters collapse to nothing. The full
-  behaviour and edge cases are documented in [`snake-case.md`](./snake-case.md).
+  behavior and edge cases are documented in [`snake-case.md`](./snake-case.md).
 - **Output uses `-` and nothing else as a separator.** Any run of
   non-alphanumeric input — spaces, underscores, dots, arbitrary punctuation —
   becomes a single hyphen, which is what makes `kebabCase` a reasonable slugger

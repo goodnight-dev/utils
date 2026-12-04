@@ -23,7 +23,7 @@ export default tseslint.config(
       },
     },
     rules: {
-      // Keep the barrels (`src/index.ts`) and any named exports alphabetised, so
+      // Keep the barrels (`src/index.ts`) and any named exports alphabetized, so
       // a re-export lands in a deterministic place whether it is added by hand
       // or by the `pnpm new` scaffold. Both are autofixable (`eslint --fix`).
       'perfectionist/sort-exports': 'error',

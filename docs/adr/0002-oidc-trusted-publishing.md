@@ -58,7 +58,7 @@ script).
   provenance — npm's recommended posture.
 - `pnpm pack` correctly resolves the umbrella's `workspace:` dependencies.
 - We maintain a small publish script instead of one `changeset publish` call,
-  reproducing its "publish changed packages + tag" behaviour (it does not create
+  reproducing its "publish changed packages + tag" behavior (it does not create
   GitHub Releases; git tags are created).
 - When Changesets supports OIDC, delete the script and revert `release` to
   `changeset publish`.
