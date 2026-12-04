@@ -15,7 +15,7 @@
 `toDelimitedCase`, which it calls with an underscore;
 [`kebabCase`](./kebab-case.md) calls the same engine with a hyphen. The engine
 was extracted to [`delimited-case.ts`](./delimited-case.ts) so the one algorithm
-is written once, not twice; the extraction is behaviour-preserving and
+is written once, not twice; the extraction is behavior-preserving and
 performance-neutral — the benchmark below is unchanged within noise.
 
 ```ts

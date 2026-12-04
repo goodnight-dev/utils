@@ -60,7 +60,7 @@ for (const input of STRING_INPUTS) {
 
 Create `packages/string/src/camel-case.bench.ts` using Vitest's `bench` API.
 Group correct candidates together; put any reference-only incorrect candidate in
-a separate, clearly labelled group.
+a separate, clearly labeled group.
 
 ```ts
 import { test } from 'vitest';
