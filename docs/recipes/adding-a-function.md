@@ -62,7 +62,8 @@ the [API reference](https://goodnight-dev.github.io/utils/), so make it good.
  * @example capitalize('hELLO') // => 'Hello'
  */
 export function capitalize(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+  const [first = ''] = value; // a code point, so surrogate pairs stay whole
+  return first.toUpperCase() + value.slice(first.length).toLowerCase();
 }
 ```
 
