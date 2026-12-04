@@ -124,7 +124,7 @@ value.split(/\s+/).filter((token) => token !== '');
   linear). Perfectly fine for a non-hot path.
 - Allocates an intermediate array that includes the leading/trailing empty
   strings, then a second array to filter them out — two passes, two allocations.
-- Measured ~8% slower than the chosen scan (outside the noise band), and it
+- Measured ~9% slower than the chosen scan (outside the noise band), and it
   keeps a regex where the scan needs none. Rejected as the default on both
   counts.
 
@@ -153,10 +153,11 @@ value.split(' ').filter((token) => token !== '');
 - **Incorrect:** it only splits on `U+0020`, so tabs, newlines, and every
   Unicode space separator are swallowed into tokens. The parity test asserts it
   diverges (`tokenize('a\tb')` is `['a', 'b']`; this yields `['a\tb']`).
-- And it is not even a speed win here — on the corpus it benchmarks _slower_
-  than the chosen scan. So there is nothing to trade away: it is wrong and no
-  faster. Kept only as the correctness floor, the same role the ASCII-bitwise
-  variant plays for `camelCase`.
+- Its speed edge is slight: on the corpus it benchmarks about 5% faster than the
+  chosen scan — a sliver next to the 3× that `camelCase`'s ASCII-bitwise variant
+  buys with its incorrectness — and wrong at any speed (CONTRIBUTING §1). Kept
+  only as the correctness floor, the same role the ASCII-bitwise variant plays
+  for `camelCase`.
 
 ### Rejected API option: a RegExp separator
 
@@ -180,28 +181,29 @@ is gated separately by
 [`tokenize.alternatives.test.ts`](./tokenize.alternatives.test.ts) — only
 implementations that match the chosen one across the corpus are eligible.
 
-Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-12-02, over
-the `TOKENIZE_INPUTS` corpus in [`string.fixtures.ts`](./string.fixtures.ts).
-Higher `hz` (operations per second over the corpus) is better.
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-12-04,
+modules loaded natively (no Vite module runner), over the `TOKENIZE_INPUTS`
+corpus in [`string.fixtures.ts`](./string.fixtures.ts). Higher `hz` (operations
+per second over the corpus) is better.
 
-| Implementation                                  | hz (ops/s) |    RME | vs. chosen           |
-| ----------------------------------------------- | ---------: | -----: | -------------------- |
-| **chosen** (hand-rolled scan, no regex)         |    368,762 | ±0.87% | —                    |
-| `trim()` + `split(/\s+/)`                       |    362,223 | ±1.47% | tie (within noise)   |
-| `split(/\s+/)` + filter                         |    341,443 | ±0.37% | chosen 1.08× faster  |
-| single-space split (**not** whitespace-correct) |    334,078 | ±1.42% | disqualified (wrong) |
+| Implementation                                  | hz (ops/s) |    RME | vs. chosen                  |
+| ----------------------------------------------- | ---------: | -----: | --------------------------- |
+| **chosen** (hand-rolled scan, no regex)         |    384,186 | ±0.23% | —                           |
+| `trim()` + `split(/\s+/)`                       |    381,678 | ±0.27% | tie (within noise)          |
+| `split(/\s+/)` + filter                         |    351,255 | ±0.27% | chosen 1.09× faster         |
+| single-space split (**not** whitespace-correct) |    401,817 | ±0.27% | 1.05× faster — disqualified |
 
 Reading the table:
 
-- The chosen scan is ~8% faster than `split(/\s+/)` + filter — a real gap given
+- The chosen scan is ~9% faster than `split(/\s+/)` + filter — a real gap given
   the tight relative-margin-of-error on both — and a statistical tie with the
   `trim` + split idiom. So among correct implementations it is never slower, and
   it is the only one with no regex at all; that combination is why it wins.
 - The single-space split is in the table only to make the correctness floor
   concrete: it is **not** Unicode-whitespace-correct (it fails parity on the
-  tab/newline/Unicode-space inputs) and, on this corpus, it is not faster
-  either. Unlike `camelCase`'s ASCII-bitwise variant — which bought a real 3×
-  for its incorrectness — this shortcut buys nothing.
+  tab/newline/Unicode-space inputs). It is about 5% faster on this corpus — a
+  sliver next to the real 3× that `camelCase`'s ASCII-bitwise variant buys with
+  its incorrectness — and disqualified all the same.
 
 ## Gotchas
 

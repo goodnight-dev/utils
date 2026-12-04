@@ -63,7 +63,7 @@ also widens the parity gates for `camelCase`, `snakeCase`, and `kebabCase`.
 value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
 ```
 
-- The fastest candidate measured — about 3% ahead of the chosen implementation.
+- The fastest candidate measured — about 2% ahead of the chosen implementation.
 - **Incorrect:** skips every cased first letter outside the BMP, as described
   above. Kept runnable in
   [`capitalize.alternatives.ts`](./capitalize.alternatives.ts) as a
@@ -82,7 +82,7 @@ return (
 
 - Correct: `codePointAt` only reports a code point above U+FFFF for a
   well-formed pair, so a lone surrogate stays a one-unit character.
-- The obvious fix, and the first one written — but measured about 5% slower than
+- The obvious fix, and the first one written — but measured about 6% slower than
   destructuring. Rejected on the benchmark.
 
 ### 3. Surrogate-pair bit masks
@@ -183,29 +183,29 @@ correctness is gated separately by
 [`capitalize.alternatives.test.ts`](./capitalize.alternatives.test.ts) — only
 implementations that match the chosen one across the corpus are eligible.
 
-Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-12-04, over
-the shared `STRING_INPUTS` corpus in
-[`string.fixtures.ts`](./string.fixtures.ts). Higher `hz` (operations per second
-over the corpus) is better.
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-12-04,
+modules loaded natively (no Vite module runner), over the shared `STRING_INPUTS`
+corpus in [`string.fixtures.ts`](./string.fixtures.ts). Higher `hz` (operations
+per second over the corpus) is better.
 
 | Implementation                                    | hz (ops/s) |     RME | vs. chosen                  |
 | ------------------------------------------------- | ---------: | ------: | --------------------------- |
-| **chosen** (destructure the first code point)     |    630,028 |  ±5.97% | —                           |
-| surrogate-pair bit masks                          |    614,330 |  ±0.40% | tie (within noise)          |
-| `codePointAt(0)` range check                      |    598,115 |  ±0.21% | chosen 1.05× faster         |
-| `Intl.Segmenter` first grapheme (shared instance) |     63,373 | ±19.10% | chosen 9.9× faster          |
-| `charAt(0)` (up to 0.6.0; **not** astral-correct) |    651,737 |  ±0.23% | 1.03× faster — disqualified |
+| **chosen** (destructure the first code point)     |    645,988 |  ±5.70% | —                           |
+| surrogate-pair bit masks                          |    639,793 |  ±0.42% | tie (within noise)          |
+| `codePointAt(0)` range check                      |    609,169 |  ±0.31% | chosen 1.06× faster         |
+| `Intl.Segmenter` first grapheme (shared instance) |     60,975 | ±20.84% | chosen 10.6× faster         |
+| `charAt(0)` (up to 0.6.0; **not** astral-correct) |    660,332 |  ±1.23% | 1.02× faster — disqualified |
 
 Reading the table:
 
 - Across repeated runs, the chosen implementation and the bit-mask check trade
-  places within about 3% — a tie — while `codePointAt` stays about 5% behind
+  places within about 3% — a tie — while `codePointAt` stays about 6% behind
   both. The chosen row's wider RME comes from a single slow sample (a one-off
   pause of about 30 ms) that lands in whichever benchmark runs first in the
   group. `hz` averages per-sample throughput, so one slow sample barely moves
   it; Vitest's "fastest" label ranks by mean latency instead, which that sample
   does inflate, so on some runs the label lands on the bit-mask row.
-- The fix costs about 3% against the old `charAt(0)` — the price of reading a
+- The fix costs about 2% against the old `charAt(0)` — the price of reading a
   code point instead of a code unit.
 - `Intl.Segmenter` is an order of magnitude slower, which is why grapheme-level
   casing stays out unless a real need appears.

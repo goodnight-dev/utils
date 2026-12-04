@@ -224,21 +224,22 @@ correctness is gated separately by
 [`camel-case.alternatives.test.ts`](./camel-case.alternatives.test.ts) — only
 implementations that match the chosen one across the corpus are eligible.
 
-Environment: Node 24.14.1, Apple M1 Max, macOS (arm64), 2026-06-24, over the
-shared corpus in [`string.fixtures.ts`](./string.fixtures.ts). Higher `hz`
-(operations per second over the corpus) is better.
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-12-04,
+modules loaded natively (no Vite module runner), over in
+[`string.fixtures.ts`](./string.fixtures.ts). Higher `hz` (operations per second
+over the corpus) is better.
 
 | Implementation                       | hz (ops/s) |    RME | vs. chosen                  |
 | ------------------------------------ | ---------: | -----: | --------------------------- |
-| **chosen** (indexed, pre-sized)      |     96,153 | ±0.55% | —                           |
-| indexed, push (no pre-sized array)   |     82,873 | ±0.56% | chosen 1.16× faster         |
-| `for...of` (code-point, push)        |     52,532 | ±0.36% | chosen 1.83× faster         |
-| ASCII bitwise (**not** Unicode-safe) |    289,613 | ±0.35% | 3.01× faster — disqualified |
+| **chosen** (indexed, pre-sized)      |     94,061 | ±0.33% | —                           |
+| indexed, push (no pre-sized array)   |     80,492 | ±0.28% | chosen 1.17× faster         |
+| `for...of` (code-point, push)        |     52,216 | ±0.26% | chosen 1.80× faster         |
+| ASCII bitwise (**not** Unicode-safe) |    305,142 | ±0.29% | 3.24× faster — disqualified |
 
 Reading the table:
 
 - The two correct rivals confirm the rationale above: pre-sizing the output
-  array buys ~16% over `push` with otherwise identical logic, and the indexed
+  array buys ~17% over `push` with otherwise identical logic, and the indexed
   loop is ~1.8× the throughput of the more readable `for...of`.
 - The ASCII-bitwise variant is ~3× faster than the chosen implementation and is
   **still rejected** — it drops every non-ASCII letter, so it fails parity. It

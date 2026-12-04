@@ -59,7 +59,7 @@ The obvious "don't repeat the algorithm" move, and genuinely correct:
 [`kebab-case.alternatives.test.ts`](./kebab-case.alternatives.test.ts) and
 matches the chosen implementation across the whole corpus. Rejected on two
 counts: it runs the engine and then a **second** pass over the whole result
-(plus an extra string allocation), measured ~1.38× slower than sharing the
+(plus an extra string allocation), measured ~1.27× slower than sharing the
 engine; and it couples kebab-case's correctness to an internal detail of
 `snakeCase`'s output — were `snakeCase` ever to emit a literal `_` inside a
 word, this would silently corrupt. Sharing the engine is just as DRY, faster,
@@ -79,7 +79,7 @@ value
 
 The readable approach, also correct and corpus-verified. But it runs the regex
 engine over the whole string several times per call and allocates intermediate
-arrays — ~1.69× slower than the single-pass engine (see Benchmarks). It is the
+arrays — ~1.43× slower than the single-pass engine (see Benchmarks). It is the
 same trade-off [`snakeCase`](./snake-case.md) documents, rejected for the same
 reason: the chosen engine is the fastest _correct_ option (CONTRIBUTING §1).
 
@@ -89,7 +89,7 @@ reason: the chosen engine is the fastest _correct_ option (CONTRIBUTING §1).
 output += isUpper ? String.fromCharCode(code + 32) : value.charAt(i);
 ```
 
-Fastest variant measured (~2.2×), and deliberately **incorrect**: every
+Fastest variant measured (~2.3×), and deliberately **incorrect**: every
 non-ASCII byte is treated as a delimiter, so accented letters, CJK, and
 non-ASCII digits are dropped and astral-plane input risks surrogate-pair
 corruption — `kebabCase('héllo wörld')` would lose the `é`/`ö`. The parity test
@@ -105,25 +105,26 @@ correctness is gated separately by
 [`kebab-case.alternatives.test.ts`](./kebab-case.alternatives.test.ts) — only
 implementations that match the chosen one across the corpus are eligible.
 
-Environment: Node 24.14.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-11-28, over
-the shared corpus in [`string.fixtures.ts`](./string.fixtures.ts). Higher `hz`
-(operations per second over the corpus) is better.
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-12-04,
+modules loaded natively (no Vite module runner), over the shared corpus in
+[`string.fixtures.ts`](./string.fixtures.ts). Higher `hz` (operations per second
+over the corpus) is better.
 
 | Implementation                       | hz (ops/s) |    RME | vs. chosen                  |
 | ------------------------------------ | ---------: | -----: | --------------------------- |
-| **chosen** (shared engine, one pass) |    110,772 | ±0.55% | —                           |
-| delegate to `snakeCase` + swap       |     80,062 | ±0.42% | chosen 1.38× faster         |
-| two-pass regex (split and join)      |     65,628 | ±1.61% | chosen 1.69× faster         |
-| ASCII only (**not** Unicode-safe)    |    244,565 | ±0.58% | 2.21× faster — disqualified |
+| **chosen** (shared engine, one pass) |    108,837 | ±0.28% | —                           |
+| delegate to `snakeCase` + swap       |     85,559 | ±0.29% | chosen 1.27× faster         |
+| two-pass regex (split and join)      |     76,162 | ±0.29% | chosen 1.43× faster         |
+| ASCII only (**not** Unicode-safe)    |    255,200 | ±0.30% | 2.34× faster — disqualified |
 
 Reading the table:
 
 - The chosen wrapper runs at the shared engine's full speed — identical, within
   noise, to `snakeCase` — because it _is_ the same one pass.
-- Delegating to `snakeCase` is correct but ~1.38× slower: it pays a second full
+- Delegating to `snakeCase` is correct but ~1.27× slower: it pays a second full
   pass to rewrite `_` to `-`. That gap is the whole argument for sharing the
   engine rather than chaining onto `snakeCase`.
-- The ASCII-only variant is ~2.2× faster and **still rejected** — it drops every
+- The ASCII-only variant is ~2.3× faster and **still rejected** — it drops every
   non-ASCII letter, so it fails parity. It is in the table only to make the
   trade-off concrete.
 

@@ -153,7 +153,7 @@ value
   matches the chosen implementation across the whole corpus, acronyms and
   Unicode included.
 - But it runs the regex engine over the entire string several times per call and
-  allocates intermediate arrays. Measured ~1.7× slower than the single-pass loop
+  allocates intermediate arrays. Measured ~1.4× slower than the single-pass loop
   (see Benchmarks). Rejected as the default for that reason — the chosen loop is
   the fastest _correct_ option, which is the bar (CONTRIBUTING §1).
 
@@ -163,7 +163,7 @@ value
 output += isUpper ? String.fromCharCode(code + 32) : value.charAt(i);
 ```
 
-- Fastest variant measured, by a wide margin (~2.1×).
+- Fastest variant measured, by a wide margin (~2.4×).
 - **Not bomb-proof:** every non-ASCII byte is treated as a delimiter, so
   accented letters, CJK, and non-ASCII digits are dropped, and astral-plane
   input risks surrogate-pair corruption — `snakeCase('héllo wörld')` would lose
@@ -181,22 +181,23 @@ correctness is gated separately by
 [`snake-case.alternatives.test.ts`](./snake-case.alternatives.test.ts) — only
 implementations that match the chosen one across the corpus are eligible.
 
-Environment: Node 24.14.1, Apple M1 Max, macOS (arm64), 2026-06-24, over the
-shared corpus in [`string.fixtures.ts`](./string.fixtures.ts). Higher `hz`
-(operations per second over the corpus) is better.
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-12-04,
+modules loaded natively (no Vite module runner), over in
+[`string.fixtures.ts`](./string.fixtures.ts). Higher `hz` (operations per second
+over the corpus) is better.
 
 | Implementation                    | hz (ops/s) |    RME | vs. chosen                  |
 | --------------------------------- | ---------: | -----: | --------------------------- |
-| **chosen** (inline, push)         |    114,820 | ±0.56% | —                           |
-| two-pass regex (split and join)   |     67,490 | ±0.48% | chosen 1.70× faster         |
-| ASCII only (**not** Unicode-safe) |    246,115 | ±0.37% | 2.14× faster — disqualified |
+| **chosen** (inline, push)         |    110,147 | ±0.29% | —                           |
+| two-pass regex (split and join)   |     77,716 | ±0.29% | chosen 1.42× faster         |
+| ASCII only (**not** Unicode-safe) |    262,626 | ±0.29% | 2.38× faster — disqualified |
 
 Reading the table:
 
-- The single-pass loop is ~1.7× the throughput of the readable regex, the only
+- The single-pass loop is ~1.4× the throughput of the readable regex, the only
   correct rival — the ASCII fast path and the avoided intermediate allocations
   are what earn it.
-- The ASCII-only variant is ~2.1× faster than the chosen implementation and is
+- The ASCII-only variant is ~2.4× faster than the chosen implementation and is
   **still rejected** — it drops every non-ASCII letter, so it fails parity. It
   is in the table only to make the trade-off concrete.
 
