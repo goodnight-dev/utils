@@ -52,7 +52,7 @@ const CAMEL_CASE_FN = /\bcamelCase\b/;
 const IS_ASCII_STRING_FN = /\bisAsciiString\b/;
 const FIND_UP_SYNC_FN = /\bfindUpSync\b/;
 // Internal sentinels unique to one function, as a second, independent check.
-const CAPITALIZE_INTERNAL = 'slice(1)';
+const CAPITALIZE_INTERNAL = 'slice(first.length)';
 const CAMEL_CASE_INTERNAL = 'UNICODE_ALPHANUMERIC_REGEX';
 
 const specifiers = [
