@@ -114,15 +114,15 @@ combine carries no time penalty over materializing the manifest. Regenerate with
 its correctness is gated by
 [`fingerprint-dir-sync.alternatives.test.ts`](./fingerprint-dir-sync.alternatives.test.ts).
 
-Environment: Node 24.14.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-11-29, over
-the synthetic tree in [`node.fixtures.ts`](./node.fixtures.ts)
-(`createFingerprintTree`), `key: 'content'`. Higher `hz` (fingerprints per
-second) is better.
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-12-04,
+modules loaded natively (no Vite module runner), over the synthetic tree in
+[`node.fixtures.ts`](./node.fixtures.ts) (`createFingerprintTree`),
+`key: 'content'`. Higher `hz` (fingerprints per second) is better.
 
 | Implementation                       | hz (ops/s) |    RME | vs. chosen           |
 | ------------------------------------ | ---------: | -----: | -------------------- |
-| **chosen** (streaming combine)       |      1,758 | ±1.20% | —                    |
-| materialized manifest (build string) |      1,792 | ±1.17% | 1.02× (within noise) |
+| **chosen** (streaming combine)       |      1,828 | ±0.77% | —                    |
+| materialized manifest (build string) |      1,840 | ±0.79% | 1.01× (within noise) |
 
 Reading the table:
 

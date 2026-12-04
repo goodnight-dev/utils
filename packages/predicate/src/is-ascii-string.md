@@ -78,16 +78,17 @@ ordering. Regenerate with `pnpm bench`. The runnable candidates live in
 correctness is gated by
 [`is-ascii-string.alternatives.test.ts`](./is-ascii-string.alternatives.test.ts).
 
-Environment: Node 24.14.1, Apple M1 Max, macOS (arm64), 2026-06-25, over the
-shared corpus in [`predicate.fixtures.ts`](./predicate.fixtures.ts). Higher `hz`
-(operations per second over the corpus) is better.
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-12-04,
+modules loaded natively (no Vite module runner), over in
+[`predicate.fixtures.ts`](./predicate.fixtures.ts). Higher `hz` (operations per
+second over the corpus) is better.
 
 | Implementation                | hz (ops/s) |    RME | vs. chosen          |
 | ----------------------------- | ---------: | -----: | ------------------- |
-| **chosen** (ReDoS-safe regex) |  1,698,681 | ±0.13% | —                   |
-| `for` loop (`charCodeAt`)     |  1,105,566 | ±0.14% | chosen 1.54× faster |
-| `while` loop (cached length)  |  1,108,433 | ±0.12% | chosen 1.53× faster |
-| spread + `every`              |    228,360 | ±0.56% | chosen 7.44× faster |
+| **chosen** (ReDoS-safe regex) |  1,753,456 | ±0.06% | —                   |
+| `for` loop (`charCodeAt`)     |  1,147,047 | ±0.15% | chosen 1.53× faster |
+| `while` loop (cached length)  |  1,149,014 | ±0.08% | chosen 1.53× faster |
+| spread + `every`              |    231,507 | ±0.19% | chosen 7.57× faster |
 
 Reading the table:
 

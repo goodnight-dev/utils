@@ -73,7 +73,7 @@ implementation: it is **realm-independent**. An object created in another realm
 check reports it as a non-record, while walking to the top of its own chain
 accepts it. Rejected for the workload this package targets — single-realm Node —
 where that case is rare and the walk costs: it reads the prototype `n + 1` times
-and loops, where the chosen implementation reads it once. ~2.2× slower on the
+and loops, where the chosen implementation reads it once. ~1.8× slower on the
 corpus (see Benchmarks). It is the correct alternative benchmarked below.
 
 ### 2. Non-null object that is not an array
@@ -113,15 +113,15 @@ ordering. Regenerate with `pnpm bench`. The runnable candidates live in
 [`is-record.alternatives.ts`](./is-record.alternatives.ts); their correctness is
 gated by [`is-record.alternatives.test.ts`](./is-record.alternatives.test.ts).
 
-Environment: Node 24.14.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-11-27, over
-the shared corpus in [`predicate.fixtures.ts`](./predicate.fixtures.ts)
-(`RECORD_INPUTS`). Higher `hz` (operations per second over the corpus) is
-better.
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-12-04,
+modules loaded natively (no Vite module runner), over the shared corpus in
+[`predicate.fixtures.ts`](./predicate.fixtures.ts) (`RECORD_INPUTS`). Higher
+`hz` (operations per second over the corpus) is better.
 
 | Implementation                       | hz (ops/s) |    RME | vs. chosen         |
 | ------------------------------------ | ---------: | -----: | ------------------ |
-| **chosen** (prototype identity)      |  5,529,810 | ±0.08% | —                  |
-| walk the prototype chain to its root |  2,511,414 | ±0.08% | chosen 2.2× faster |
+| **chosen** (prototype identity)      |  4,846,484 | ±0.08% | —                  |
+| walk the prototype chain to its root |  2,723,537 | ±0.08% | chosen 1.8× faster |
 
 Reading the table:
 

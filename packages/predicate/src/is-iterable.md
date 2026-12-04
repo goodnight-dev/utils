@@ -51,7 +51,7 @@ Correct and pleasingly terse: `Object(x)` boxes a primitive into its wrapper (so
 `null`/`undefined` into a fresh `{}` that does not — so it needs no explicit
 guard and agrees with the chosen implementation across the whole corpus.
 Rejected on cost: it allocates a wrapper object on **every primitive call**,
-where the chosen property access allocates nothing. ~1.47× slower on the mixed
+where the chosen property access allocates nothing. ~1.09× slower on the mixed
 corpus (see Benchmarks). It is the correct alternative benchmarked below.
 
 ### 2. Object-type guard
@@ -77,15 +77,15 @@ ordering. Regenerate with `pnpm bench`. The runnable candidates live in
 correctness is gated by
 [`is-iterable.alternatives.test.ts`](./is-iterable.alternatives.test.ts).
 
-Environment: Node 24.14.1, Apple M1 Max, macOS 26.5.1 (arm64), 2026-07-05, over
-the shared corpus in [`predicate.fixtures.ts`](./predicate.fixtures.ts)
-(`ITERABLE_INPUTS`). Higher `hz` (operations per second over the corpus) is
-better.
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-12-04,
+modules loaded natively (no Vite module runner), over the shared corpus in
+[`predicate.fixtures.ts`](./predicate.fixtures.ts) (`ITERABLE_INPUTS`). Higher
+`hz` (operations per second over the corpus) is better.
 
 | Implementation                          | hz (ops/s) |    RME | vs. chosen          |
 | --------------------------------------- | ---------: | -----: | ------------------- |
-| **chosen** (duck-typed property access) |  4,460,243 | ±0.13% | —                   |
-| `Symbol.iterator in Object(value)`      |  3,033,532 | ±0.70% | chosen 1.47× faster |
+| **chosen** (duck-typed property access) |  3,803,089 | ±0.10% | —                   |
+| `Symbol.iterator in Object(value)`      |  3,482,818 | ±0.19% | chosen 1.09× faster |
 
 Reading the table:
 
