@@ -15,14 +15,8 @@ import { STRING_INPUTS } from './string.fixtures';
 // environment stamp. Correctness is enforced separately by
 // capitalize.alternatives.test.ts.
 
-// Read the corpus once into a local. Each `capitalize` call is short enough that
-// re-reading the import in the hot loop (Vitest's module runner turns it into a
-// getter access) would add measurable overhead and trip Vitest's benchmark
-// warning.
-const inputs = STRING_INPUTS;
-
 function run(fn: (value: string) => string): void {
-  for (const input of inputs) {
+  for (const input of STRING_INPUTS) {
     fn(input);
   }
 }

@@ -1,0 +1,29 @@
+import { fileURLToPath } from 'node:url';
+import { defineConfig, mergeConfig } from 'vitest/config';
+
+import baseConfig from './vitest.config';
+
+// `pnpm bench` runs with this config, `pnpm test` with vitest.config.ts. It is a
+// separate file because Vitest resolves the config with `mode: 'test'` for
+// `vitest bench` too, so one config cannot tell the two runs apart.
+//
+// Benchmarks bypass Vite's module runner. The runner wraps every module export
+// in a getter, which a hot loop pays on each use of an imported binding —
+// including calls between shipped modules — and it shifted results by 10–25%.
+// Native `import` measures what a consumer's bundle runs. The resolve hook lets
+// Node load this repo's extensionless relative imports. See
+// docs/adr/0003-substantiating-performance-claims.md.
+export default mergeConfig(
+  baseConfig,
+  defineConfig({
+    test: {
+      execArgv: [
+        '--import',
+        fileURLToPath(
+          new URL('./scripts/bench-resolve-hook.mjs', import.meta.url),
+        ),
+      ],
+      experimental: { viteModuleRunner: false },
+    },
+  }),
+);

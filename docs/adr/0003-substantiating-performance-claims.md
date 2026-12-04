@@ -15,9 +15,9 @@ craftsmanship, an unsubstantiated "most performant" is the weakest claim in it.
 
 The obvious move — a CI check that fails when our implementation is not the
 fastest — is a trap. Microbenchmarks on shared CI runners are noisy (virtualized
-CPUs, JIT warmup, GC, neighbour load), routinely vary by 2–3× run to run, and
-the Node 20/22/24 matrix ranks implementations differently. A "must be fastest"
-gate either flakes constantly or is loosened until meaningless. We also cannot
+CPUs, JIT warmup, GC, neighbor load), routinely vary by 2–3× run to run, and the
+Node 22/24/26 matrix ranks implementations differently. A "must be fastest" gate
+either flakes constantly or is loosened until meaningless. We also cannot
 honestly prove "fastest possible" — only "fastest among the alternatives we
 considered."
 
@@ -35,7 +35,9 @@ Treat benchmarks as **reproducible evidence, not a CI gate.**
    corpus. A faster-but-incorrect implementation is _disqualified_, not chosen —
    and that disqualification is itself a test. This runs in `pnpm check`.
 3. **Benchmarks run on demand** via `pnpm bench` (Vitest's `bench` API, backed
-   by tinybench), reusing the existing test harness — no new runner.
+   by tinybench), reusing the existing test harness — no new runner. Since
+   2026-12-04 they load modules natively rather than through Vite's module
+   runner; see the [amendment](#amendment-native-module-loading-2026-12-04).
 4. **Results are snapshotted into the notes.** Each `<name>.md` carries a
    _Benchmarks_ section with the results table, an environment stamp (Node
    version, CPU, OS, date), and the `pnpm bench` command to regenerate it. The
@@ -74,3 +76,44 @@ walkthrough is [Benchmarking a function](../recipes/benchmarking-a-function.md).
   the correct alternatives we measured," which is what the evidence supports.
 - If an enforced, flake-free regression gate is ever wanted, adopt CodSpeed and
   revisit this decision.
+
+## Amendment: native module loading (2026-12-04)
+
+Vitest runs Node tests through Vite's module runner, which wraps every module
+export in a getter. A benchmark therefore measured a getter call on each use of
+an imported binding in its hot loop: the corpus, the function under test, and
+calls between shipped modules (`kebabCase` and `snakeCase` into
+`toDelimitedCase`), which a consumer's bundle never pays. Vitest 5 began warning
+about this for six of the nine benchmark files. Running the same benchmarks
+natively raised throughput by up to 27% (`isRecord`), and by different amounts
+for different candidates, so the snapshotted ratios were skewed.
+
+`pnpm bench` now runs with `vitest.bench.config.ts`, which sets
+`experimental.viteModuleRunner: false` so Node imports the TypeScript sources
+directly, stripping the types itself. This repository's relative imports are
+extensionless, which native resolution rejects, so the config also preloads
+`scripts/bench-resolve-hook.mjs`: a resolve hook that retries a relative,
+extensionless import from a `.ts` file with `.ts` appended. Every snapshotted
+table was regenerated under this setup.
+
+Alternatives considered:
+
+- **Suppress the warning** (`benchmark.suppressExportGetterWarnings`). Hides the
+  overhead without removing it.
+- **Copy imports into locals in each bench file.** Cannot reach calls between
+  shipped modules.
+- **Benchmark the built `dist`.** The alternatives are not built, so the chosen
+  implementation and its rivals would be measured from different kinds of
+  artifact.
+- **Explicit `.ts` extensions on every import.** Would make the hook
+  unnecessary, but rewrites every source file and template to fix a
+  benchmark-only problem.
+
+Consequences:
+
+- `pnpm bench` needs Node 22.18 or later, for native type stripping and
+  `module.registerHooks`. `.nvmrc` pins Node 26.
+- `experimental.viteModuleRunner` is an experimental Vitest option. It affects
+  only `pnpm bench`, which CI does not run; `pnpm test` and `pnpm check` keep
+  the module runner.
+- Tracked in [#94](https://github.com/goodnight-dev/utils/issues/94).
