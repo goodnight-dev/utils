@@ -87,6 +87,14 @@ pnpm bench packages/string/src/camel-case.bench.ts   # just this one
 `*.bench.ts` files are not picked up by `pnpm test` / `pnpm check`; only
 `pnpm bench` runs them.
 
+`pnpm bench` uses its own config, `vitest.bench.config.ts`, which loads modules
+natively instead of through Vite's module runner. An imported function or corpus
+therefore costs what it costs in a consumer's bundle, so call and read imports
+directly — no copying them into locals to dodge overhead. The flip side is that
+a bench file gets no Vite transforms (aliases, `import.meta.env`), and
+`pnpm bench` needs Node 22.18 or later. The reasoning is in the
+[ADR 0003 amendment](../adr/0003-substantiating-performance-claims.md#amendment-native-module-loading-2026-12-04).
+
 ## 5. Snapshot the results into the notes
 
 Add a `## Benchmarks` section to `camel-case.md` with the results table, and —
@@ -99,7 +107,8 @@ the point.
 
 ## 6. Keep it honest
 
-- Re-run and re-snapshot when you change the chosen implementation.
+- Re-run and re-snapshot when you change the chosen implementation or the way
+  benchmarks run.
 - Numbers are evidence for a recorded environment, not a CI gate (ADR 0003).
 - An alternative that fails the parity test is disqualified, not benchmarked as
   a contender — speed never overrides correctness
