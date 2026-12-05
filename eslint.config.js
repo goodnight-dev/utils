@@ -8,6 +8,14 @@ export default tseslint.config(
   {
     ignores: ['**/dist/**', '**/coverage/**', '**/docs/api/**', '**/.tmp/**'],
   },
+  {
+    // A disable comment or inline config that no longer suppresses anything is
+    // stale, and stale suppressions hide the next real finding. Fail on them.
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
+      reportUnusedInlineConfigs: 'error',
+    },
+  },
   eslint.configs.recommended,
   {
     files: ['**/*.ts'],
@@ -28,6 +36,28 @@ export default tseslint.config(
       // or by the `pnpm new` scaffold. Both are autofixable (`eslint --fix`).
       'perfectionist/sort-exports': 'error',
       'perfectionist/sort-named-exports': 'error',
+
+      // Type-aware rules beyond the strict and stylistic presets. Each makes a
+      // class of mistake unrepresentable rather than merely discouraged: a
+      // `switch` that silently misses a union member, a `.sort()` that compares
+      // numbers as strings, a shadowed binding, a function that returns a value
+      // on only some paths, or a type import that leaves a side-effect import
+      // behind under `verbatimModuleSyntax`.
+      '@typescript-eslint/consistent-return': 'error',
+      '@typescript-eslint/consistent-type-exports': 'error',
+      '@typescript-eslint/consistent-type-imports': 'error',
+      '@typescript-eslint/default-param-last': 'error',
+      '@typescript-eslint/method-signature-style': 'error',
+      '@typescript-eslint/no-import-type-side-effects': 'error',
+      '@typescript-eslint/no-shadow': 'error',
+      '@typescript-eslint/no-useless-empty-export': 'error',
+      '@typescript-eslint/prefer-readonly': 'error',
+      '@typescript-eslint/require-array-sort-compare': 'error',
+      '@typescript-eslint/strict-void-return': 'error',
+      '@typescript-eslint/switch-exhaustiveness-check': [
+        'error',
+        { requireDefaultForNonUnion: true },
+      ],
     },
   },
   {
@@ -43,6 +73,44 @@ export default tseslint.config(
     // `=== null || === undefined` keeps every comparison exact.
     rules: {
       eqeqeq: ['error', 'always'],
+    },
+  },
+  {
+    // Core rules beyond `eslint:recommended`, for every file. They target
+    // implicit behavior (coercion, parameter mutation, comma sequences,
+    // assignment in a return), legacy hazards (`__proto__`, wrapper objects,
+    // extending built-ins), and dead or redundant code.
+    rules: {
+      'default-case-last': 'error',
+      'logical-assignment-operators': 'error',
+      'no-await-in-loop': 'error',
+      'no-caller': 'error',
+      'no-constructor-return': 'error',
+      'no-else-return': ['error', { allowElseIf: false }],
+      'no-extend-native': 'error',
+      'no-implicit-coercion': 'error',
+      'no-lonely-if': 'error',
+      'no-new-wrappers': 'error',
+      'no-param-reassign': ['error', { props: true }],
+      'no-promise-executor-return': 'error',
+      'no-proto': 'error',
+      'no-return-assign': ['error', 'always'],
+      'no-self-compare': 'error',
+      'no-sequences': 'error',
+      'no-template-curly-in-string': 'error',
+      'no-unmodified-loop-condition': 'error',
+      'no-unneeded-ternary': ['error', { defaultAssignment: false }],
+      'no-unreachable-loop': 'error',
+      'no-useless-computed-key': 'error',
+      'no-useless-concat': 'error',
+      'no-useless-rename': 'error',
+      'no-useless-return': 'error',
+      'prefer-exponentiation-operator': 'error',
+      'prefer-object-has-own': 'error',
+      'prefer-object-spread': 'error',
+      'prefer-regex-literals': ['error', { disallowRedundantWrapping: true }],
+      radix: 'error',
+      'symbol-description': 'error',
     },
   },
   {
