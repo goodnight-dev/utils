@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 
+import type { AsciiString } from './is-ascii-string';
 import { isAsciiString } from './is-ascii-string';
 
 describe('isAsciiString', () => {
@@ -27,5 +28,55 @@ describe('isAsciiString', () => {
   it('returns false for astral-plane characters (surrogate pairs)', () => {
     expect(isAsciiString('foo😀')).toBe(false);
     expect(isAsciiString('😀')).toBe(false);
+  });
+
+  it('returns false for non-string values', () => {
+    expect(isAsciiString(42)).toBe(false);
+    expect(isAsciiString(0n)).toBe(false);
+    expect(isAsciiString(true)).toBe(false);
+    expect(isAsciiString(Symbol('id'))).toBe(false);
+    expect(isAsciiString({})).toBe(false);
+    expect(isAsciiString(['abc'])).toBe(false);
+    expect(isAsciiString(() => undefined)).toBe(false);
+  });
+
+  it('returns false for null and undefined rather than testing their string forms', () => {
+    // `RegExp#test` converts its argument to a string, so a check without the
+    // `typeof` guard would test `'null'` and `'undefined'` and pass.
+    expect(isAsciiString(null)).toBe(false);
+    expect(isAsciiString(undefined)).toBe(false);
+  });
+
+  it('returns false for a String wrapper object', () => {
+    // eslint-disable-next-line no-new-wrappers -- the wrapper object is the case under test
+    expect(isAsciiString(new String('abc'))).toBe(false);
+  });
+
+  it('narrows an unknown value to AsciiString when it returns true', () => {
+    const value: unknown = 'hello';
+    if (isAsciiString(value)) {
+      expectTypeOf(value).toEqualTypeOf<AsciiString>();
+    }
+  });
+
+  it('keeps string in the type when it returns false', () => {
+    // A non-ASCII string is still a string, so the false branch must not
+    // remove `string`. This is what the brand buys over `value is string`.
+    const value = 'café' as string | number;
+    if (!isAsciiString(value)) {
+      expectTypeOf(value).toEqualTypeOf<string | number>();
+    }
+  });
+
+  it('produces a branded string that is usable wherever a string is', () => {
+    expectTypeOf<AsciiString>().toExtend<string>();
+    expectTypeOf<string>().not.toExtend<AsciiString>();
+  });
+
+  it('narrows an array of mixed values when used as a filter', () => {
+    const values: unknown[] = ['abc', 'café', 42, '', null];
+    const ascii = values.filter(isAsciiString);
+    expect(ascii).toStrictEqual(['abc', '']);
+    expectTypeOf(ascii).toEqualTypeOf<AsciiString[]>();
   });
 });

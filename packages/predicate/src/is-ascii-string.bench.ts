@@ -6,10 +6,10 @@ import {
   isAsciiStringWhileCachedLength,
 } from './is-ascii-string.alternatives';
 import { isAsciiString } from './is-ascii-string';
-import { PREDICATE_INPUTS } from './predicate.fixtures';
+import { ASCII_INPUTS } from './predicate.fixtures';
 
-function run(fn: (value: string) => boolean): void {
-  for (const input of PREDICATE_INPUTS) {
+function run(fn: (value: unknown) => boolean): void {
+  for (const input of ASCII_INPUTS) {
     fn(input);
   }
 }
