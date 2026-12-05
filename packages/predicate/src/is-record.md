@@ -113,15 +113,15 @@ ordering. Regenerate with `pnpm bench`. The runnable candidates live in
 [`is-record.alternatives.ts`](./is-record.alternatives.ts); their correctness is
 gated by [`is-record.alternatives.test.ts`](./is-record.alternatives.test.ts).
 
-Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-12-04,
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-12-05,
 modules loaded natively (no Vite module runner), over the shared corpus in
 [`predicate.fixtures.ts`](./predicate.fixtures.ts) (`RECORD_INPUTS`). Higher
 `hz` (operations per second over the corpus) is better.
 
 | Implementation                       | hz (ops/s) |    RME | vs. chosen         |
 | ------------------------------------ | ---------: | -----: | ------------------ |
-| **chosen** (prototype identity)      |  4,846,484 | ±0.08% | —                  |
-| walk the prototype chain to its root |  2,723,537 | ±0.08% | chosen 1.8× faster |
+| **chosen** (prototype identity)      |  4,750,607 | ±0.09% | —                  |
+| walk the prototype chain to its root |  2,682,246 | ±1.39% | chosen 1.8× faster |
 
 Reading the table:
 
