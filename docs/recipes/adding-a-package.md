@@ -75,15 +75,21 @@ Create `packages/array/` with these files.
 `packages/array/tsdown.config.ts`:
 
 ```ts
-import { defineConfig } from 'tsdown';
+import type { UserConfig } from 'tsdown';
 
-export default defineConfig({
+const config: UserConfig = {
   entry: ['src/index.ts'],
   format: 'esm',
   dts: true,
   clean: true,
-});
+};
+
+export default config;
 ```
+
+The annotated `const` (rather than `export default defineConfig(...)`) is what
+`isolatedDeclarations` in `tsconfig.base.json` requires: every export, a config
+file's default export included, must carry an explicit type.
 
 `packages/array/src/index.ts` — start empty, or with your first export.
 

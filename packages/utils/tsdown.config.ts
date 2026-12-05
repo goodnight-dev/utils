@@ -1,6 +1,6 @@
-import { defineConfig } from 'tsdown';
+import type { UserConfig } from 'tsdown';
 
-export default defineConfig({
+const config: UserConfig = {
   entry: ['src/index.ts', 'src/node.ts', 'src/predicate.ts', 'src/string.ts'],
   format: 'esm',
   dts: true,
@@ -8,4 +8,6 @@ export default defineConfig({
   // Sibling @goodnight-dev/* packages are runtime `dependencies`, so tsdown
   // keeps them external by default — the umbrella re-exports them rather than
   // bundling their source, which preserves independent versioning.
-});
+};
+
+export default config;

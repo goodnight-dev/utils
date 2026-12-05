@@ -26,7 +26,7 @@ surrogate pairs) and include at least one longer string so you measure
 throughput, not just per-call overhead.
 
 ```ts
-export const STRING_INPUTS = [
+export const STRING_INPUTS: readonly string[] = [
   'hello world',
   'fooBar',
   'XMLHttpRequest',

@@ -1,6 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig, mergeConfig } from 'vitest/config';
 
+import type { ViteUserConfig } from 'vitest/config';
+
 import baseConfig from './vitest.config';
 
 // `pnpm bench` runs with this config, `pnpm test` with vitest.config.ts. It is a
@@ -13,7 +15,7 @@ import baseConfig from './vitest.config';
 // Native `import` measures what a consumer's bundle runs. The resolve hook lets
 // Node load this repo's extensionless relative imports. See
 // docs/adr/0003-substantiating-performance-claims.md.
-export default mergeConfig(
+const config: ViteUserConfig = mergeConfig(
   baseConfig,
   defineConfig({
     test: {
@@ -27,3 +29,5 @@ export default mergeConfig(
     },
   }),
 );
+
+export default config;

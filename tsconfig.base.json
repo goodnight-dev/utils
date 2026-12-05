@@ -21,10 +21,20 @@
     "noUnusedParameters": true,
     "noPropertyAccessFromIndexSignature": true,
     "useUnknownInCatchVariables": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    "noUncheckedSideEffectImports": true,
 
     /* Modern ESM hygiene. */
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
+    "erasableSyntaxOnly": true,
+
+    /* Every export spells out its own type, so declarations can be emitted file
+       by file without type inference (and the public API never widens by
+       accident). `declaration` is required by the flag; nothing is emitted. */
+    "isolatedDeclarations": true,
+    "declaration": true,
     "forceConsistentCasingInFileNames": true,
 
     "skipLibCheck": true

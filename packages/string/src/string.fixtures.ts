@@ -4,7 +4,7 @@
 // back into per-function corpora only if a function genuinely needs different
 // shapes.
 
-export const STRING_INPUTS = [
+export const STRING_INPUTS: readonly string[] = [
   '',
   'hello world',
   'foo_bar_baz',
@@ -36,7 +36,7 @@ export const STRING_INPUTS = [
 // corpus above is case-conversion-shaped and exercises few of the whitespace
 // edges (tabs, blank lines, Unicode spaces) that tokenize turns on, so it gets
 // its own corpus per the one-corpus-per-shape rule.
-export const TOKENIZE_INPUTS = [
+export const TOKENIZE_INPUTS: readonly string[] = [
   '',
   '   ',
   'hello world',
