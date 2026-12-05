@@ -15,11 +15,17 @@ const UNICODE_ALPHANUMERIC_REGEX = /\p{L}|\p{N}/u;
 // lookahead for the acronym-tail boundary (the `R` in `HTTPResponse`) — the
 // only place the algorithm needs to peek past the current character
 function isLowercaseAt(value: string, index: number): boolean {
-  if (index >= value.length) return false;
+  if (index >= value.length) {
+    return false;
+  }
   const code = value.charCodeAt(index);
-  if (code < 128) return code >= 97 && code <= 122;
+  if (code < 128) {
+    return code >= 97 && code <= 122;
+  }
   const codePoint = value.codePointAt(index);
-  if (codePoint === undefined) return false;
+  if (codePoint === undefined) {
+    return false;
+  }
   const character = String.fromCodePoint(codePoint);
   return character.toUpperCase() !== character;
 }

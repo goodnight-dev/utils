@@ -18,8 +18,8 @@
 
 import { registerHooks } from 'node:module';
 
-const RELATIVE = /^\.{1,2}\//;
-const HAS_EXTENSION = /\.[cm]?[jt]s$/;
+const RELATIVE = /^\.{1,2}\//u;
+const HAS_EXTENSION = /\.[cm]?[jt]s$/u;
 
 // Vitest imports test files with a cache-busting query (`?vitest=…`), so test
 // the URL's path, not the whole URL.

@@ -116,7 +116,7 @@ function isExecutableFile(candidate: string): boolean {
   } catch {
     return false;
   }
-  if (!stats?.isFile()) {
+  if (stats?.isFile() !== true) {
     return false;
   }
   if (WINDOWS) {

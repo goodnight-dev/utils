@@ -13,8 +13,8 @@ describe('package entry point', () => {
   });
 
   it('exports each member as a function', () => {
-    for (const name of Object.keys(api)) {
-      expect(typeof api[name as keyof typeof api]).toBe('function');
+    for (const [name, member] of Object.entries(api)) {
+      expect(typeof member, name).toBe('function');
     }
   });
 });

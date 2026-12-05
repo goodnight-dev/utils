@@ -41,16 +41,18 @@ async function bundleNamedImport(
   });
 
   const file = result.outputFiles[0];
-  if (!file) throw new Error('esbuild produced no output');
+  if (file === undefined) {
+    throw new Error('esbuild produced no output');
+  }
   return file.text;
 }
 
 // `\b` word boundaries so `capitalizeNext` (a local inside camelCase) is not
 // mistaken for the `capitalize` function being present.
-const CAPITALIZE_FN = /\bcapitalize\b/;
-const CAMEL_CASE_FN = /\bcamelCase\b/;
-const IS_ASCII_STRING_FN = /\bisAsciiString\b/;
-const FIND_UP_SYNC_FN = /\bfindUpSync\b/;
+const CAPITALIZE_FN = /\bcapitalize\b/u;
+const CAMEL_CASE_FN = /\bcamelCase\b/u;
+const IS_ASCII_STRING_FN = /\bisAsciiString\b/u;
+const FIND_UP_SYNC_FN = /\bfindUpSync\b/u;
 // Internal sentinels unique to one function, as a second, independent check.
 const CAPITALIZE_INTERNAL = 'slice(first.length)';
 const CAMEL_CASE_INTERNAL = 'UNICODE_ALPHANUMERIC_REGEX';

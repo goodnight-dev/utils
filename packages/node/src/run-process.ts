@@ -74,7 +74,7 @@ export interface RunOutcome {
  * // spawnError: 'spawn does-not-exist ENOENT'
  * ```
  */
-export function runProcess(
+export async function runProcess(
   command: string,
   args: readonly string[] = [],
   options: RunOptions = {},
@@ -129,7 +129,7 @@ export function runProcess(
         stderr.push(chunk);
       });
 
-      activeChild.on('error', (error: Error) => {
+      activeChild.on('error', (error: Readonly<Error>) => {
         settle({
           code: null,
           stdout: Buffer.concat(stdout),

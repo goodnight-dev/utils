@@ -52,7 +52,33 @@ export default tseslint.config(
       '@typescript-eslint/no-shadow': 'error',
       '@typescript-eslint/no-useless-empty-export': 'error',
       '@typescript-eslint/prefer-readonly': 'error',
+      // Parameters are read-only by contract, checked deeply. Inferred types
+      // (callback parameters typed by a library) are exempt because their
+      // shape is not ours to change, and so are the Node and tooling types that
+      // have no read-only form: a `Buffer` is a mutable byte view by design.
+      '@typescript-eslint/prefer-readonly-parameter-types': [
+        'error',
+        {
+          ignoreInferredTypes: true,
+          allow: [
+            { from: 'package', package: 'buffer', name: 'Buffer' },
+            { from: 'package', package: 'node:fs', name: 'Stats' },
+            { from: 'package', package: 'node-plop', name: 'NodePlopAPI' },
+          ],
+        },
+      ],
+      '@typescript-eslint/promise-function-async': 'error',
       '@typescript-eslint/require-array-sort-compare': 'error',
+      // Conditions must be booleans: no truthiness on strings, numbers, or
+      // nullable values, where `0`, `''`, and `undefined` collapse together.
+      '@typescript-eslint/strict-boolean-expressions': [
+        'error',
+        {
+          allowString: false,
+          allowNumber: false,
+          allowNullableObject: false,
+        },
+      ],
       '@typescript-eslint/strict-void-return': 'error',
       '@typescript-eslint/switch-exhaustiveness-check': [
         'error',
@@ -90,6 +116,7 @@ export default tseslint.config(
       'no-extend-native': 'error',
       'no-implicit-coercion': 'error',
       'no-lonely-if': 'error',
+      'no-nested-ternary': 'error',
       'no-new-wrappers': 'error',
       'no-param-reassign': ['error', { props: true }],
       'no-promise-executor-return': 'error',
@@ -105,11 +132,16 @@ export default tseslint.config(
       'no-useless-concat': 'error',
       'no-useless-rename': 'error',
       'no-useless-return': 'error',
+      'object-shorthand': 'error',
       'prefer-exponentiation-operator': 'error',
       'prefer-object-has-own': 'error',
       'prefer-object-spread': 'error',
       'prefer-regex-literals': ['error', { disallowRedundantWrapping: true }],
+      'prefer-template': 'error',
       radix: 'error',
+      // Every regex parses in Unicode mode: stricter syntax (a stray `{` or an
+      // unknown escape is an error, not a literal) and code-point semantics.
+      'require-unicode-regexp': 'error',
       'symbol-description': 'error',
     },
   },
@@ -127,5 +159,23 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // Shipped package code: no console output, and no type assertion that is
+    // narrower than what the checker can prove. (Tooling such as the plopfile
+    // and release scripts logs by design and casts parsed JSON.)
+    files: ['packages/*/src/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-unsafe-type-assertion': 'error',
+      'no-console': 'error',
+    },
+  },
   prettier,
+  {
+    // After `eslint-config-prettier`, which turns `curly` off: the `all` form
+    // never conflicts with Prettier, and braces on every block keep a one-line
+    // `if` from growing a second statement outside its body.
+    rules: {
+      curly: ['error', 'all'],
+    },
+  },
 );

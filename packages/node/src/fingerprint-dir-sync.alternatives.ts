@@ -47,7 +47,18 @@ export function fingerprintDirBuildString(
  */
 export function fingerprintDirNaive(dir: string): string {
   const files: string[] = [];
-  walkFiles(dir, dir, files);
+  function walkFiles(directory: string): void {
+    for (const name of readdirSync(directory)) {
+      const absolute = join(directory, name);
+      const stats = statSync(absolute);
+      if (stats.isDirectory()) {
+        walkFiles(absolute);
+      } else if (stats.isFile()) {
+        files.push(toPosix(relative(dir, absolute)));
+      }
+    }
+  }
+  walkFiles(dir);
   files.sort();
 
   const hash = createHash('sha256');
@@ -56,18 +67,6 @@ export function fingerprintDirNaive(dir: string): string {
     hash.update(readFileSync(join(dir, relativePath)));
   }
   return hash.digest('hex');
-}
-
-function walkFiles(root: string, directory: string, out: string[]): void {
-  for (const name of readdirSync(directory)) {
-    const absolute = join(directory, name);
-    const stats = statSync(absolute);
-    if (stats.isDirectory()) {
-      walkFiles(root, absolute, out);
-    } else if (stats.isFile()) {
-      out.push(toPosix(relative(root, absolute)));
-    }
-  }
 }
 
 function toPosix(path: string): string {

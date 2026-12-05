@@ -48,7 +48,7 @@ describe('fingerprintDirSync', () => {
   it('throws when the path exists but is not a directory', () => {
     const file = join(dir, 'file');
     writeFileSync(file, 'x');
-    expect(() => fingerprintDirSync(file)).toThrow(/not a directory/);
+    expect(() => fingerprintDirSync(file)).toThrow(/not a directory/u);
   });
 
   it('is deterministic and order-independent across identical trees', () => {
