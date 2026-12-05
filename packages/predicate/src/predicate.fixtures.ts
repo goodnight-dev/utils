@@ -3,7 +3,7 @@
 // are string inputs for the string-typed predicates; when a predicate over a
 // different input type lands, give it its own corpus.
 
-export const PREDICATE_INPUTS = [
+export const PREDICATE_INPUTS: readonly string[] = [
   '',
   'hello world',
   'Foo_Bar-123!',
