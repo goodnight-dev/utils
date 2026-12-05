@@ -181,16 +181,16 @@ correctness is gated separately by
 [`snake-case.alternatives.test.ts`](./snake-case.alternatives.test.ts) — only
 implementations that match the chosen one across the corpus are eligible.
 
-Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-12-04,
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64), 2026-12-05,
 modules loaded natively (no Vite module runner), over in
 [`string.fixtures.ts`](./string.fixtures.ts). Higher `hz` (operations per second
 over the corpus) is better.
 
 | Implementation                    | hz (ops/s) |    RME | vs. chosen                  |
 | --------------------------------- | ---------: | -----: | --------------------------- |
-| **chosen** (inline, push)         |    110,147 | ±0.29% | —                           |
-| two-pass regex (split and join)   |     77,716 | ±0.29% | chosen 1.42× faster         |
-| ASCII only (**not** Unicode-safe) |    262,626 | ±0.29% | 2.38× faster — disqualified |
+| **chosen** (inline, push)         |    108,959 | ±0.27% | —                           |
+| two-pass regex (split and join)   |     75,704 | ±0.31% | chosen 1.44× faster         |
+| ASCII only (**not** Unicode-safe) |    257,645 | ±0.31% | 2.36× faster — disqualified |
 
 Reading the table:
 
