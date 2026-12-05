@@ -71,3 +71,26 @@ export const RECORD_INPUTS: readonly unknown[] = [
   null, // not an object — not a record
   undefined, // not an object — not a record
 ];
+
+// Mixed-type corpus for `isDefined`, which takes any value. Only `undefined`
+// and `null` should fail. The discriminating inputs are the falsy-but-defined
+// values (`0`, `-0`, `NaN`, `0n`, `''`, `false`): a truthiness check drops them,
+// which is where `filter(Boolean)` goes wrong. The remaining entries cover each
+// other `typeof` result, so no branch of a candidate goes unexercised.
+export const DEFINED_INPUTS: readonly unknown[] = [
+  undefined, // not defined
+  null, // not defined
+  0, // falsy number — defined
+  -0, // falsy number — defined
+  Number.NaN, // falsy number — defined
+  0n, // falsy bigint — defined
+  '', // falsy string — defined
+  false, // falsy boolean — defined
+  42, // number — defined
+  'hello', // string — defined
+  true, // boolean — defined
+  Symbol('id'), // symbol — defined
+  {}, // object — defined
+  [], // array — defined
+  () => undefined, // function — defined
+];

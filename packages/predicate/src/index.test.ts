@@ -6,6 +6,7 @@ describe('package entry point', () => {
   it('exports exactly the documented public surface', () => {
     expect(Object.keys(api).sort()).toStrictEqual([
       'isAsciiString',
+      'isDefined',
       'isIterable',
       'isRecord',
     ]);

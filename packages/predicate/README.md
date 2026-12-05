@@ -46,6 +46,15 @@ Returns `true` if every character in the string is ASCII (U+0000–U+007F),
 [implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-ascii-string.md)
 for the alternatives considered and why this approach was chosen.
 
+### `isDefined<T>(value: T): value is NonNullable<T>`
+
+Returns `true` if the value is neither `undefined` nor `null`, `false`
+otherwise. Falsy values such as `0`, `''`, and `false` are defined, so they pass
+— unlike `filter(Boolean)`. As a type guard, `array.filter(isDefined)` narrows a
+`(T | undefined)[]` to a `T[]`. See the
+[implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-defined.md)
+for the alternatives considered and why this approach was chosen.
+
 ### `isIterable(value: unknown): boolean`
 
 Returns `true` if the value implements the iterable protocol (a callable
