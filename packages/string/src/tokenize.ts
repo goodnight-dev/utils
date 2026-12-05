@@ -5,7 +5,7 @@ export interface TokenizeOptions {
    * a ReDoS vector, through this option. An empty string (`''`) splits into
    * individual code points. Defaults to runs of whitespace.
    */
-  separator?: string;
+  readonly separator?: string;
 }
 
 /**

@@ -31,7 +31,7 @@ export const ITERABLE_INPUTS: readonly unknown[] = [
     /* no-op */
   })(), // generator object — iterable (and its own iterator)
   {
-    [Symbol.iterator]: function* () {
+    *[Symbol.iterator]() {
       /* no-op */
     },
   }, // custom iterable

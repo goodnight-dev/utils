@@ -10,7 +10,7 @@ describe('isIterable', () => {
     expect(isIterable(new Set())).toBe(true);
     expect(
       isIterable({
-        [Symbol.iterator]: function* () {
+        *[Symbol.iterator]() {
           /* no-op */
         },
       }),

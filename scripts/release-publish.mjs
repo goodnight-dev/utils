@@ -32,10 +32,14 @@ const readManifest = (dir) =>
 // to the next `## ` heading), to use as GitHub Release notes.
 const changelogNotes = (dir, version) => {
   const path = join(PACKAGES_DIR, dir, 'CHANGELOG.md');
-  if (!existsSync(path)) return '';
+  if (!existsSync(path)) {
+    return '';
+  }
   const lines = readFileSync(path, 'utf8').split('\n');
   const start = lines.findIndex((line) => line.trim() === `## ${version}`);
-  if (start === -1) return '';
+  if (start === -1) {
+    return '';
+  }
   let end = lines.length;
   for (let i = start + 1; i < lines.length; i++) {
     if (lines[i].startsWith('## ')) {
@@ -52,9 +56,13 @@ const changelogNotes = (dir, version) => {
 // Collect non-private workspace packages and their internal (@scope) deps.
 const packages = new Map();
 for (const dir of readdirSync(PACKAGES_DIR)) {
-  if (!existsSync(join(PACKAGES_DIR, dir, 'package.json'))) continue;
+  if (!existsSync(join(PACKAGES_DIR, dir, 'package.json'))) {
+    continue;
+  }
   const manifest = readManifest(dir);
-  if (manifest.private) continue;
+  if (manifest.private) {
+    continue;
+  }
   packages.set(manifest.name, {
     name: manifest.name,
     version: manifest.version,
@@ -69,16 +77,24 @@ for (const dir of readdirSync(PACKAGES_DIR)) {
 const ordered = [];
 const resolved = new Set();
 const visit = (name, stack = new Set()) => {
-  if (resolved.has(name)) return;
-  if (stack.has(name)) throw new Error(`Dependency cycle involving ${name}`);
+  if (resolved.has(name)) {
+    return;
+  }
+  if (stack.has(name)) {
+    throw new Error(`Dependency cycle involving ${name}`);
+  }
   stack.add(name);
   for (const dep of packages.get(name).deps) {
-    if (packages.has(dep)) visit(dep, stack);
+    if (packages.has(dep)) {
+      visit(dep, stack);
+    }
   }
   resolved.add(name);
   ordered.push(name);
 };
-for (const name of packages.keys()) visit(name);
+for (const name of packages.keys()) {
+  visit(name);
+}
 
 const isPublished = (name, version) => {
   try {
@@ -111,7 +127,9 @@ for (const name of ordered) {
     .split('\n')
     .map((line) => line.trim())
     .findLast((line) => line.endsWith('.tgz'));
-  if (!tarball) throw new Error(`Could not locate packed tarball for ${name}`);
+  if (!tarball) {
+    throw new Error(`Could not locate packed tarball for ${name}`);
+  }
 
   console.log(`publishing ${name}@${version} via OIDC trusted publishing`);
   run('npm', ['publish', tarball, '--provenance', '--access', 'public'], {

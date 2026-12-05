@@ -14,21 +14,21 @@ const PACKAGES_DIR = join(REPO_ROOT, 'packages');
 const UTILS_DIR = join(PACKAGES_DIR, 'utils');
 
 interface FunctionAnswers {
-  pkg: string;
-  name: string;
-  notes: boolean;
-  bench: boolean;
-  inputType?: string;
+  readonly pkg: string;
+  readonly name: string;
+  readonly notes: boolean;
+  readonly bench: boolean;
+  readonly inputType?: string;
 }
 
 interface PackageAnswers {
-  pkg: string;
-  description: string;
-  addFunction: boolean;
-  name?: string;
-  notes?: boolean;
-  bench?: boolean;
-  inputType?: string;
+  readonly pkg: string;
+  readonly description: string;
+  readonly addFunction: boolean;
+  readonly name?: string;
+  readonly notes?: boolean;
+  readonly bench?: boolean;
+  readonly inputType?: string;
 }
 
 interface PackageManifest {
@@ -80,7 +80,7 @@ function sourceTemplateUsesInputType(pkgDir: string): boolean {
 }
 
 function sortByExportName(line: string): string {
-  const match = /export\s*(?:type\s+)?{\s*([^,}\s]+)/.exec(line);
+  const match = /export\s*(?:type\s+)?\{\s*([^,}\s]+)/u.exec(line);
   return (match?.[1] ?? line).toLowerCase();
 }
 
@@ -89,7 +89,9 @@ function insertExportLine(indexPath: string, newLine: string): void {
     .split('\n')
     .map((line) => line.trimEnd())
     .filter((line) => line !== '');
-  if (lines.includes(newLine)) return;
+  if (lines.includes(newLine)) {
+    return;
+  }
 
   const exportLines = lines.filter((line) => line.startsWith('export'));
   const otherLines = lines.filter((line) => !line.startsWith('export'));
@@ -98,10 +100,12 @@ function insertExportLine(indexPath: string, newLine: string): void {
     sortByExportName(a).localeCompare(sortByExportName(b)),
   );
 
-  writeFileSync(indexPath, [...otherLines, ...exportLines].join('\n') + '\n');
+  writeFileSync(indexPath, `${[...otherLines, ...exportLines].join('\n')}\n`);
 }
 
-function sortKeys(obj: Record<string, string>): Record<string, string> {
+function sortKeys(
+  obj: Readonly<Record<string, string>>,
+): Record<string, string> {
   return Object.fromEntries(
     Object.entries(obj).sort(([a], [b]) => a.localeCompare(b)),
   );
@@ -135,7 +139,7 @@ function wireUmbrella(pkg: string): string {
     rebuilt['./package.json'] = current['./package.json'];
     manifest.exports = rebuilt;
   }
-  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
   const tsdownPath = join(UTILS_DIR, 'tsdown.config.ts');
   const tsdown = readFileSync(tsdownPath, 'utf8');
@@ -143,7 +147,7 @@ function wireUmbrella(pkg: string): string {
   if (!tsdown.includes(entry)) {
     writeFileSync(
       tsdownPath,
-      tsdown.replace(/entry:\s*\[([^\]]*)\]/, (_match, inner: string) => {
+      tsdown.replace(/entry:\s*\[([^\]]*)\]/u, (_match, inner: string) => {
         const items = inner
           .split(',')
           .map((item) => item.trim())
@@ -169,7 +173,7 @@ function wireUmbrella(pkg: string): string {
   const entryPoint = `packages/${pkg}`;
   if (!typedoc.entryPoints.includes(entryPoint)) {
     typedoc.entryPoints = [...typedoc.entryPoints, entryPoint].sort();
-    writeFileSync(typedocPath, JSON.stringify(typedoc, null, 2) + '\n');
+    writeFileSync(typedocPath, `${JSON.stringify(typedoc, null, 2)}\n`);
   }
 
   return `wired ${depName} into the umbrella and TypeDoc`;
@@ -177,7 +181,7 @@ function wireUmbrella(pkg: string): string {
 
 function functionFileActions(
   pkg: string,
-  opts: { notes: boolean; bench: boolean },
+  opts: Readonly<{ notes: boolean; bench: boolean }>,
 ): ActionType[] {
   const base = `packages/${pkg}/src/{{dashCase name}}`;
   const add = (file: string, target: string): AddActionConfig => ({
@@ -252,17 +256,20 @@ export default function (plop: NodePlopAPI): void {
   // inquirer types `when` with its loose Answers map (Record<string, any>),
   // which is not assignable to our answer interfaces — so these predicates take
   // the loose map and narrow it.
-  const isTypedPackage = (answers: Record<string, unknown>): boolean =>
+  const isTypedPackage = (
+    answers: Readonly<Record<string, unknown>>,
+  ): boolean =>
     sourceTemplateUsesInputType((answers as unknown as FunctionAnswers).pkg);
-  const whenAddingFunction = (answers: Record<string, unknown>): boolean =>
-    (answers as unknown as PackageAnswers).addFunction;
+  const whenAddingFunction = (
+    answers: Readonly<Record<string, unknown>>,
+  ): boolean => (answers as unknown as PackageAnswers).addFunction;
 
   const functionName = {
     type: 'input' as const,
     name: 'name',
     message: 'Function name (camelCase, e.g. snakeCase):',
     validate: (input: string) =>
-      /^[a-z][a-zA-Z0-9]*$/.test(input.trim()) ||
+      /^[a-z][a-zA-Z0-9]*$/u.test(input.trim()) ||
       'Use a camelCase identifier, e.g. snakeCase',
     filter: (input: string) => input.trim(),
   };
@@ -317,7 +324,7 @@ export default function (plop: NodePlopAPI): void {
         message: 'Package area name (lowercase, e.g. predicate):',
         validate: (input: string) => {
           const value = input.trim();
-          if (!/^[a-z][a-z0-9-]*$/.test(value)) {
+          if (!/^[a-z][a-z0-9-]*$/u.test(value)) {
             return 'Use a lowercase name, e.g. predicate';
           }
           return existsSync(join(PACKAGES_DIR, value))
@@ -342,7 +349,7 @@ export default function (plop: NodePlopAPI): void {
       { ...functionName, when: whenAddingFunction },
       {
         ...inputType,
-        when: (answers: Record<string, unknown>) =>
+        when: (answers: Readonly<Record<string, unknown>>) =>
           whenAddingFunction(answers) && isTypedPackage(answers),
       },
       { ...addNotes, when: whenAddingFunction },

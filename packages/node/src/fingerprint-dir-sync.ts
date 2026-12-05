@@ -126,52 +126,60 @@ export function collectEntries(
     throw new Error(`fingerprintDirSync: not a directory: ${root}`);
   }
 
+  // The walk appends to `entries` through this closure instead of receiving it
+  // as an output parameter, so no function mutates an argument it was given.
   const entries: Entry[] = [];
-  walk(root, root, key, algorithm, entries);
-  entries.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  function walk(directory: string): void {
+    for (const name of readdirSync(directory)) {
+      const absolute = join(directory, name);
+      let stats: Stats;
+      try {
+        // lstat classifies the entry without following links (so symlinked
+        // directories are recorded, never descended — no loops, no escape).
+        stats = lstatSync(absolute);
+      } catch {
+        continue; // the entry vanished mid-walk; skip it
+      }
+
+      if (stats.isDirectory()) {
+        walk(absolute);
+      } else if (stats.isSymbolicLink()) {
+        entries.push({
+          path: toPosix(relative(root, absolute)),
+          kind: 'link',
+          value:
+            key === 'mtime' ? String(stats.mtimeMs) : readlinkSync(absolute),
+        });
+      } else if (stats.isFile()) {
+        entries.push({
+          path: toPosix(relative(root, absolute)),
+          kind: 'file',
+          value:
+            key === 'mtime'
+              ? String(stats.mtimeMs)
+              : createHash(algorithm)
+                  .update(readFileSync(absolute))
+                  .digest('hex'),
+        });
+      }
+      // Sockets, FIFOs, and devices are skipped — no reproducible content.
+    }
+  }
+  walk(root);
+  entries.sort(compareByPath);
   return entries;
 }
 
-function walk(
-  root: string,
-  directory: string,
-  key: FingerprintKey,
-  algorithm: string,
-  out: Entry[],
-): void {
-  for (const name of readdirSync(directory)) {
-    const absolute = join(directory, name);
-    let stats: Stats;
-    try {
-      // lstat classifies the entry without following links (so symlinked
-      // directories are recorded, never descended — no loops, no escape).
-      stats = lstatSync(absolute);
-    } catch {
-      continue; // the entry vanished mid-walk; skip it
-    }
-
-    if (stats.isDirectory()) {
-      walk(root, absolute, key, algorithm, out);
-    } else if (stats.isSymbolicLink()) {
-      out.push({
-        path: toPosix(relative(root, absolute)),
-        kind: 'link',
-        value: key === 'mtime' ? String(stats.mtimeMs) : readlinkSync(absolute),
-      });
-    } else if (stats.isFile()) {
-      out.push({
-        path: toPosix(relative(root, absolute)),
-        kind: 'file',
-        value:
-          key === 'mtime'
-            ? String(stats.mtimeMs)
-            : createHash(algorithm)
-                .update(readFileSync(absolute))
-                .digest('hex'),
-      });
-    }
-    // Sockets, FIFOs, and devices are skipped — no reproducible content.
+// Code-unit order rather than `localeCompare`, so the fingerprint does not
+// depend on the runtime's locale or ICU data.
+function compareByPath(a: Entry, b: Entry): number {
+  if (a.path < b.path) {
+    return -1;
   }
+  if (a.path > b.path) {
+    return 1;
+  }
+  return 0;
 }
 
 function toPosix(path: string): string {

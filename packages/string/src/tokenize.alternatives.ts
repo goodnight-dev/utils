@@ -6,7 +6,7 @@
 // default (whitespace) tokenization — the part the chosen implementation
 // optimizes — so they are compared against `tokenize(value)` with no separator.
 
-const WHITESPACE_RUN = /\s+/;
+const WHITESPACE_RUN = /\s+/u;
 
 /**
  * Split on a run of whitespace, then drop the empty tokens that leading and

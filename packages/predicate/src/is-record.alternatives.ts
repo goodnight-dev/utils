@@ -21,16 +21,16 @@ export function isRecordWalkProto(value: unknown): boolean {
     return false;
   }
 
-  const prototype = Object.getPrototypeOf(value) as object | null;
+  const prototype: unknown = Object.getPrototypeOf(value);
   if (prototype === null) {
     return true;
   }
 
   let root = prototype;
-  let next = Object.getPrototypeOf(root) as object | null;
+  let next: unknown = Object.getPrototypeOf(root);
   while (next !== null) {
     root = next;
-    next = Object.getPrototypeOf(root) as object | null;
+    next = Object.getPrototypeOf(root);
   }
   return prototype === root;
 }
