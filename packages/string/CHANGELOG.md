@@ -1,5 +1,12 @@
 # @goodnight-dev/string
 
+## 0.6.2
+
+### Patch Changes
+
+- 3e74d88: Mark `TokenizeOptions.separator` as `readonly`. `tokenize` never mutated its
+  options; the type now says so. No runtime change.
+
 ## 0.6.1
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @goodnight-dev/utils
 
+## 0.5.4
+
+### Patch Changes
+
+- Updated dependencies [de0d29f]
+- Updated dependencies [3e74d88]
+  - @goodnight-dev/predicate@0.7.0
+  - @goodnight-dev/string@0.6.2
+
 ## 0.5.3
 
 ### Patch Changes
