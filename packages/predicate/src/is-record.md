@@ -22,8 +22,7 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 It is a **type guard** (`value is Record<string, unknown>`), not a plain
 `boolean` predicate: a `true` result narrows the value at the call site, so its
 keys can be read without a cast. That is the point of a predicate that takes
-`unknown` — `isAsciiString` returns `boolean` because it already has a `string`
-and there is nothing to narrow.
+`unknown`.
 
 A "record" here means a **plain object**: something built from an object
 literal, `new Object()`, or `Object.create(null)` and used as a string-keyed

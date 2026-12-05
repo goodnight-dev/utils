@@ -27,6 +27,7 @@ import { isAsciiString } from '@goodnight-dev/predicate';
 
 isAsciiString('hello'); // => true
 isAsciiString('café'); // => false
+isAsciiString(42); // => false
 ```
 
 The same utilities are available through the umbrella package, if you'd rather
@@ -39,10 +40,13 @@ import { isAsciiString } from '@goodnight-dev/utils';
 
 ## API
 
-### `isAsciiString(value: string): boolean`
+### `isAsciiString(value: unknown): value is AsciiString`
 
-Returns `true` if every character in the string is ASCII (U+0000–U+007F),
-`false` otherwise (and `true` for an empty string). See the
+Returns `true` if the value is a string and every character in it is ASCII
+(U+0000–U+007F), `false` otherwise (and `true` for an empty string). Non-string
+values return `false`. As a type guard, a `true` result narrows the value to
+`AsciiString`, a branded `string` that the package also exports as a type, so a
+function can require text that has already passed the check. See the
 [implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-ascii-string.md)
 for the alternatives considered and why this approach was chosen.
 

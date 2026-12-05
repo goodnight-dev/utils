@@ -1,7 +1,7 @@
-// Shared input corpus for the predicate package's parity checks and benchmarks.
-// Repo-only: not re-exported from the barrel, so it never reaches `dist`. These
-// are string inputs for the string-typed predicates; when a predicate over a
-// different input type lands, give it its own corpus.
+// Input corpora for the predicate package's parity checks and benchmarks.
+// Repo-only: not re-exported from the barrel, so it never reaches `dist`. Each
+// predicate is discriminated by different values, so each has its own corpus.
+// `PREDICATE_INPUTS` is the package default that `pnpm new` scaffolds against.
 
 export const PREDICATE_INPUTS: readonly string[] = [
   '',
@@ -14,6 +14,25 @@ export const PREDICATE_INPUTS: readonly string[] = [
   'foo😀bar', // astral-plane (surrogate pair)
   'a'.repeat(256), // long all-ASCII, to measure throughput not fixed overhead
   'lorem ipsum dolor sit amet '.repeat(8),
+];
+
+// Mixed-type corpus for `isAsciiString`, which takes `unknown`. The strings
+// above carry the workload: all-ASCII inputs that must be scanned to the end
+// (a long one among them, to measure throughput rather than fixed overhead)
+// and non-ASCII inputs that exit early or late. The non-strings exercise the
+// `typeof` guard. The discriminating inputs are the ones whose string forms are
+// ASCII (`'42'`, `'null'`, `'[object Object]'`, …): a candidate that lets
+// `RegExp#test` convert its argument reports them as ASCII strings.
+export const ASCII_INPUTS: readonly unknown[] = [
+  ...PREDICATE_INPUTS,
+  42, // number — its string form `'42'` is ASCII
+  true, // boolean — `'true'`
+  null, // `'null'`
+  undefined, // `'undefined'`
+  Symbol('id'), // symbol — `RegExp#test` would throw on it
+  {}, // object — `'[object Object]'`
+  ['abc'], // array — `'abc'`
+  () => undefined, // function — its source text
 ];
 
 // Mixed-type corpus for `isIterable`, which takes `unknown` rather than a

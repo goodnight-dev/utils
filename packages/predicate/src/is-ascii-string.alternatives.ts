@@ -1,10 +1,13 @@
 /**
  * The hand-rolled loop — the shape camelCase and snakeCase chose. Correct and
- * bails on the first non-ASCII code unit, but ~1.4x slower than the regex on
+ * bails on the first non-ASCII code unit, but ~1.5x slower than the regex on
  * the corpus: V8's regex engine scans ASCII faster than per-character
  * `charCodeAt`.
  */
-export function isAsciiStringForLoop(value: string): boolean {
+export function isAsciiStringForLoop(value: unknown): boolean {
+  if (typeof value !== 'string') {
+    return false;
+  }
   for (let i = 0; i < value.length; i++) {
     if (value.charCodeAt(i) > 0x7f) {
       return false;
@@ -18,7 +21,10 @@ export function isAsciiStringForLoop(value: string): boolean {
  * `for` form in the benchmark — V8 already treats string length as immutable,
  * so caching it buys nothing.
  */
-export function isAsciiStringWhileCachedLength(value: string): boolean {
+export function isAsciiStringWhileCachedLength(value: unknown): boolean {
+  if (typeof value !== 'string') {
+    return false;
+  }
   const length = value.length;
   let i = 0;
   while (i < length) {
@@ -34,6 +40,21 @@ export function isAsciiStringWhileCachedLength(value: string): boolean {
  * Code-point iteration (`Array.from`) then `every`. Correct, but allocates an
  * array of one-character strings plus a closure per call — ~7x slower.
  */
-export function isAsciiStringEvery(value: string): boolean {
-  return Array.from(value).every((char) => char.charCodeAt(0) <= 0x7f);
+export function isAsciiStringEvery(value: unknown): boolean {
+  return (
+    typeof value === 'string' &&
+    Array.from(value).every((char) => char.charCodeAt(0) <= 0x7f)
+  );
+}
+
+/**
+ * The chosen regex without the `typeof` check — the previous implementation,
+ * which took a `string`, with only its parameter widened. Disqualified, not
+ * merely slower: `RegExp#test` converts its argument to a string, so `null`,
+ * `undefined`, `42`, and `{}` are tested as `'null'`, `'undefined'`, `'42'`,
+ * and `'[object Object]'`, and pass. `String(value)` spells out the conversion
+ * `test` performs implicitly.
+ */
+export function isAsciiStringCoercing(value: unknown): boolean {
+  return /^\p{ASCII}*$/u.test(String(value));
 }
