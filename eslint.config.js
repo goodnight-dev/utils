@@ -36,6 +36,16 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
+    // Strict equality only, with no `null` carve-out. `x == null` is a common
+    // idiom for "null or undefined", but loose equality also matches
+    // `document.all` (an object the language deliberately makes `== null`), and
+    // it hides which of the two nullish values the code expects. Spelling out
+    // `=== null || === undefined` keeps every comparison exact.
+    rules: {
+      eqeqeq: ['error', 'always'],
+    },
+  },
+  {
     // Ban lingering work-in-progress markers everywhere. The `pnpm new` scaffold
     // seeds its output with these markers for the steps it cannot do for you
     // (the implementation, the README, the changeset); this rule keeps
