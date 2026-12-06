@@ -103,6 +103,25 @@ enforced by a regression fixture
 it bundles a single import from each entry point and asserts the other
 function's code is absent.
 
+### 5. Numbers have names
+
+A bare number in code is a fact the reader has to look up. ESLint's
+`no-magic-numbers` rule runs on every file, tests included, so only `-1`, `0`,
+`1`, and `0n` go unnamed.
+
+- **Name it after the standard that defines it**, in constant case: a Unicode
+  character name (`LATIN_SMALL_LETTER_A`), an RFC reason phrase
+  (`TOO_MANY_REQUESTS`). In a test, name a sample value for what it stands in
+  for (`ANY_NUMBER`).
+- **Keep it with its domain.** A public constant ships in the package whose
+  functions read it. Character codes that only implementations read go in the
+  package's repo-only `code-points.ts`.
+- **Shape it by use:** a standalone value is a named `const` export; a set that
+  consumers use as a set is a frozen object with a type of the same name.
+
+The shapes, and the evidence that they cost nothing at runtime, are in
+[ADR 0004](./docs/adr/0004-named-constants.md).
+
 ## Development
 
 This is a [pnpm](https://pnpm.io) workspace; Node `>=22` (see `.nvmrc`).
