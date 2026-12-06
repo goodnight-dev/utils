@@ -5,6 +5,14 @@
 // `capitalize.ts` and is the single source of truth; these exist only for
 // comparison.
 
+import {
+  HIGH_SURROGATE_START,
+  LOW_SURROGATE_START,
+  MAX_BMP_CODE_POINT,
+  SURROGATE_MASK,
+  SURROGATE_PAIR_LENGTH,
+} from './code-points';
+
 // shared across calls: constructing a Segmenter per call would only make this
 // candidate look worse than its best form
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
@@ -13,14 +21,14 @@ const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
  * Detect the surrogate pair by hand: the first unit must be a high surrogate
  * (`0xD800`–`0xDBFF`) and the second a low one (`0xDC00`–`0xDFFF`). Same
  * semantics as `codePointAt`, checked with two `charCodeAt` reads and bit masks
- * instead. `NaN & 0xfc00` is `0`, so an empty or one-unit string falls through
+ * instead. `NaN & SURROGATE_MASK` is `0`, so an empty or one-unit string falls through
  * without a guard.
  */
 export function capitalizeSurrogateMask(value: string): string {
   const firstLength =
-    (value.charCodeAt(0) & 0xfc00) === 0xd800 &&
-    (value.charCodeAt(1) & 0xfc00) === 0xdc00
-      ? 2
+    (value.charCodeAt(0) & SURROGATE_MASK) === HIGH_SURROGATE_START &&
+    (value.charCodeAt(1) & SURROGATE_MASK) === LOW_SURROGATE_START
+      ? SURROGATE_PAIR_LENGTH
       : 1;
   return (
     value.slice(0, firstLength).toUpperCase() +
@@ -34,7 +42,10 @@ export function capitalizeSurrogateMask(value: string): string {
  * pair, so a lone surrogate stays one unit; `''` yields `undefined`.
  */
 export function capitalizeCodePointAt(value: string): string {
-  const firstLength = (value.codePointAt(0) ?? 0) > 0xffff ? 2 : 1;
+  const firstLength =
+    (value.codePointAt(0) ?? 0) > MAX_BMP_CODE_POINT
+      ? SURROGATE_PAIR_LENGTH
+      : 1;
   return (
     value.slice(0, firstLength).toUpperCase() +
     value.slice(firstLength).toLowerCase()
