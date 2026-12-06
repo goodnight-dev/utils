@@ -117,3 +117,46 @@ Consequences:
   only `pnpm bench`, which CI does not run; `pnpm test` and `pnpm check` keep
   the module runner.
 - Tracked in [#94](https://github.com/goodnight-dev/utils/issues/94).
+
+## Amendment: named constants in benchmarks (2026-12-06)
+
+[ADR 0004](./0004-named-constants.md) named the character codes the string
+scanners compare against, in a repo-only `code-points.ts` that the scanners
+import. tsdown inlines those imports, so the shipped bundle compares against
+literals as before. Run natively, though, each use of an imported constant is a
+load that V8 does not fold. Measured side by side with the literal versions,
+`tokenize` ran 16% slower and `camelCase` 6% slower: enough to turn `tokenize`'s
+1.08× lead over `split(/\s+/)` + filter into a loss.
+
+`scripts/bench-resolve-hook.mjs` therefore gains a load hook that does what
+tsdown does. In a `.ts` module that imports from `./code-points`, it drops the
+import and writes each value in place of its name. Each rewritten module was
+compared with `main`'s literal source: once comments and formatting are set
+aside, they differ only in hex versus decimal spellings of the same numbers and
+in `code < 128` versus the equivalent `code <= 127`. The benchmarks run the same
+comparisons as before, so the snapshotted tables stand without regeneration.
+
+Alternatives considered:
+
+- **Splice the declarations into each importing module.** V8 can fold a constant
+  declared in the module that reads it, and one quiet run matched the literals.
+  But in six later runs, with other load on the machine, `tokenize` fell to the
+  imported-constant speed in three while its rivals moved by under 8%. Inlined
+  values leave V8 nothing to fold.
+- **Declare the constants in each module that reads them.** Needs no hook, at
+  the cost of about 50 repeated declarations, and leaves the same dependence on
+  V8's fold.
+- **Accept the cost.** The tables would understate the shipped speed of the case
+  converters and `tokenize` by up to 16%, and `tokenize`'s would rank its rivals
+  ahead of it.
+
+Consequences:
+
+- `code-points.ts` must hold only `export const` numbers. The hook evaluates the
+  module and throws if an imported name is not a number.
+- The hook knows only `./code-points`. A module of constants under any other
+  name that a hot loop reads needs the hook widened, or the benchmarks will
+  understate the functions that read it.
+- The rewrite is textual: it replaces every reference to an imported name that
+  is not a property access. `no-shadow` keeps any other binding from sharing the
+  name.
