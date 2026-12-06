@@ -1,4 +1,5 @@
-// Shared filesystem fixtures for the node package's benchmark and parity checks.
+// Shared filesystem fixtures for the node package's tests, benchmark, and parity
+// checks.
 // Repo-only: not re-exported from the barrel, so it never reaches `dist`. Unlike
 // the pure packages, whose corpus is an array of in-memory inputs, a directory
 // function's input is a directory — so these build real trees on disk.
@@ -6,6 +7,20 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+
+/** `rwxr-xr-x`: a file anyone may execute. */
+export const EXECUTABLE_MODE = 0o755;
+
+/** `rw-r--r--`: a file no one may execute. */
+export const NON_EXECUTABLE_MODE = 0o644;
+
+// The tree's file sizes: enough bytes that hashing them dominates a benchmark.
+const README_LINES = 100;
+const SOURCE_LINES = 5_000;
+const DATA_ENTRIES = 5_000;
+const BYTES_PER_KIB = 1024;
+const BLOB_KIB = 512;
+const BLOB_FILL_BYTE = 0x07;
 
 /**
  * A deterministic tree with enough bytes that `key: 'content'` spends its time
@@ -16,16 +31,19 @@ export function createFingerprintTree(): string {
   const root = mkdtempSync(join(tmpdir(), 'node-fixtures-'));
   mkdirSync(join(root, 'src', 'deep'), { recursive: true });
   mkdirSync(join(root, 'assets'));
-  writeFileSync(join(root, 'README'), 'readme\n'.repeat(100));
+  writeFileSync(join(root, 'README'), 'readme\n'.repeat(README_LINES));
   writeFileSync(
     join(root, 'src', 'index.ts'),
-    'export const x = 1;\n'.repeat(5_000),
+    'export const x = 1;\n'.repeat(SOURCE_LINES),
   );
   writeFileSync(
     join(root, 'src', 'deep', 'data.json'),
-    JSON.stringify(Array.from({ length: 5_000 }, (_, index) => index)),
+    JSON.stringify(Array.from({ length: DATA_ENTRIES }, (_, index) => index)),
   );
-  writeFileSync(join(root, 'assets', 'blob.bin'), Buffer.alloc(512 * 1024, 7));
+  writeFileSync(
+    join(root, 'assets', 'blob.bin'),
+    Buffer.alloc(BLOB_KIB * BYTES_PER_KIB, BLOB_FILL_BYTE),
+  );
   return root;
 }
 

@@ -10,6 +10,15 @@ import { runProcess } from './run-process';
 // inline script, so these tests need nothing on PATH but Node itself.
 const NODE = process.execPath;
 
+/** An exit code other than success (0) and the generic failure (1). */
+const DISTINCT_EXIT_CODE = 3;
+
+/** A byte that is never valid in UTF-8, so a text decode would replace it. */
+const INVALID_UTF8_BYTE = 0xff;
+
+/** Bytes a text round trip would not preserve: a NUL and an invalid byte. */
+const RAW_BYTES = [0, 1, INVALID_UTF8_BYTE];
+
 describe('runProcess', () => {
   it('captures stdout and a zero exit code', async () => {
     const outcome = await runProcess(NODE, [
@@ -33,8 +42,11 @@ describe('runProcess', () => {
   });
 
   it('reports a non-zero exit code without a spawnError', async () => {
-    const outcome = await runProcess(NODE, ['-e', 'process.exit(3)']);
-    expect(outcome.code).toBe(3);
+    const outcome = await runProcess(NODE, [
+      '-e',
+      `process.exit(${String(DISTINCT_EXIT_CODE)})`,
+    ]);
+    expect(outcome.code).toBe(DISTINCT_EXIT_CODE);
     expect(outcome.spawnError).toBeUndefined();
   });
 
@@ -57,9 +69,9 @@ describe('runProcess', () => {
   it('captures output byte-exact as a Buffer', async () => {
     const outcome = await runProcess(NODE, [
       '-e',
-      'process.stdout.write(Buffer.from([0, 1, 2, 255]))',
+      `process.stdout.write(Buffer.from(${JSON.stringify(RAW_BYTES)}))`,
     ]);
-    expect([...outcome.stdout]).toEqual([0, 1, 2, 255]);
+    expect([...outcome.stdout]).toEqual(RAW_BYTES);
   });
 
   it('merges env onto process.env so the child keeps PATH', async () => {

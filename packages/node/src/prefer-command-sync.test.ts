@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { EXECUTABLE_MODE } from './node.fixtures';
 import { preferCommandSync } from './prefer-command-sync';
 
 describe('preferCommandSync', () => {
@@ -20,7 +21,7 @@ describe('preferCommandSync', () => {
   function writeExecutable(name: string): void {
     const file = join(dir, name);
     writeFileSync(file, '#!/bin/sh\n');
-    chmodSync(file, 0o755);
+    chmodSync(file, EXECUTABLE_MODE);
   }
 
   it('returns the first candidate found on the path', () => {
