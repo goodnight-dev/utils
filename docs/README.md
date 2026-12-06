@@ -14,5 +14,6 @@
   - [0001 — Versioning and commit conventions](./adr/0001-versioning-and-commit-conventions.md)
   - [0002 — OIDC trusted publishing](./adr/0002-oidc-trusted-publishing.md)
   - [0003 — Substantiating performance claims](./adr/0003-substantiating-performance-claims.md)
+  - [0004 — Named constants](./adr/0004-named-constants.md)
 
 > The generated `api/` directory is build output (TypeDoc) and is not committed.
