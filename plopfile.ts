@@ -13,6 +13,9 @@ const REPO_ROOT = dirname(fileURLToPath(import.meta.url));
 const PACKAGES_DIR = join(REPO_ROOT, 'packages');
 const UTILS_DIR = join(PACKAGES_DIR, 'utils');
 
+/** The indentation of the repository's JSON files, as Prettier writes them. */
+const JSON_INDENT = 2;
+
 interface FunctionAnswers {
   readonly pkg: string;
   readonly name: string;
@@ -139,7 +142,10 @@ function wireUmbrella(pkg: string): string {
     rebuilt['./package.json'] = current['./package.json'];
     manifest.exports = rebuilt;
   }
-  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  writeFileSync(
+    manifestPath,
+    `${JSON.stringify(manifest, null, JSON_INDENT)}\n`,
+  );
 
   const tsdownPath = join(UTILS_DIR, 'tsdown.config.ts');
   const tsdown = readFileSync(tsdownPath, 'utf8');
@@ -173,7 +179,10 @@ function wireUmbrella(pkg: string): string {
   const entryPoint = `packages/${pkg}`;
   if (!typedoc.entryPoints.includes(entryPoint)) {
     typedoc.entryPoints = [...typedoc.entryPoints, entryPoint].sort();
-    writeFileSync(typedocPath, `${JSON.stringify(typedoc, null, 2)}\n`);
+    writeFileSync(
+      typedocPath,
+      `${JSON.stringify(typedoc, null, JSON_INDENT)}\n`,
+    );
   }
 
   return `wired ${depName} into the umbrella and TypeDoc`;

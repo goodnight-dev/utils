@@ -49,6 +49,14 @@ export default tseslint.config(
       '@typescript-eslint/default-param-last': 'error',
       '@typescript-eslint/method-signature-style': 'error',
       '@typescript-eslint/no-import-type-side-effects': 'error',
+      // A number gets a name: a `const`, or the key of an object literal. Only
+      // -1, 0, 1, and 0n go without (`.at(-1)` is the last element). Tests
+      // too: a sample value is named for what it stands in for. See
+      // docs/adr/0004-named-constants.md.
+      '@typescript-eslint/no-magic-numbers': [
+        'error',
+        { enforceConst: true, ignore: [-1, 0, 1, '0n'] },
+      ],
       '@typescript-eslint/no-shadow': 'error',
       '@typescript-eslint/no-useless-empty-export': 'error',
       '@typescript-eslint/prefer-readonly': 'error',
@@ -90,6 +98,13 @@ export default tseslint.config(
     files: ['**/*.{js,cjs,mjs}'],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node },
+    rules: {
+      // The core form of the TypeScript rule above, for the scripts.
+      'no-magic-numbers': [
+        'error',
+        { enforceConst: true, ignore: [-1, 0, 1, '0n'] },
+      ],
+    },
   },
   {
     // Strict equality only, with no `null` carve-out. `x == null` is a common
