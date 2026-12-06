@@ -4,6 +4,15 @@
 // shipped in `dist`. The chosen implementation lives in `kebab-case.ts`, which
 // calls the shared `toDelimitedCase` engine with a hyphen.
 
+import {
+  ASCII_CASE_OFFSET,
+  DIGIT_NINE,
+  DIGIT_ZERO,
+  LATIN_CAPITAL_LETTER_A,
+  LATIN_CAPITAL_LETTER_Z,
+  LATIN_SMALL_LETTER_A,
+  LATIN_SMALL_LETTER_Z,
+} from './code-points';
 import { snakeCase } from './snake-case';
 
 /**
@@ -51,9 +60,11 @@ export function kebabCaseAsciiOnly(value: string): string {
 
   for (let i = 0; i < value.length; i++) {
     const code = value.charCodeAt(i);
-    const isUpper = code >= 65 && code <= 90;
-    const isLower = code >= 97 && code <= 122;
-    const isDigit = code >= 48 && code <= 57;
+    const isUpper =
+      code >= LATIN_CAPITAL_LETTER_A && code <= LATIN_CAPITAL_LETTER_Z;
+    const isLower =
+      code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z;
+    const isDigit = code >= DIGIT_ZERO && code <= DIGIT_NINE;
 
     if (!(isUpper || isLower || isDigit)) {
       pendingSeparator = started;
@@ -67,15 +78,17 @@ export function kebabCaseAsciiOnly(value: string): string {
         isUpper &&
         (!prevWasUpper ||
           (i + 1 < value.length &&
-            value.charCodeAt(i + 1) >= 97 &&
-            value.charCodeAt(i + 1) <= 122))
+            value.charCodeAt(i + 1) >= LATIN_SMALL_LETTER_A &&
+            value.charCodeAt(i + 1) <= LATIN_SMALL_LETTER_Z))
       ) {
         output += '-';
       }
     }
 
     pendingSeparator = false;
-    output += isUpper ? String.fromCharCode(code + 32) : value.charAt(i);
+    output += isUpper
+      ? String.fromCharCode(code + ASCII_CASE_OFFSET)
+      : value.charAt(i);
     started = true;
     prevWasUpper = isUpper;
   }

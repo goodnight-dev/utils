@@ -4,6 +4,11 @@
 // back into per-function corpora only if a function genuinely needs different
 // shapes.
 
+// How many times the long inputs repeat their filler phrase. Long enough that
+// a benchmark over them measures throughput rather than fixed per-call cost.
+const LONG_CASE_INPUT_REPEATS = 8;
+const LONG_TOKENIZE_INPUT_REPEATS = 16;
+
 export const STRING_INPUTS: readonly string[] = [
   '',
   'hello world',
@@ -29,7 +34,7 @@ export const STRING_INPUTS: readonly string[] = [
   // string: a surrogate pair that case changes must treat as one character
   '𐐼𐐯𐑅𐐨𐑉𐐯𐐻 alphabet',
   // a longer, mixed string to exercise throughput rather than fixed overhead
-  `${'lorem ipsum dolor sit amet '.repeat(8)}consecteturAdipiscing-elit`,
+  `${'lorem ipsum dolor sit amet '.repeat(LONG_CASE_INPUT_REPEATS)}consecteturAdipiscing-elit`,
 ];
 
 // Whitespace- and separator-shaped inputs for `tokenize`. The STRING_INPUTS
@@ -49,5 +54,5 @@ export const TOKENIZE_INPUTS: readonly string[] = [
   '\n\nleading blank lines',
   'punctuation, stays. attached!',
   // a longer string to exercise throughput rather than fixed overhead
-  `${'lorem ipsum dolor sit amet '.repeat(16)}consectetur`,
+  `${'lorem ipsum dolor sit amet '.repeat(LONG_TOKENIZE_INPUT_REPEATS)}consectetur`,
 ];

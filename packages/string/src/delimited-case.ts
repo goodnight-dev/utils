@@ -9,6 +9,19 @@
 // engine in only for whichever converter a consumer actually imports, and only
 // once when they import both. See `snake-case.md` and `kebab-case.md`.
 
+import {
+  ASCII_CASE_OFFSET,
+  DIGIT_NINE,
+  DIGIT_ZERO,
+  LATIN_CAPITAL_LETTER_A,
+  LATIN_CAPITAL_LETTER_Z,
+  LATIN_SMALL_LETTER_A,
+  LATIN_SMALL_LETTER_Z,
+  MAX_ASCII_CODE_POINT,
+  MAX_BMP_CODE_POINT,
+  SURROGATE_PAIR_LENGTH,
+} from './code-points';
+
 // cold-path classification for non-ASCII code points; ASCII is handled inline
 const UNICODE_ALPHANUMERIC_REGEX = /\p{L}|\p{N}/u;
 
@@ -19,8 +32,8 @@ function isLowercaseAt(value: string, index: number): boolean {
     return false;
   }
   const code = value.charCodeAt(index);
-  if (code < 128) {
-    return code >= 97 && code <= 122;
+  if (code <= MAX_ASCII_CODE_POINT) {
+    return code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z;
   }
   const codePoint = value.codePointAt(index);
   if (codePoint === undefined) {
@@ -65,18 +78,21 @@ export function toDelimitedCase(value: string, separator: string): string {
     let isUpper: boolean;
     let step: number;
 
-    if (code < 128) {
-      const upper = code >= 65 && code <= 90;
+    if (code <= MAX_ASCII_CODE_POINT) {
+      const upper =
+        code >= LATIN_CAPITAL_LETTER_A && code <= LATIN_CAPITAL_LETTER_Z;
       if (!(
         upper ||
-        (code >= 97 && code <= 122) ||
-        (code >= 48 && code <= 57)
+        (code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z) ||
+        (code >= DIGIT_ZERO && code <= DIGIT_NINE)
       )) {
         pendingSeparator = started;
         i++;
         continue;
       }
-      character = upper ? String.fromCharCode(code + 32) : value.charAt(i);
+      character = upper
+        ? String.fromCharCode(code + ASCII_CASE_OFFSET)
+        : value.charAt(i);
       isUpper = upper;
       step = 1;
     } else {
@@ -85,7 +101,7 @@ export function toDelimitedCase(value: string, separator: string): string {
         break; // unreachable given i < length; an honest guard, not a `!`
       }
       const raw = String.fromCodePoint(codePoint);
-      step = codePoint > 0xffff ? 2 : 1;
+      step = codePoint > MAX_BMP_CODE_POINT ? SURROGATE_PAIR_LENGTH : 1;
       if (!UNICODE_ALPHANUMERIC_REGEX.test(raw)) {
         pendingSeparator = started;
         i += step;

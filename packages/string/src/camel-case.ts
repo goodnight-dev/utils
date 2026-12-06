@@ -1,3 +1,15 @@
+import {
+  DIGIT_NINE,
+  DIGIT_ZERO,
+  LATIN_CAPITAL_LETTER_A,
+  LATIN_CAPITAL_LETTER_Z,
+  LATIN_SMALL_LETTER_A,
+  LATIN_SMALL_LETTER_Z,
+  MAX_ASCII_CODE_POINT,
+  MAX_BMP_CODE_POINT,
+  SURROGATE_PAIR_LENGTH,
+} from './code-points';
+
 // for unicode fallback detection
 const UNICODE_ALPHANUMERIC_REGEX = /\p{L}|\p{N}/u;
 
@@ -32,9 +44,9 @@ export function camelCase(value: string): string {
     const code = value.charCodeAt(i);
     // ascii character fast path, skipping any regex checks for non-alphanumeric
     const isAsciiAlphanumeric =
-      (code >= 48 && code <= 57) || // 0-9
-      (code >= 65 && code <= 90) || // A-Z
-      (code >= 97 && code <= 122); // a-z
+      (code >= DIGIT_ZERO && code <= DIGIT_NINE) ||
+      (code >= LATIN_CAPITAL_LETTER_A && code <= LATIN_CAPITAL_LETTER_Z) ||
+      (code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z);
 
     if (isAsciiAlphanumeric) {
       const character = value.charAt(i);
@@ -51,20 +63,20 @@ export function camelCase(value: string): string {
     // marks the next alphanumeric for capitalization. Catching the whole ASCII
     // range here (not just space/hyphen/underscore) means the Unicode regex
     // below never runs on ASCII input at all.
-    if (code < 128) {
+    if (code <= MAX_ASCII_CODE_POINT) {
       capitalizeNext = started;
       i++;
       continue;
     }
 
-    // non-ascii (code point >= 128): full code point handling with a regex
-    // check for alphanumeric
+    // non-ascii: full code point handling with a regex check for alphanumeric
     const codePoint = value.codePointAt(i);
     if (codePoint === undefined) {
       break; // safety check, should not happen
     }
     const character = String.fromCodePoint(codePoint);
-    const charLength = codePoint > 0xffff ? 2 : 1; // surrogate pair handling
+    const charLength =
+      codePoint > MAX_BMP_CODE_POINT ? SURROGATE_PAIR_LENGTH : 1;
 
     if (UNICODE_ALPHANUMERIC_REGEX.test(character)) {
       output[outIndex++] = capitalizeNext

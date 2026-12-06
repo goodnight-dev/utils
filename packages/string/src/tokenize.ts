@@ -1,3 +1,19 @@
+import {
+  CARRIAGE_RETURN,
+  CHARACTER_TABULATION,
+  EN_QUAD,
+  HAIR_SPACE,
+  IDEOGRAPHIC_SPACE,
+  LINE_SEPARATOR,
+  MEDIUM_MATHEMATICAL_SPACE,
+  NARROW_NO_BREAK_SPACE,
+  NO_BREAK_SPACE,
+  OGHAM_SPACE_MARK,
+  PARAGRAPH_SEPARATOR,
+  SPACE,
+  ZERO_WIDTH_NO_BREAK_SPACE,
+} from './code-points';
+
 export interface TokenizeOptions {
   /**
    * What to split on. Matched **literally** — never compiled as a pattern — so a
@@ -73,21 +89,21 @@ function tokenizeWhitespace(value: string): string[] {
     const code = value.charCodeAt(i);
     // ASCII whitespace (space, tab, the four line breaks) is by far the most
     // common, so it is tested first; the rare Unicode space separators sit
-    // behind a single `>= 0xa0` guard, letting letters and digits fall through
-    // fast. This set is exactly what the regex `\s` matches.
+    // behind a single `>= NO_BREAK_SPACE` guard, letting letters and digits
+    // fall through fast.
     const isWhitespace =
-      code === 32 ||
-      (code >= 9 && code <= 13) ||
-      (code >= 0xa0 &&
-        (code === 0xa0 ||
-          code === 0x1680 ||
-          (code >= 0x2000 && code <= 0x200a) ||
-          code === 0x2028 ||
-          code === 0x2029 ||
-          code === 0x202f ||
-          code === 0x205f ||
-          code === 0x3000 ||
-          code === 0xfeff));
+      code === SPACE ||
+      (code >= CHARACTER_TABULATION && code <= CARRIAGE_RETURN) ||
+      (code >= NO_BREAK_SPACE &&
+        (code === NO_BREAK_SPACE ||
+          code === OGHAM_SPACE_MARK ||
+          (code >= EN_QUAD && code <= HAIR_SPACE) ||
+          code === LINE_SEPARATOR ||
+          code === PARAGRAPH_SEPARATOR ||
+          code === NARROW_NO_BREAK_SPACE ||
+          code === MEDIUM_MATHEMATICAL_SPACE ||
+          code === IDEOGRAPHIC_SPACE ||
+          code === ZERO_WIDTH_NO_BREAK_SPACE));
 
     if (isWhitespace) {
       if (start !== -1) {

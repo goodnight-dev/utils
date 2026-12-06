@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { capitalize } from './capitalize';
+import { HIGH_SURROGATE_START } from './code-points';
 
 describe('capitalize', () => {
   it('capitalizes the first letter and lowercases the rest', () => {
@@ -42,7 +43,7 @@ describe('capitalize', () => {
   });
 
   it('treats a lone surrogate as a one-unit character', () => {
-    const highSurrogate = String.fromCharCode(0xd801);
+    const highSurrogate = String.fromCharCode(HIGH_SURROGATE_START);
     expect(capitalize(highSurrogate)).toBe(highSurrogate);
     // an unpaired high surrogate must not swallow the letter after it
     expect(capitalize(`${highSurrogate}AB`)).toBe(`${highSurrogate}ab`);

@@ -5,6 +5,19 @@
 // `camel-case.ts` and is the single source of truth; these exist only for
 // comparison.
 
+import {
+  ASCII_CASE_OFFSET,
+  DIGIT_NINE,
+  DIGIT_ZERO,
+  LATIN_CAPITAL_LETTER_A,
+  LATIN_CAPITAL_LETTER_Z,
+  LATIN_SMALL_LETTER_A,
+  LATIN_SMALL_LETTER_Z,
+  MAX_ASCII_CODE_POINT,
+  MAX_BMP_CODE_POINT,
+  SURROGATE_PAIR_LENGTH,
+} from './code-points';
+
 const UNICODE_ALPHANUMERIC_REGEX = /\p{L}|\p{N}/u;
 
 /**
@@ -48,9 +61,9 @@ export function camelCasePush(value: string): string {
   while (i < length) {
     const code = value.charCodeAt(i);
     const isAsciiAlphanumeric =
-      (code >= 48 && code <= 57) ||
-      (code >= 65 && code <= 90) ||
-      (code >= 97 && code <= 122);
+      (code >= DIGIT_ZERO && code <= DIGIT_NINE) ||
+      (code >= LATIN_CAPITAL_LETTER_A && code <= LATIN_CAPITAL_LETTER_Z) ||
+      (code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z);
 
     if (isAsciiAlphanumeric) {
       const character = value.charAt(i);
@@ -63,7 +76,7 @@ export function camelCasePush(value: string): string {
       continue;
     }
 
-    if (code < 128) {
+    if (code <= MAX_ASCII_CODE_POINT) {
       capitalizeNext = started;
       i++;
       continue;
@@ -74,7 +87,8 @@ export function camelCasePush(value: string): string {
       break;
     }
     const character = String.fromCodePoint(codePoint);
-    const charLength = codePoint > 0xffff ? 2 : 1;
+    const charLength =
+      codePoint > MAX_BMP_CODE_POINT ? SURROGATE_PAIR_LENGTH : 1;
 
     if (UNICODE_ALPHANUMERIC_REGEX.test(character)) {
       output.push(
@@ -106,15 +120,17 @@ export function camelCaseAsciiBitwise(value: string): string {
 
   for (let i = 0; i < value.length; i++) {
     let code = value.charCodeAt(i);
-    const isUpper = code >= 65 && code <= 90;
-    const isLower = code >= 97 && code <= 122;
-    const isDigit = code >= 48 && code <= 57;
+    const isUpper =
+      code >= LATIN_CAPITAL_LETTER_A && code <= LATIN_CAPITAL_LETTER_Z;
+    const isLower =
+      code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z;
+    const isDigit = code >= DIGIT_ZERO && code <= DIGIT_NINE;
 
     if (isUpper || isLower || isDigit) {
       if (capitalizeNext && isLower) {
-        code -= 32; // to upper
+        code -= ASCII_CASE_OFFSET; // to upper
       } else if (!capitalizeNext && isUpper) {
-        code += 32; // to lower
+        code += ASCII_CASE_OFFSET; // to lower
       }
       output += String.fromCharCode(code);
       capitalizeNext = false;
