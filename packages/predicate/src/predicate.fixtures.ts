@@ -3,6 +3,17 @@
 // predicate is discriminated by different values, so each has its own corpus.
 // `PREDICATE_INPUTS` is the package default that `pnpm new` scaffolds against.
 
+/**
+ * A number standing in for any number. The predicates read a number's type,
+ * never its value, so the tests and corpora use this one throughout.
+ */
+export const ANY_NUMBER = 42;
+
+// The long strings: long enough that a benchmark over them measures throughput
+// rather than fixed per-call overhead.
+const LONG_ASCII_LENGTH = 256;
+const LOREM_REPEATS = 8;
+
 export const PREDICATE_INPUTS: readonly string[] = [
   '',
   'hello world',
@@ -12,8 +23,8 @@ export const PREDICATE_INPUTS: readonly string[] = [
   'a mostly ascii sentence that only trips at the very end é', // late exit
   '日本語',
   'foo😀bar', // astral-plane (surrogate pair)
-  'a'.repeat(256), // long all-ASCII, to measure throughput not fixed overhead
-  'lorem ipsum dolor sit amet '.repeat(8),
+  'a'.repeat(LONG_ASCII_LENGTH), // long all-ASCII, to measure throughput not fixed overhead
+  'lorem ipsum dolor sit amet '.repeat(LOREM_REPEATS),
 ];
 
 // Mixed-type corpus for `isAsciiString`, which takes `unknown`. The strings
@@ -25,7 +36,7 @@ export const PREDICATE_INPUTS: readonly string[] = [
 // `RegExp#test` convert its argument reports them as ASCII strings.
 export const ASCII_INPUTS: readonly unknown[] = [
   ...PREDICATE_INPUTS,
-  42, // number — its string form `'42'` is ASCII
+  ANY_NUMBER, // number — its string form `'42'` is ASCII
   true, // boolean — `'true'`
   null, // `'null'`
   undefined, // `'undefined'`
@@ -41,11 +52,11 @@ export const ASCII_INPUTS: readonly unknown[] = [
 // (where the naive `typeof === 'object'` guard is wrong) and the benchmark
 // sees the wrapper-allocation cost paid on primitives.
 export const ITERABLE_INPUTS: readonly unknown[] = [
-  [1, 2, 3], // array — iterable
+  [0, 1], // array — iterable
   'hello', // string — iterable (the case the object-guard drops)
   '', // empty string — still iterable
   new Map([['a', 1]]), // Map — iterable
-  new Set([1, 2, 3]), // Set — iterable
+  new Set([0, 1]), // Set — iterable
   (function* () {
     /* no-op */
   })(), // generator object — iterable (and its own iterator)
@@ -57,7 +68,7 @@ export const ITERABLE_INPUTS: readonly unknown[] = [
   {}, // plain object — not iterable
   new Date(), // object without Symbol.iterator — not iterable
   () => undefined, // function — not iterable
-  42, // number — not iterable
+  ANY_NUMBER, // number — not iterable
   true, // boolean — not iterable
   null, // not iterable
   undefined, // not iterable
@@ -85,7 +96,7 @@ export const RECORD_INPUTS: readonly unknown[] = [
   [], // array — not a record
   () => undefined, // function — not a record
   'hello', // string primitive — not a record
-  42, // number primitive — not a record
+  ANY_NUMBER, // number primitive — not a record
   true, // boolean primitive — not a record
   null, // not an object — not a record
   undefined, // not an object — not a record
@@ -105,7 +116,7 @@ export const DEFINED_INPUTS: readonly unknown[] = [
   0n, // falsy bigint — defined
   '', // falsy string — defined
   false, // falsy boolean — defined
-  42, // number — defined
+  ANY_NUMBER, // number — defined
   'hello', // string — defined
   true, // boolean — defined
   Symbol('id'), // symbol — defined

@@ -1,7 +1,9 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import type { AsciiString } from './is-ascii-string';
+import { MAX_ASCII_CODE_POINT } from './code-points';
 import { isAsciiString } from './is-ascii-string';
+import { ANY_NUMBER } from './predicate.fixtures';
 
 describe('isAsciiString', () => {
   it('returns true for ASCII strings', () => {
@@ -14,8 +16,10 @@ describe('isAsciiString', () => {
   });
 
   it('treats U+007F as the upper ASCII bound', () => {
-    expect(isAsciiString(String.fromCharCode(0x7f))).toBe(true); // DEL, top of ASCII
-    expect(isAsciiString(String.fromCharCode(0x80))).toBe(false); // first non-ASCII
+    expect(isAsciiString(String.fromCharCode(MAX_ASCII_CODE_POINT))).toBe(true); // DEL, top of ASCII
+    expect(isAsciiString(String.fromCharCode(MAX_ASCII_CODE_POINT + 1))).toBe(
+      false,
+    ); // first non-ASCII
   });
 
   it('returns false when any character is non-ASCII', () => {
@@ -31,7 +35,7 @@ describe('isAsciiString', () => {
   });
 
   it('returns false for non-string values', () => {
-    expect(isAsciiString(42)).toBe(false);
+    expect(isAsciiString(ANY_NUMBER)).toBe(false);
     expect(isAsciiString(0n)).toBe(false);
     expect(isAsciiString(true)).toBe(false);
     expect(isAsciiString(Symbol('id'))).toBe(false);
@@ -74,7 +78,7 @@ describe('isAsciiString', () => {
   });
 
   it('narrows an array of mixed values when used as a filter', () => {
-    const values: unknown[] = ['abc', 'café', 42, '', null];
+    const values: unknown[] = ['abc', 'café', ANY_NUMBER, '', null];
     const ascii = values.filter(isAsciiString);
     expect(ascii).toStrictEqual(['abc', '']);
     expectTypeOf(ascii).toEqualTypeOf<AsciiString[]>();
