@@ -13,6 +13,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { fingerprintDirSync } from './fingerprint-dir-sync';
 
+/** One second after the epoch: an mtime no freshly written file has. */
+const PAST_MTIME_MS = 1_000;
+
 describe('fingerprintDirSync', () => {
   let dir: string;
 
@@ -75,7 +78,8 @@ describe('fingerprintDirSync', () => {
     const t = join(dir, 't');
     build(t);
     const before = fingerprintDirSync(t); // default: mtime
-    utimesSync(join(t, 'a.txt'), new Date(1_000), new Date(1_000));
+    const past = new Date(PAST_MTIME_MS);
+    utimesSync(join(t, 'a.txt'), past, past);
     expect(fingerprintDirSync(t)).not.toBe(before);
   });
 
