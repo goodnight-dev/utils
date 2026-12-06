@@ -1,3 +1,4 @@
+import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import perfectionist from 'eslint-plugin-perfectionist';
@@ -14,6 +15,15 @@ export default tseslint.config(
     linterOptions: {
       reportUnusedDisableDirectives: 'error',
       reportUnusedInlineConfigs: 'error',
+    },
+  },
+  {
+    // A directive that turns a rule off names the rule, covers a bounded span
+    // (an `eslint-disable` needs its `eslint-enable`), and says why after
+    // ` -- `, so the reason is reviewed with the code it excuses.
+    extends: [comments.recommended],
+    rules: {
+      '@eslint-community/eslint-comments/require-description': 'error',
     },
   },
   eslint.configs.recommended,
