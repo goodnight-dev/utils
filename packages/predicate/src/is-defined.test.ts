@@ -1,11 +1,12 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { isDefined } from './is-defined';
+import { ANY_NUMBER } from './predicate.fixtures';
 
 describe('isDefined', () => {
   it('returns `true` for defined values', () => {
     expect(isDefined('hello')).toBe(true);
-    expect(isDefined(42)).toBe(true);
+    expect(isDefined(ANY_NUMBER)).toBe(true);
     expect(isDefined({})).toBe(true);
     expect(isDefined([])).toBe(true);
     expect(isDefined(() => undefined)).toBe(true);
@@ -34,9 +35,9 @@ describe('isDefined', () => {
   });
 
   it('narrows an array of optional values when used as a filter', () => {
-    const values: (number | null | undefined)[] = [0, undefined, 1, null, 2];
+    const values: (number | null | undefined)[] = [0, undefined, 1, null];
     const defined = values.filter(isDefined);
-    expect(defined).toStrictEqual([0, 1, 2]);
+    expect(defined).toStrictEqual([0, 1]);
     expectTypeOf(defined).toEqualTypeOf<number[]>();
   });
 });

@@ -1,3 +1,5 @@
+import { MAX_ASCII_CODE_POINT } from './code-points';
+
 /**
  * The hand-rolled loop — the shape camelCase and snakeCase chose. Correct and
  * bails on the first non-ASCII code unit, but ~1.5x slower than the regex on
@@ -9,7 +11,7 @@ export function isAsciiStringForLoop(value: unknown): boolean {
     return false;
   }
   for (let i = 0; i < value.length; i++) {
-    if (value.charCodeAt(i) > 0x7f) {
+    if (value.charCodeAt(i) > MAX_ASCII_CODE_POINT) {
       return false;
     }
   }
@@ -28,7 +30,7 @@ export function isAsciiStringWhileCachedLength(value: unknown): boolean {
   const length = value.length;
   let i = 0;
   while (i < length) {
-    if (value.charCodeAt(i) > 0x7f) {
+    if (value.charCodeAt(i) > MAX_ASCII_CODE_POINT) {
       return false;
     }
     i++;
@@ -43,7 +45,9 @@ export function isAsciiStringWhileCachedLength(value: unknown): boolean {
 export function isAsciiStringEvery(value: unknown): boolean {
   return (
     typeof value === 'string' &&
-    Array.from(value).every((char) => char.charCodeAt(0) <= 0x7f)
+    Array.from(value).every(
+      (char) => char.charCodeAt(0) <= MAX_ASCII_CODE_POINT,
+    )
   );
 }
 

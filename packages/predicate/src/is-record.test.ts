@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { isRecord } from './is-record';
+import { ANY_NUMBER } from './predicate.fixtures';
 
 describe('isRecord', () => {
   it('returns `true` for record values', () => {
@@ -24,7 +25,7 @@ describe('isRecord', () => {
     expect(isRecord([])).toBe(false);
     expect(isRecord(() => undefined)).toBe(false);
     expect(isRecord('hello')).toBe(false);
-    expect(isRecord(42)).toBe(false);
+    expect(isRecord(ANY_NUMBER)).toBe(false);
     expect(isRecord(true)).toBe(false);
     expect(isRecord(null)).toBe(false);
     expect(isRecord(undefined)).toBe(false);
