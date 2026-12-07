@@ -1,5 +1,6 @@
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 import eslint from '@eslint/js';
+import vitest from '@vitest/eslint-plugin';
 import tseslint from 'typescript-eslint';
 import perfectionist from 'eslint-plugin-perfectionist';
 import prettier from 'eslint-config-prettier';
@@ -192,6 +193,32 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/no-unsafe-type-assertion': 'error',
       'no-console': 'error',
+    },
+  },
+  {
+    // The test suites. Benchmarks (`*.bench.ts`) are not tests: they call
+    // Vitest's `test` for its `bench` fixture and assert nothing.
+    files: ['**/*.test.ts'],
+    extends: [vitest.configs.recommended],
+    rules: {
+      // A skipped test passes as quietly as a working one, and a focused test
+      // quietly skips every other test in its file.
+      'vitest/no-disabled-tests': 'error',
+      'vitest/no-focused-tests': 'error',
+      // Every test asserts something. `expectTypeOf` counts: each package's
+      // tsconfig includes its tests, so `pnpm typecheck` fails a type-level
+      // assertion that does not hold.
+      'vitest/expect-expect': [
+        'error',
+        { assertFunctionNames: ['assert', 'expect', 'expectTypeOf'] },
+      ],
+      'vitest/consistent-test-it': [
+        'error',
+        { fn: 'it', withinDescribe: 'it' },
+      ],
+      // Allows the second argument of `expect(value, message)`, which names
+      // the failing input when one assertion runs over a whole corpus.
+      'vitest/valid-expect': ['error', { maxArgs: 2 }],
     },
   },
   prettier,
