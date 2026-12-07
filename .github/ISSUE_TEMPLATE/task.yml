@@ -1,0 +1,29 @@
+name: Task
+description:
+  Plan work that is neither a feature nor a bug fix, such as tooling, docs, or
+  refactoring.
+labels: ['task']
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: The work to do.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What the work makes possible, or what it prevents.
+    validations:
+      required: true
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: The checks that show the work is finished.
+      placeholder: |
+        - [ ] `pnpm check` passes with the stricter rule turned on.
+    validations:
+      required: true
