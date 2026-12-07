@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 
 import { isRecord } from './is-record';
 import { ANY_NUMBER } from './predicate.fixtures';
@@ -33,11 +33,9 @@ describe('isRecord', () => {
 
   it('narrows the value to Record<string, unknown> when it returns true', () => {
     const value: unknown = { a: 1, b: 2 };
-    expect(isRecord(value)).toBe(true);
-    if (isRecord(value)) {
-      // Compiles only because `value` is narrowed to Record<string, unknown>;
-      // accessing a property on an `unknown` would be a type error.
-      expect(value['a']).toBe(1);
-    }
+    assert(isRecord(value));
+    // Compiles only because `value` is narrowed to Record<string, unknown>;
+    // accessing a property on an `unknown` would be a type error.
+    expect(value['a']).toBe(1);
   });
 });
