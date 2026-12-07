@@ -31,6 +31,32 @@ cleverness, or functional-programming aesthetics.
   result, and the environment it was measured on, in the function's sibling doc
   (§3).
 
+#### Breaking a lint rule
+
+Every ESLint rule here is an error or it is off: `pnpm lint` runs with
+`--max-warnings 0`, so a warning fails the run as an error does. A rule may
+still be broken, on two conditions:
+
+- **At one site.** Disable the rule for one line (`eslint-disable-next-line`) or
+  one function (an `eslint-disable` / `eslint-enable` pair around it), never for
+  a whole file, and never for the whole repository by turning it off in
+  `eslint.config.js`.
+- **With its reason.** Every directive ends with a description after `--`, and
+  ESLint rejects one without, so the reason is reviewed with the code it excuses
+  and stays beside it. Say why the rule does not fit this site, such as a test
+  that needs the construct the rule bans, or a rejected alternative kept for
+  comparison. Repeating the rule's name is not a reason.
+
+Performance is a reason. A rule can, and should, give way to a faster correct
+implementation, provided the speed is measured: the description cites the
+benchmark that justifies the exception, the function's `<name>.bench.ts`, whose
+results its notes record (§3). A performance claim needs that evidence
+([ADR 0003](./docs/adr/0003-substantiating-performance-claims.md)).
+
+```ts
+// eslint-disable-next-line <rule> -- <what following it costs here>; see <name>.bench.ts
+```
+
 ### 2. Zero third-party runtime dependencies
 
 A published package must add **nothing** to a consumer's `node_modules` except
