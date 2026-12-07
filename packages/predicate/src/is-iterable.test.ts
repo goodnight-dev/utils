@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 
 import { isIterable } from './is-iterable';
 import { ANY_NUMBER } from './predicate.fixtures';
@@ -29,11 +29,9 @@ describe('isIterable', () => {
   it('narrows the value to Iterable<unknown> when it returns true', () => {
     const items = [0, 1];
     const value: unknown = new Set(items);
-    expect(isIterable(value)).toBe(true);
-    if (isIterable(value)) {
-      // Compiles only because `value` is narrowed to Iterable<unknown>;
-      // spreading an `unknown` would be a type error.
-      expect([...value]).toStrictEqual(items);
-    }
+    assert(isIterable(value));
+    // Compiles only because `value` is narrowed to Iterable<unknown>;
+    // spreading an `unknown` would be a type error.
+    expect([...value]).toStrictEqual(items);
   });
 });
