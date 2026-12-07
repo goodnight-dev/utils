@@ -1,20 +1,39 @@
 # Git hooks, managed by lefthook (https://lefthook.dev).
 # Registered automatically by the `prepare` script on `pnpm install`.
 
+# Standard glob semantics: `*` stops at a `/`, and `**/*.ts` matches a file at
+# the root as well as in any directory below it.
+glob_matcher: doublestar
+
 commit-msg:
   jobs:
     - name: commitlint
       run: pnpm exec commitlint --edit {1}
 
 pre-commit:
-  parallel: true
+  # One job at a time, in order, stopping at the first failure. Both jobs
+  # rewrite and re-stage the same files, and run at once, one can drop the
+  # other's edits. ESLint fixes first and Prettier formats last, so what is
+  # committed is always formatted.
+  piped: true
+  # pnpm's output, never edited by hand: not linted, formatted, or re-staged.
+  exclude:
+    - pnpm-lock.yaml
   jobs:
-    - name: format
-      glob: '*.{ts,js,mjs,cjs,json,md,yml,yaml}'
-      run: pnpm exec prettier --write {staged_files}
-      stage_fixed: true
     - name: lint
-      glob: '*.{ts,js,mjs,cjs}'
+      glob: '**/*.{ts,js,mjs,cjs}'
       run:
         pnpm exec eslint --max-warnings 0 --no-warn-ignored --fix {staged_files}
       stage_fixed: true
+    - name: format
+      glob: '**/*.{ts,js,mjs,cjs,json,md,yml,yaml}'
+      run: pnpm exec prettier --write {staged_files}
+      stage_fixed: true
+
+pre-push:
+  jobs:
+    # The full check, as CI runs it. The pre-commit lint sees only the staged
+    # files, so it misses a type error or a failing test that a change causes
+    # in a file the commit did not touch.
+    - name: check
+      run: pnpm check
