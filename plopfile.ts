@@ -82,28 +82,33 @@ function sourceTemplateUsesInputType(pkgDir: string): boolean {
   );
 }
 
-function sortByExportName(line: string): string {
-  const match = /export\s*(?:type\s+)?\{\s*([^,}\s]+)/u.exec(line);
-  return (match?.[1] ?? line).toLowerCase();
+function sortByModulePath(statement: string): string {
+  // The module path is the string literal that ends the statement:
+  // `./camel-case` in `export { camelCase } from './camel-case';`.
+  const match = /\bfrom\s*['"]([^'"]+)['"];$/u.exec(statement);
+  return (match?.[1] ?? statement).toLowerCase();
 }
 
 function insertExportLine(indexPath: string, newLine: string): void {
-  const lines = readFileSync(indexPath, 'utf8')
-    .split('\n')
-    .map((line) => line.trimEnd())
-    .filter((line) => line !== '');
-  if (lines.includes(newLine)) {
+  // Split the barrel into statements, not lines: Prettier wraps a long
+  // re-export over several lines, so a statement ends only at a `;` that ends
+  // a line.
+  const statements = readFileSync(indexPath, 'utf8')
+    .split(/(?<=;)\r?\n/u)
+    .map((statement) => statement.trim())
+    .filter((statement) => statement !== '');
+  if (statements.includes(newLine)) {
     return;
   }
 
-  const exportLines = lines.filter((line) => line.startsWith('export'));
-  const otherLines = lines.filter((line) => !line.startsWith('export'));
-  exportLines.push(newLine);
-  exportLines.sort((a, b) =>
-    sortByExportName(a).localeCompare(sortByExportName(b)),
+  // Sort as `perfectionist/sort-exports` checks under the options
+  // eslint.config.js gives it (the rule's defaults): by module path,
+  // case-insensitively, with `localeCompare` in `en-US`. Keep the two in
+  // step. The sort is stable, so statements from one module keep their order.
+  const sorted = [...statements, newLine].toSorted((a, b) =>
+    sortByModulePath(a).localeCompare(sortByModulePath(b), 'en-US'),
   );
-
-  writeFileSync(indexPath, `${[...otherLines, ...exportLines].join('\n')}\n`);
+  writeFileSync(indexPath, `${sorted.join('\n')}\n`);
 }
 
 function sortKeys(
