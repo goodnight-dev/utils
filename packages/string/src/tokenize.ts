@@ -87,8 +87,8 @@ function tokenizeWhitespace(value: string): string[] {
   const length = value.length;
   let start = -1; // index where the current token began; -1 means "in whitespace"
 
-  for (let i = 0; i < length; i++) {
-    const code = value.charCodeAt(i);
+  for (let index = 0; index < length; index++) {
+    const code = value.charCodeAt(index);
     // ASCII whitespace (space, tab, the four line breaks) is by far the most
     // common, so it is tested first; the rare Unicode space separators sit
     // behind a single `>= NO_BREAK_SPACE` guard, letting letters and digits
@@ -109,11 +109,11 @@ function tokenizeWhitespace(value: string): string[] {
 
     if (isWhitespace) {
       if (start !== -1) {
-        tokens.push(value.slice(start, i));
+        tokens.push(value.slice(start, index));
         start = -1;
       }
     } else if (start === -1) {
-      start = i;
+      start = index;
     }
   }
 

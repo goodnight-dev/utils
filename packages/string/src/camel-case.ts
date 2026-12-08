@@ -36,13 +36,13 @@ export function camelCase(value: string): string {
   const length = value.length;
   const output = new Array<string>(length);
 
-  let capitalizeNext = false;
-  let i = 0;
+  let shouldCapitalizeNext = false;
+  let index = 0;
   let outIndex = 0;
-  let started = false;
+  let hasStarted = false;
 
-  while (i < length) {
-    const code = value.charCodeAt(i);
+  while (index < length) {
+    const code = value.charCodeAt(index);
     // ascii character fast path, skipping any regex checks for non-alphanumeric
     const isAsciiAlphanumeric =
       (code >= DIGIT_ZERO && code <= DIGIT_NINE) ||
@@ -50,13 +50,13 @@ export function camelCase(value: string): string {
       (code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z);
 
     if (isAsciiAlphanumeric) {
-      const character = value.charAt(i);
-      output[outIndex++] = capitalizeNext
+      const character = value.charAt(index);
+      output[outIndex++] = shouldCapitalizeNext
         ? character.toUpperCase()
         : character.toLowerCase();
-      capitalizeNext = false;
-      started = true;
-      i++;
+      shouldCapitalizeNext = false;
+      hasStarted = true;
+      index++;
       continue;
     }
 
@@ -65,13 +65,13 @@ export function camelCase(value: string): string {
     // range here (not just space/hyphen/underscore) means the Unicode regex
     // below never runs on ASCII input at all.
     if (code <= MAX_ASCII_CODE_POINT) {
-      capitalizeNext = started;
-      i++;
+      shouldCapitalizeNext = hasStarted;
+      index++;
       continue;
     }
 
     // non-ascii: full code point handling with a regex check for alphanumeric
-    const codePoint = value.codePointAt(i);
+    const codePoint = value.codePointAt(index);
     if (codePoint === undefined) {
       break; // safety check, should not happen
     }
@@ -80,15 +80,15 @@ export function camelCase(value: string): string {
       codePoint > MAX_BMP_CODE_POINT ? SURROGATE_PAIR_LENGTH : 1;
 
     if (UNICODE_ALPHANUMERIC_REGEX.test(character)) {
-      output[outIndex++] = capitalizeNext
+      output[outIndex++] = shouldCapitalizeNext
         ? character.toUpperCase()
         : character.toLowerCase();
-      capitalizeNext = false;
-      started = true;
+      shouldCapitalizeNext = false;
+      hasStarted = true;
     } else {
-      capitalizeNext = started;
+      shouldCapitalizeNext = hasStarted;
     }
-    i += charLength;
+    index += charLength;
   }
 
   output.length = outIndex; // trim the output array to the actual length

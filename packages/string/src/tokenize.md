@@ -39,8 +39,8 @@ function tokenizeWhitespace(value: string): string[] {
   const length = value.length;
   let start = -1; // index where the current token began; -1 means "in whitespace"
 
-  for (let i = 0; i < length; i++) {
-    const code = value.charCodeAt(i);
+  for (let index = 0; index < length; index++) {
+    const code = value.charCodeAt(index);
     const isWhitespace =
       code === 32 ||
       (code >= 9 && code <= 13) ||
@@ -57,11 +57,11 @@ function tokenizeWhitespace(value: string): string[] {
 
     if (isWhitespace) {
       if (start !== -1) {
-        tokens.push(value.slice(start, i));
+        tokens.push(value.slice(start, index));
         start = -1;
       }
     } else if (start === -1) {
-      start = i;
+      start = index;
     }
   }
 
@@ -208,7 +208,7 @@ const isWhitespace =
 ### 5. The forms eslint-plugin-unicorn prefers
 
 ```ts
-const code = value.codePointAt(i); // in place of value.charCodeAt(i)
+const code = value.codePointAt(index); // in place of value.charCodeAt(index)
 ```
 
 - `unicorn/prefer-code-point` asks for `codePointAt` over
