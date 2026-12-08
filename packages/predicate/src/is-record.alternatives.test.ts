@@ -4,7 +4,7 @@ import { isRecord } from './is-record';
 import {
   isRecordNonArrayObject,
   isRecordToStringTag,
-  isRecordWalkProto,
+  isRecordWalkPrototype,
 } from './is-record.alternatives';
 import { RECORD_INPUTS } from './predicate.fixtures';
 
@@ -13,7 +13,7 @@ import { RECORD_INPUTS } from './predicate.fixtures';
 // identical output across the whole corpus. This also keeps the checked-in
 // alternatives from silently bit-rotting.
 describe('isRecord alternatives', () => {
-  const correct = { isRecordWalkProto };
+  const correct = { isRecordWalkPrototype };
 
   for (const [name, candidate] of Object.entries(correct)) {
     it(`${name} matches isRecord across the corpus`, () => {

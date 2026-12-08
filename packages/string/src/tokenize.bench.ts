@@ -17,9 +17,9 @@ import {
 // are reproducible evidence, snapshotted into the notes with an environment
 // stamp. Correctness is enforced separately by tokenize.alternatives.test.ts.
 
-function run(fn: (value: string) => string[]): void {
+function run(candidate: (value: string) => string[]): void {
   for (const input of TOKENIZE_INPUTS) {
-    fn(input);
+    candidate(input);
   }
 }
 

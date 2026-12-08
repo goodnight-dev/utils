@@ -25,12 +25,12 @@ import { snakeCase } from './snake-case';
 // eslint-disable-next-line complexity -- a rejected alternative, kept as benchmarked; see kebab-case.bench.ts
 export function kebabCaseAsciiOnly(value: string): string {
   let output = '';
-  let pendingSeparator = false;
-  let prevWasUpper = false;
-  let started = false;
+  let isSeparatorPending = false;
+  let wasPreviousUpper = false;
+  let hasStarted = false;
 
-  for (let i = 0; i < value.length; i++) {
-    const code = value.charCodeAt(i);
+  for (let index = 0; index < value.length; index++) {
+    const code = value.charCodeAt(index);
     const isUpper =
       code >= LATIN_CAPITAL_LETTER_A && code <= LATIN_CAPITAL_LETTER_Z;
     const isLower =
@@ -38,30 +38,30 @@ export function kebabCaseAsciiOnly(value: string): string {
     const isDigit = code >= DIGIT_ZERO && code <= DIGIT_NINE;
 
     if (!(isUpper || isLower || isDigit)) {
-      pendingSeparator = started;
+      isSeparatorPending = hasStarted;
       continue;
     }
 
-    if (started) {
-      if (pendingSeparator) {
+    if (hasStarted) {
+      if (isSeparatorPending) {
         output += '-';
       } else if (
         isUpper &&
-        (!prevWasUpper ||
-          (i + 1 < value.length &&
-            value.charCodeAt(i + 1) >= LATIN_SMALL_LETTER_A &&
-            value.charCodeAt(i + 1) <= LATIN_SMALL_LETTER_Z))
+        (!wasPreviousUpper ||
+          (index + 1 < value.length &&
+            value.charCodeAt(index + 1) >= LATIN_SMALL_LETTER_A &&
+            value.charCodeAt(index + 1) <= LATIN_SMALL_LETTER_Z))
       ) {
         output += '-';
       }
     }
 
-    pendingSeparator = false;
+    isSeparatorPending = false;
     output += isUpper
       ? String.fromCharCode(code + ASCII_CASE_OFFSET)
-      : value.charAt(i);
-    started = true;
-    prevWasUpper = isUpper;
+      : value.charAt(index);
+    hasStarted = true;
+    wasPreviousUpper = isUpper;
   }
 
   return output;

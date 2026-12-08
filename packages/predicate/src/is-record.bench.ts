@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 
 import { isRecord } from './is-record';
-import { isRecordWalkProto } from './is-record.alternatives';
+import { isRecordWalkPrototype } from './is-record.alternatives';
 import { RECORD_INPUTS } from './predicate.fixtures';
 
 // Evidence for the claim in is-record.md. Run with `pnpm bench`. Not a CI gate —
@@ -9,9 +9,9 @@ import { RECORD_INPUTS } from './predicate.fixtures';
 // the notes with an environment stamp. Correctness is enforced separately by
 // is-record.alternatives.test.ts.
 
-function run(fn: (value: unknown) => boolean): void {
+function run(isAccepted: (value: unknown) => boolean): void {
   for (const input of RECORD_INPUTS) {
-    fn(input);
+    isAccepted(input);
   }
 }
 
@@ -21,7 +21,7 @@ test('isRecord', async ({ bench }) => {
       run(isRecord);
     }),
     bench('walk the prototype chain to its root', () => {
-      run(isRecordWalkProto);
+      run(isRecordWalkPrototype);
     }),
   );
 });

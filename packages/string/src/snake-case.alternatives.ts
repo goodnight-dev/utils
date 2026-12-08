@@ -27,12 +27,12 @@ const UNICODE_ALPHANUMERIC_REGEX = /\p{L}|\p{N}/u;
 // eslint-disable-next-line complexity -- a rejected alternative, kept as benchmarked; see snake-case.bench.ts
 export function snakeCaseAsciiOnly(value: string): string {
   let output = '';
-  let pendingSeparator = false;
-  let prevWasUpper = false;
-  let started = false;
+  let isSeparatorPending = false;
+  let wasPreviousUpper = false;
+  let hasStarted = false;
 
-  for (let i = 0; i < value.length; i++) {
-    const code = value.charCodeAt(i);
+  for (let index = 0; index < value.length; index++) {
+    const code = value.charCodeAt(index);
     const isUpper =
       code >= LATIN_CAPITAL_LETTER_A && code <= LATIN_CAPITAL_LETTER_Z;
     const isLower =
@@ -40,30 +40,30 @@ export function snakeCaseAsciiOnly(value: string): string {
     const isDigit = code >= DIGIT_ZERO && code <= DIGIT_NINE;
 
     if (!(isUpper || isLower || isDigit)) {
-      pendingSeparator = started;
+      isSeparatorPending = hasStarted;
       continue;
     }
 
-    if (started) {
-      if (pendingSeparator) {
+    if (hasStarted) {
+      if (isSeparatorPending) {
         output += '_';
       } else if (
         isUpper &&
-        (!prevWasUpper ||
-          (i + 1 < value.length &&
-            value.charCodeAt(i + 1) >= LATIN_SMALL_LETTER_A &&
-            value.charCodeAt(i + 1) <= LATIN_SMALL_LETTER_Z))
+        (!wasPreviousUpper ||
+          (index + 1 < value.length &&
+            value.charCodeAt(index + 1) >= LATIN_SMALL_LETTER_A &&
+            value.charCodeAt(index + 1) <= LATIN_SMALL_LETTER_Z))
       ) {
         output += '_';
       }
     }
 
-    pendingSeparator = false;
+    isSeparatorPending = false;
     output += isUpper
       ? String.fromCharCode(code + ASCII_CASE_OFFSET)
-      : value.charAt(i);
-    started = true;
-    prevWasUpper = isUpper;
+      : value.charAt(index);
+    hasStarted = true;
+    wasPreviousUpper = isUpper;
   }
 
   return output;
@@ -80,13 +80,13 @@ export function snakeCaseCodePointLookahead(value: string): string {
   const length = value.length;
   const output: string[] = [];
 
-  let pendingSeparator = false;
-  let prevWasUpper = false;
-  let started = false;
-  let i = 0;
+  let isSeparatorPending = false;
+  let wasPreviousUpper = false;
+  let hasStarted = false;
+  let index = 0;
 
-  while (i < length) {
-    const code = value.charCodeAt(i);
+  while (index < length) {
+    const code = value.charCodeAt(index);
 
     let character: string;
     let isUpper: boolean;
@@ -95,24 +95,24 @@ export function snakeCaseCodePointLookahead(value: string): string {
     if (code <= MAX_ASCII_CODE_POINT) {
       isUpper = isAsciiUppercase(code);
       if (!isUpper && !isAsciiLowercaseOrDigit(code)) {
-        pendingSeparator = started;
-        i++;
+        isSeparatorPending = hasStarted;
+        index++;
         continue;
       }
       character = isUpper
         ? String.fromCodePoint(code + ASCII_CASE_OFFSET)
-        : value.charAt(i);
+        : value.charAt(index);
       step = 1;
     } else {
-      const codePoint = value.codePointAt(i);
+      const codePoint = value.codePointAt(index);
       if (codePoint === undefined) {
         break;
       }
       const raw = String.fromCodePoint(codePoint);
       step = raw.length;
       if (!UNICODE_ALPHANUMERIC_REGEX.test(raw)) {
-        pendingSeparator = started;
-        i += step;
+        isSeparatorPending = hasStarted;
+        index += step;
         continue;
       }
       character = raw.toLowerCase();
@@ -120,17 +120,23 @@ export function snakeCaseCodePointLookahead(value: string): string {
     }
 
     if (
-      pendingSeparator ||
-      startsWordByCodePoint(value, i + step, started, isUpper, prevWasUpper)
+      isSeparatorPending ||
+      isWordStartByCodePoint(
+        value,
+        index + step,
+        hasStarted,
+        isUpper,
+        wasPreviousUpper,
+      )
     ) {
       output.push('_');
     }
 
-    pendingSeparator = false;
+    isSeparatorPending = false;
     output.push(character);
-    started = true;
-    prevWasUpper = isUpper;
-    i += step;
+    hasStarted = true;
+    wasPreviousUpper = isUpper;
+    index += step;
   }
 
   return output.join('');
@@ -148,13 +154,13 @@ export function snakeCaseCodePointLoop(value: string): string {
   const length = value.length;
   const output: string[] = [];
 
-  let pendingSeparator = false;
-  let prevWasUpper = false;
-  let started = false;
-  let i = 0;
+  let isSeparatorPending = false;
+  let wasPreviousUpper = false;
+  let hasStarted = false;
+  let index = 0;
 
-  while (i < length) {
-    const code = value.codePointAt(i);
+  while (index < length) {
+    const code = value.codePointAt(index);
     if (code === undefined) {
       break;
     }
@@ -166,20 +172,20 @@ export function snakeCaseCodePointLoop(value: string): string {
     if (code <= MAX_ASCII_CODE_POINT) {
       isUpper = isAsciiUppercase(code);
       if (!isUpper && !isAsciiLowercaseOrDigit(code)) {
-        pendingSeparator = started;
-        i++;
+        isSeparatorPending = hasStarted;
+        index++;
         continue;
       }
       character = isUpper
         ? String.fromCodePoint(code + ASCII_CASE_OFFSET)
-        : value.charAt(i);
+        : value.charAt(index);
       step = 1;
     } else {
       const raw = String.fromCodePoint(code);
       step = raw.length;
       if (!UNICODE_ALPHANUMERIC_REGEX.test(raw)) {
-        pendingSeparator = started;
-        i += step;
+        isSeparatorPending = hasStarted;
+        index += step;
         continue;
       }
       character = raw.toLowerCase();
@@ -187,17 +193,17 @@ export function snakeCaseCodePointLoop(value: string): string {
     }
 
     if (
-      pendingSeparator ||
-      startsWord(value, i + step, started, isUpper, prevWasUpper)
+      isSeparatorPending ||
+      isWordStart(value, index + step, hasStarted, isUpper, wasPreviousUpper)
     ) {
       output.push('_');
     }
 
-    pendingSeparator = false;
+    isSeparatorPending = false;
     output.push(character);
-    started = true;
-    prevWasUpper = isUpper;
-    i += step;
+    hasStarted = true;
+    wasPreviousUpper = isUpper;
+    index += step;
   }
 
   return output.join('');
@@ -260,26 +266,28 @@ function isLowercaseAtByCodePoint(value: string, index: number): boolean {
   return character.toUpperCase() !== character;
 }
 
-function startsWord(
+function isWordStart(
   value: string,
   next: number,
-  started: boolean,
+  hasStarted: boolean,
   isUpper: boolean,
-  prevWasUpper: boolean,
-): boolean {
-  return started && isUpper && (!prevWasUpper || isLowercaseAt(value, next));
-}
-
-function startsWordByCodePoint(
-  value: string,
-  next: number,
-  started: boolean,
-  isUpper: boolean,
-  prevWasUpper: boolean,
+  wasPreviousUpper: boolean,
 ): boolean {
   return (
-    started &&
+    hasStarted && isUpper && (!wasPreviousUpper || isLowercaseAt(value, next))
+  );
+}
+
+function isWordStartByCodePoint(
+  value: string,
+  next: number,
+  hasStarted: boolean,
+  isUpper: boolean,
+  wasPreviousUpper: boolean,
+): boolean {
+  return (
+    hasStarted &&
     isUpper &&
-    (!prevWasUpper || isLowercaseAtByCodePoint(value, next))
+    (!wasPreviousUpper || isLowercaseAtByCodePoint(value, next))
   );
 }

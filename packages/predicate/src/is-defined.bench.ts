@@ -12,9 +12,9 @@ import { DEFINED_INPUTS } from './predicate.fixtures';
 // snapshotted into the notes with an environment stamp. Correctness is enforced
 // separately by is-defined.alternatives.test.ts.
 
-function run(fn: (value: unknown) => boolean): void {
+function run(isAccepted: (value: unknown) => boolean): void {
   for (const input of DEFINED_INPUTS) {
-    fn(input);
+    isAccepted(input);
   }
 }
 

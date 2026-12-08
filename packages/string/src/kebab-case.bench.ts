@@ -13,9 +13,9 @@ import { STRING_INPUTS } from './string.fixtures';
 // are reproducible evidence, snapshotted into the notes with an environment
 // stamp. Correctness is enforced separately by kebab-case.alternatives.test.ts.
 
-function run(fn: (value: string) => string): void {
+function run(candidate: (value: string) => string): void {
   for (const input of STRING_INPUTS) {
-    fn(input);
+    candidate(input);
   }
 }
 

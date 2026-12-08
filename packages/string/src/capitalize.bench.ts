@@ -15,9 +15,9 @@ import { STRING_INPUTS } from './string.fixtures';
 // environment stamp. Correctness is enforced separately by
 // capitalize.alternatives.test.ts.
 
-function run(fn: (value: string) => string): void {
+function run(candidate: (value: string) => string): void {
   for (const input of STRING_INPUTS) {
-    fn(input);
+    candidate(input);
   }
 }
 

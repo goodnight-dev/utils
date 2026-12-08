@@ -9,9 +9,9 @@ import { ITERABLE_INPUTS } from './predicate.fixtures';
 // snapshotted into the notes with an environment stamp. Correctness is enforced
 // separately by is-iterable.alternatives.test.ts.
 
-function run(fn: (value: unknown) => boolean): void {
+function run(isAccepted: (value: unknown) => boolean): void {
   for (const input of ITERABLE_INPUTS) {
-    fn(input);
+    isAccepted(input);
   }
 }
 

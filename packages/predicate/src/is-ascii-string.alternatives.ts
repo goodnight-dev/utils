@@ -35,8 +35,8 @@ export function isAsciiStringForLoop(value: unknown): boolean {
   if (typeof value !== 'string') {
     return false;
   }
-  for (let i = 0; i < value.length; i++) {
-    if (value.charCodeAt(i) > MAX_ASCII_CODE_POINT) {
+  for (let index = 0; index < value.length; index++) {
+    if (value.charCodeAt(index) > MAX_ASCII_CODE_POINT) {
       return false;
     }
   }
@@ -53,12 +53,12 @@ export function isAsciiStringWhileCachedLength(value: unknown): boolean {
     return false;
   }
   const length = value.length;
-  let i = 0;
-  while (i < length) {
-    if (value.charCodeAt(i) > MAX_ASCII_CODE_POINT) {
+  let index = 0;
+  while (index < length) {
+    if (value.charCodeAt(index) > MAX_ASCII_CODE_POINT) {
       return false;
     }
-    i++;
+    index++;
   }
   return true;
 }

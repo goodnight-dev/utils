@@ -55,8 +55,8 @@ export function tokenizeCodePointAt(value: string): string[] {
   const length = value.length;
   let start = -1;
 
-  for (let i = 0; i < length; i++) {
-    const code = value.codePointAt(i);
+  for (let index = 0; index < length; index++) {
+    const code = value.codePointAt(index);
     if (code === undefined) {
       break;
     }
@@ -76,11 +76,11 @@ export function tokenizeCodePointAt(value: string): string[] {
 
     if (isWhitespace) {
       if (start !== -1) {
-        tokens.push(value.slice(start, i));
+        tokens.push(value.slice(start, index));
         start = -1;
       }
     } else if (start === -1) {
-      start = i;
+      start = index;
     }
   }
 
@@ -113,8 +113,8 @@ export function tokenizeNonAsciiHelper(value: string): string[] {
   const length = value.length;
   let start = -1;
 
-  for (let i = 0; i < length; i++) {
-    const code = value.charCodeAt(i);
+  for (let index = 0; index < length; index++) {
+    const code = value.charCodeAt(index);
     const isWhitespace =
       code === SPACE ||
       (code >= CHARACTER_TABULATION && code <= CARRIAGE_RETURN) ||
@@ -122,11 +122,11 @@ export function tokenizeNonAsciiHelper(value: string): string[] {
 
     if (isWhitespace) {
       if (start !== -1) {
-        tokens.push(value.slice(start, i));
+        tokens.push(value.slice(start, index));
         start = -1;
       }
     } else if (start === -1) {
-      start = i;
+      start = index;
     }
   }
 
@@ -148,8 +148,8 @@ export function tokenizeNonAsciiSet(value: string): string[] {
   const length = value.length;
   let start = -1;
 
-  for (let i = 0; i < length; i++) {
-    const code = value.charCodeAt(i);
+  for (let index = 0; index < length; index++) {
+    const code = value.charCodeAt(index);
     const isWhitespace =
       code === SPACE ||
       (code >= CHARACTER_TABULATION && code <= CARRIAGE_RETURN) ||
@@ -157,11 +157,11 @@ export function tokenizeNonAsciiSet(value: string): string[] {
 
     if (isWhitespace) {
       if (start !== -1) {
-        tokens.push(value.slice(start, i));
+        tokens.push(value.slice(start, index));
         start = -1;
       }
     } else if (start === -1) {
-      start = i;
+      start = index;
     }
   }
 
@@ -203,14 +203,14 @@ export function tokenizeWhitespaceHelper(value: string): string[] {
   const length = value.length;
   let start = -1;
 
-  for (let i = 0; i < length; i++) {
-    if (isWhitespaceCode(value.charCodeAt(i))) {
+  for (let index = 0; index < length; index++) {
+    if (isWhitespaceCode(value.charCodeAt(index))) {
       if (start !== -1) {
-        tokens.push(value.slice(start, i));
+        tokens.push(value.slice(start, index));
         start = -1;
       }
     } else if (start === -1) {
-      start = i;
+      start = index;
     }
   }
 
