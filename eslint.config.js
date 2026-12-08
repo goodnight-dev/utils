@@ -3,6 +3,7 @@ import eslint from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
 import prettier from 'eslint-config-prettier';
 import perfectionist from 'eslint-plugin-perfectionist';
+import regexp from 'eslint-plugin-regexp';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -44,6 +45,23 @@ export default tseslint.config(
   // deterministic place. Where an order carries meaning (the conditions of a
   // package.json `exports` entry), a directive at that site keeps it.
   perfectionist.configs['recommended-natural'],
+  {
+    // Regular expressions, for every file: a pattern that cannot match, that
+    // can backtrack super-linearly, or that says more than it means. The
+    // preset turns off three core rules (`no-invalid-regexp`,
+    // `no-useless-backreference`, `no-empty-character-class`) in favor of its
+    // own versions of them, and it ships six rules as warnings, which are
+    // errors here like every other rule.
+    extends: [regexp.configs['flat/recommended']],
+    rules: {
+      'regexp/confusing-quantifier': 'error',
+      'regexp/no-empty-alternative': 'error',
+      'regexp/no-lazy-ends': 'error',
+      'regexp/no-potentially-useless-backreference': 'error',
+      'regexp/no-useless-flag': 'error',
+      'regexp/optimal-lookaround-quantifier': 'error',
+    },
+  },
   {
     extends: [
       tseslint.configs.strictTypeChecked,
