@@ -85,8 +85,13 @@ export default tseslint.config(
       '@typescript-eslint/consistent-type-exports': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/default-param-last': 'error',
+      // Every function an export exposes, down to one inside an exported
+      // array, declares its return type.
+      '@typescript-eslint/explicit-module-boundary-types': 'error',
       '@typescript-eslint/method-signature-style': 'error',
       '@typescript-eslint/no-import-type-side-effects': 'error',
+      // A closure made in a loop does not capture a binding the loop changes.
+      '@typescript-eslint/no-loop-func': 'error',
       // A number gets a name: a `const`, or the key of an object literal. Only
       // -1, 0, 1, and 0n go without (`.at(-1)` is the last element). Tests
       // too: a sample value is named for what it stands in for. See
@@ -96,6 +101,7 @@ export default tseslint.config(
         { enforceConst: true, ignore: [-1, 0, 1, '0n'] },
       ],
       '@typescript-eslint/no-shadow': 'error',
+      '@typescript-eslint/no-unnecessary-qualifier': 'error',
       '@typescript-eslint/no-useless-empty-export': 'error',
       '@typescript-eslint/prefer-readonly': 'error',
       // Parameters are read-only by contract, checked deeply. Inferred types
@@ -126,10 +132,19 @@ export default tseslint.config(
         },
       ],
       '@typescript-eslint/strict-void-return': 'error',
+      // A `switch` over a union names every member and has no `default`, so a
+      // new member fails each `switch` until it is handled there. A `switch`
+      // over any other type needs its `default`.
       '@typescript-eslint/switch-exhaustiveness-check': [
         'error',
-        { requireDefaultForNonUnion: true },
+        {
+          allowDefaultCaseForExhaustiveSwitch: false,
+          considerDefaultExhaustiveForUnions: false,
+          requireDefaultForNonUnion: true,
+        },
       ],
+      // The TypeScript extension above replaces the core rule.
+      'no-loop-func': 'off',
     },
   },
   {
@@ -137,7 +152,8 @@ export default tseslint.config(
     files: ['**/*.{js,cjs,mjs}'],
     languageOptions: { globals: globals.node },
     rules: {
-      // The core form of the TypeScript rule above, for the scripts.
+      // The core forms of the TypeScript rules above, for the scripts.
+      'no-loop-func': 'error',
       'no-magic-numbers': [
         'error',
         { enforceConst: true, ignore: [-1, 0, 1, '0n'] },
@@ -168,7 +184,12 @@ export default tseslint.config(
       // `<name>.bench.ts` (CONTRIBUTING.md §1, "Breaking a lint rule").
       complexity: ['error', { max: 10, variant: 'classic' }],
       'default-case-last': 'error',
-      'logical-assignment-operators': 'error',
+      // `a ||= b`, not `a = a || b` or an `if` that means the same.
+      'logical-assignment-operators': [
+        'error',
+        'always',
+        { enforceForIfStatements: true },
+      ],
       'no-await-in-loop': 'error',
       'no-caller': 'error',
       'no-constructor-return': 'error',
