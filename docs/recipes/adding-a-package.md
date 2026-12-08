@@ -1,11 +1,12 @@
 # Recipe: adding a package
 
-How to add a new area package (e.g. `@goodnight-dev/array`), wired into the
-umbrella and the docs site. Replace `array` with your area name throughout.
+How to add a new area package (e.g. `@goodnight-dev/array`), wired
+into the umbrella and the docs site. Replace `array` with your area
+name throughout.
 
-The repo's structure: each leaf package is standalone and independently
-versioned; the umbrella `@goodnight-dev/utils` re-exports them so consumers can
-import the whole suite or by subpath.
+The repo's structure: each leaf package is standalone and
+independently versioned; the umbrella `@goodnight-dev/utils`
+re-exports them so consumers can import the whole suite or by subpath.
 
 ## Scaffold with `pnpm new`
 
@@ -13,11 +14,12 @@ import the whole suite or by subpath.
 pnpm new            # pick "package", then answer the prompts
 ```
 
-The `package` generator does the mechanical parts of steps 1–4 below: it writes
-the leaf's files from `templates/package/`, wires the package into the umbrella
-(runtime dependency, `./<area>` export subpath, tsdown entry, barrel re-export)
-and the TypeDoc entry points, and — because a package is rarely useful empty —
-offers to roll straight into [Adding a function](./adding-a-function.md) for the
+The `package` generator does the mechanical parts of steps 1–4 below:
+it writes the leaf's files from `templates/package/`, wires the
+package into the umbrella (runtime dependency, `./<area>` export
+subpath, tsdown entry, barrel re-export) and the TypeDoc entry points,
+and — because a package is rarely useful empty — offers to roll
+straight into [Adding a function](./adding-a-function.md) for the
 first function. Then finish with:
 
 ```sh
@@ -26,8 +28,9 @@ pnpm check          # format, lint, build, typecheck, test, package exports
 pnpm changeset      # select the new package
 ```
 
-The numbered sections below are the manual reference for what the generator
-produces — follow them by hand only when not using `pnpm new`.
+The numbered sections below are the manual reference for what the
+generator produces — follow them by hand only when not using
+`pnpm new`.
 
 ## 1. Scaffold the package
 
@@ -40,7 +43,13 @@ Create `packages/array/` with these files.
   "name": "@goodnight-dev/array",
   "version": "0.0.0",
   "description": "Array utilities — part of the @goodnight-dev utility suite.",
-  "keywords": ["utils", "array", "typescript", "esm", "tree-shakable"],
+  "keywords": [
+    "utils",
+    "array",
+    "typescript",
+    "esm",
+    "tree-shakable"
+  ],
   "license": "MIT",
   "author": "Ian Goodnight",
   "homepage": "https://github.com/goodnight-dev/utils/tree/main/packages/array#readme",
@@ -53,7 +62,10 @@ Create `packages/array/` with these files.
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": { "types": "./dist/index.d.mts", "import": "./dist/index.mjs" },
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
     "./package.json": "./package.json"
   },
   "files": ["dist"],
@@ -87,18 +99,22 @@ const config: UserConfig = {
 export default config;
 ```
 
-The annotated `const` (rather than `export default defineConfig(...)`) is what
-`isolatedDeclarations` in `tsconfig.base.json` requires: every export, a config
-file's default export included, must carry an explicit type.
+The annotated `const` (rather than `export default defineConfig(...)`)
+is what `isolatedDeclarations` in `tsconfig.base.json` requires: every
+export, a config file's default export included, must carry an
+explicit type.
 
-`packages/array/src/index.ts` — start empty, or with your first export.
+`packages/array/src/index.ts` — start empty, or with your first
+export.
 
-Also copy a `README.md` and `LICENSE` from an existing package (npm always
-includes them in the tarball, even though `files` only lists `dist`).
+Also copy a `README.md` and `LICENSE` from an existing package (npm
+always includes them in the tarball, even though `files` only lists
+`dist`).
 
 ## 2. Install the package's build tools
 
-Each package owns its build tooling so its `build` script can resolve it:
+Each package owns its build tooling so its `build` script can resolve
+it:
 
 ```sh
 pnpm --filter @goodnight-dev/array add -D tsdown typescript
@@ -106,8 +122,8 @@ pnpm --filter @goodnight-dev/array add -D tsdown typescript
 
 ## 3. Wire it into the umbrella
 
-So `import { ... } from '@goodnight-dev/utils/array'` and the whole-suite barrel
-both work:
+So `import { ... } from '@goodnight-dev/utils/array'` and the
+whole-suite barrel both work:
 
 - Add the runtime dependency to `packages/utils/package.json`:
 
@@ -158,10 +174,11 @@ And create `packages/array/typedoc.json`:
 }
 ```
 
-Finally, add a row for the package to the two hand-maintained tables: the
-`## Packages` table in the root `README.md` and the `## Subpaths` table in
-`packages/utils/README.md`. (The `pnpm new` generator does not touch these —
-like the per-package README API sections, they are prose the author maintains.)
+Finally, add a row for the package to the two hand-maintained tables:
+the `## Packages` table in the root `README.md` and the `## Subpaths`
+table in `packages/utils/README.md`. (The `pnpm new` generator does
+not touch these — like the per-package README API sections, they are
+prose the author maintains.)
 
 ## 5. Add a first function
 
@@ -179,16 +196,17 @@ Then commit (`feat(array): add the array package`) and open a PR.
 
 ## 7. First publish to npm (one-time)
 
-A brand-new package needs two one-time steps on npm that existing packages
-already have — CI's OIDC publish **cannot create a package that does not exist
-yet**, so the first release will not work until these are done:
+A brand-new package needs two one-time steps on npm that existing
+packages already have — CI's OIDC publish **cannot create a package
+that does not exist yet**, so the first release will not work until
+these are done:
 
 1. **Bootstrap publish** to create the package on npm:
    `pnpm --filter @goodnight-dev/array publish --access public`.
-2. **Configure its Trusted Publisher** on npmjs.com so the `Release` workflow
-   can publish it over OIDC afterwards.
+2. **Configure its Trusted Publisher** on npmjs.com so the `Release`
+   workflow can publish it over OIDC afterwards.
 
 Both are covered in detail in
-[Cutting a release → One-time setup](./cutting-a-release.md#one-time-setup) (§b
-and §c). After that, the package releases automatically through the normal
-Changesets flow like every other package.
+[Cutting a release → One-time setup](./cutting-a-release.md#one-time-setup)
+(§b and §c). After that, the package releases automatically through
+the normal Changesets flow like every other package.

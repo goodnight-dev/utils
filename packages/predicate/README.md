@@ -1,11 +1,11 @@
 # @goodnight-dev/predicate
 
-Runtime type and value predicates (`is*`) — part of the @goodnight-dev utility
-suite. Not limited to one input type: a predicate's name and signature say what
-it checks (`isAsciiString`, and more to come).
+Runtime type and value predicates (`is*`) — part of the @goodnight-dev
+utility suite. Not limited to one input type: a predicate's name and
+signature say what it checks (`isAsciiString`, and more to come).
 
-Strict, modern, ESM-only TypeScript. Fully typed, tree-shakable, zero runtime
-dependencies.
+Strict, modern, ESM-only TypeScript. Fully typed, tree-shakable, zero
+runtime dependencies.
 
 [![npm](https://img.shields.io/npm/v/@goodnight-dev/predicate)](https://www.npmjs.com/package/@goodnight-dev/predicate)
 [![CI](https://github.com/goodnight-dev/utils/actions/workflows/ci.yml/badge.svg)](https://github.com/goodnight-dev/utils/actions/workflows/ci.yml)
@@ -30,8 +30,8 @@ isAsciiString('café'); // => false
 isAsciiString(42); // => false
 ```
 
-The same utilities are available through the umbrella package, if you'd rather
-depend on one thing:
+The same utilities are available through the umbrella package, if
+you'd rather depend on one thing:
 
 ```ts
 import { isAsciiString } from '@goodnight-dev/utils/predicate';
@@ -42,37 +42,41 @@ import { isAsciiString } from '@goodnight-dev/utils';
 
 ### `isAsciiString(value: unknown): value is AsciiString`
 
-Returns `true` if the value is a string and every character in it is ASCII
-(U+0000–U+007F), `false` otherwise (and `true` for an empty string). Non-string
-values return `false`. As a type guard, a `true` result narrows the value to
-`AsciiString`, a branded `string` that the package also exports as a type, so a
-function can require text that has already passed the check. See the
+Returns `true` if the value is a string and every character in it is
+ASCII (U+0000–U+007F), `false` otherwise (and `true` for an empty
+string). Non-string values return `false`. As a type guard, a `true`
+result narrows the value to `AsciiString`, a branded `string` that the
+package also exports as a type, so a function can require text that
+has already passed the check. See the
 [implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-ascii-string.md)
 for the alternatives considered and why this approach was chosen.
 
 ### `isDefined<T>(value: T): value is NonNullable<T>`
 
 Returns `true` if the value is neither `undefined` nor `null`, `false`
-otherwise. Falsy values such as `0`, `''`, and `false` are defined, so they pass
-— unlike `filter(Boolean)`. As a type guard, `array.filter(isDefined)` narrows a
-`(T | undefined)[]` to a `T[]`. See the
+otherwise. Falsy values such as `0`, `''`, and `false` are defined, so
+they pass — unlike `filter(Boolean)`. As a type guard,
+`array.filter(isDefined)` narrows a `(T | undefined)[]` to a `T[]`.
+See the
 [implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-defined.md)
 for the alternatives considered and why this approach was chosen.
 
 ### `isIterable(value: unknown): boolean`
 
-Returns `true` if the value implements the iterable protocol (a callable
-`Symbol.iterator`), so it can drive a `for...of` loop or the spread operator —
-`true` for arrays, strings, `Map`, `Set`, and generator objects; `false` for
-plain objects, `null`, and `undefined`. See the
+Returns `true` if the value implements the iterable protocol (a
+callable `Symbol.iterator`), so it can drive a `for...of` loop or the
+spread operator — `true` for arrays, strings, `Map`, `Set`, and
+generator objects; `false` for plain objects, `null`, and `undefined`.
+See the
 [implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-iterable.md)
 for the alternatives considered and why this approach was chosen.
 
 ### `isRecord(value: unknown): boolean`
 
-Returns `true` if the value is a plain object (a "record") — that is, an object
-with a prototype of `null` or `Object.prototype`. Returns `false` for arrays,
-functions, `null`, and any object with a custom prototype. See the
+Returns `true` if the value is a plain object (a "record") — that is,
+an object with a prototype of `null` or `Object.prototype`. Returns
+`false` for arrays, functions, `null`, and any object with a custom
+prototype. See the
 [implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-record.md)
 for the alternatives considered and why this approach was chosen.
 
