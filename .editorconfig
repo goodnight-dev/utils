@@ -8,5 +8,12 @@ indent_size = 2
 insert_final_newline = true
 trim_trailing_whitespace = true
 
+# Prose wraps at 70 columns; .prettierrc.json sets the same width.
 [*.md]
 trim_trailing_whitespace = false
+max_line_length = 70
+
+# GitHub keeps every line break in a pull request description, so the
+# template's prose is never wrapped.
+[.github/PULL_REQUEST_TEMPLATE.md]
+max_line_length = off

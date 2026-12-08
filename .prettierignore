@@ -10,4 +10,4 @@ pnpm-lock.yaml
 .tmp
 
 # Plop templates: Handlebars files whose {{placeholders}} are not valid TS/MD.
-templates
+templates/**/*.hbs
