@@ -1,7 +1,7 @@
 import type { Stats } from 'node:fs';
 
 import { accessSync, constants, statSync } from 'node:fs';
-import { delimiter, join, resolve } from 'node:path';
+import path from 'node:path';
 
 /** Options for {@link whichSync}. */
 export interface WhichOptions {
@@ -23,7 +23,7 @@ export interface WhichOptions {
   readonly pathExt?: string;
 }
 
-const WINDOWS = process.platform === 'win32';
+const IS_WINDOWS = process.platform === 'win32';
 const DEFAULT_PATHEXT = '.COM;.EXE;.BAT;.CMD';
 
 /**
@@ -62,17 +62,17 @@ export function whichSync(
   // way a shell runs `./build` or `/usr/bin/node` — it is a path, not a name to
   // look up on PATH.
   if (hasPathSeparator(command)) {
-    const base = resolve(options.cwd ?? process.cwd(), command);
+    const base = path.resolve(options.cwd ?? process.cwd(), command);
     return firstExecutable(base, extensions);
   }
 
   const pathValue = options.path ?? process.env['PATH'] ?? '';
-  for (const directory of pathValue.split(delimiter)) {
+  for (const directory of pathValue.split(path.delimiter)) {
     if (directory === '') {
       continue;
     }
     const found = firstExecutable(
-      join(resolve(directory), command),
+      path.join(path.resolve(directory), command),
       extensions,
     );
     if (found !== undefined) {
@@ -83,13 +83,17 @@ export function whichSync(
 }
 
 function executableExtensions(options: WhichOptions): readonly string[] {
-  if (!WINDOWS) {
+  if (!IS_WINDOWS) {
     return [''];
   }
-  const pathExt = options.pathExt ?? process.env['PATHEXT'] ?? DEFAULT_PATHEXT;
+  const pathExtension =
+    options.pathExt ?? process.env['PATHEXT'] ?? DEFAULT_PATHEXT;
   // The empty extension comes first so a name that already carries one
   // (`node.exe`) resolves as given before the PATHEXT variants are tried.
-  return ['', ...pathExt.split(';').filter((extension) => extension !== '')];
+  return [
+    '',
+    ...pathExtension.split(';').filter((extension) => extension !== ''),
+  ];
 }
 
 function firstExecutable(
@@ -106,7 +110,7 @@ function firstExecutable(
 }
 
 function hasPathSeparator(command: string): boolean {
-  return command.includes('/') || (WINDOWS && command.includes('\\'));
+  return command.includes('/') || (IS_WINDOWS && command.includes('\\'));
 }
 
 function isExecutableFile(candidate: string): boolean {
@@ -119,7 +123,7 @@ function isExecutableFile(candidate: string): boolean {
   if (stats?.isFile() !== true) {
     return false;
   }
-  if (WINDOWS) {
+  if (IS_WINDOWS) {
     // On Windows executability is decided by the extension (PATHEXT), which was
     // already applied; there is no execute bit to check.
     return true;

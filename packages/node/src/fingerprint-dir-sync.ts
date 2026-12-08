@@ -8,7 +8,7 @@ import {
   readlinkSync,
   statSync,
 } from 'node:fs';
-import { join, relative, resolve, sep } from 'node:path';
+import path from 'node:path';
 
 /**
  * One file or symlink reduced to the fields the fingerprint hashes: its
@@ -43,17 +43,18 @@ export interface FingerprintOptions {
 const NUL = '\0';
 
 /**
- * Walk `dir` and return its files and symlinks as sorted {@link Entry} records,
- * or `undefined` if `dir` does not exist; throws if `dir` is not a directory.
+ * Walk `directory` and return its files and symlinks as sorted {@link Entry}
+ * records, or `undefined` if `directory` does not exist; throws if `directory`
+ * is not a directory.
  * Internal: shared with the repo-only benchmark so it fingerprints the exact
  * same entries. Not re-exported from the barrel.
  */
 export function collectEntries(
-  dir: string,
+  directory: string,
   key: FingerprintKey,
   algorithm: string,
 ): Entry[] | undefined {
-  const root = resolve(dir);
+  const root = path.resolve(directory);
   let rootStats: Stats | undefined;
   try {
     rootStats = statSync(root, { throwIfNoEntry: false });
@@ -70,9 +71,9 @@ export function collectEntries(
   // The walk appends to `entries` through this closure instead of receiving it
   // as an output parameter, so no function mutates an argument it was given.
   const entries: Entry[] = [];
-  function walk(directory: string): void {
-    for (const name of readdirSync(directory)) {
-      const absolute = join(directory, name);
+  function walk(currentDirectory: string): void {
+    for (const name of readdirSync(currentDirectory)) {
+      const absolute = path.join(currentDirectory, name);
       let stats: Stats;
       try {
         // lstat classifies the entry without following links (so symlinked
@@ -87,14 +88,14 @@ export function collectEntries(
       } else if (stats.isSymbolicLink()) {
         entries.push({
           kind: 'link',
-          path: toPosix(relative(root, absolute)),
+          path: toPosix(path.relative(root, absolute)),
           value:
             key === 'mtime' ? String(stats.mtimeMs) : readlinkSync(absolute),
         });
       } else if (stats.isFile()) {
         entries.push({
           kind: 'file',
-          path: toPosix(relative(root, absolute)),
+          path: toPosix(path.relative(root, absolute)),
           value:
             key === 'mtime'
               ? String(stats.mtimeMs)
@@ -126,11 +127,11 @@ export function collectEntries(
  *
  * Synchronous. Returns `''` for a directory that does not exist — so a missing
  * tree is falsy and distinct from a real but empty one, which hashes to a stable
- * non-empty value. Throws if `dir` exists but is not a directory.
+ * non-empty value. Throws if `directory` exists but is not a directory.
  *
- * @param dir - The directory tree to fingerprint.
+ * @param directory - The directory tree to fingerprint.
  * @param options - {@link FingerprintOptions}: `algorithm` and `key`.
- * @returns The hex digest, or `''` if `dir` does not exist.
+ * @returns The hex digest, or `''` if `directory` does not exist.
  *
  * @example
  * ```ts
@@ -146,11 +147,11 @@ export function collectEntries(
  * ```
  */
 export function fingerprintDirSync(
-  dir: string,
+  directory: string,
   options: FingerprintOptions = {},
 ): string {
   const algorithm = options.algorithm ?? 'sha256';
-  const entries = collectEntries(dir, options.key ?? 'mtime', algorithm);
+  const entries = collectEntries(directory, options.key ?? 'mtime', algorithm);
   if (entries === undefined) {
     return '';
   }
@@ -182,6 +183,8 @@ function compareByPath(a: Entry, b: Entry): number {
   return 0;
 }
 
-function toPosix(path: string): string {
-  return sep === '/' ? path : path.split(sep).join('/');
+function toPosix(relativePath: string): string {
+  return path.sep === '/'
+    ? relativePath
+    : relativePath.split(path.sep).join('/');
 }

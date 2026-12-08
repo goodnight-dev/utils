@@ -82,15 +82,14 @@ export async function runProcess(
   return new Promise<RunOutcome>((resolve) => {
     const stdout: Buffer[] = [];
     const stderr: Buffer[] = [];
-    let timedOut = false;
-    let settled = false;
+    let isSettled = false;
     let timer: NodeJS.Timeout | undefined;
 
     const settle = (outcome: RunOutcome): void => {
-      if (settled) {
+      if (isSettled) {
         return;
       }
-      settled = true;
+      isSettled = true;
       if (timer !== undefined) {
         clearTimeout(timer);
       }
@@ -113,56 +112,59 @@ export async function runProcess(
       });
     }
 
-    if (child !== undefined) {
-      const activeChild = child;
-
-      activeChild.stdout?.on('data', (chunk: Buffer) => {
-        stdout.push(chunk);
-      });
-      activeChild.stderr?.on('data', (chunk: Buffer) => {
-        stderr.push(chunk);
-      });
-
-      activeChild.on('error', (error: Readonly<Error>) => {
-        settle({
-          code: null,
-          spawnError: error.message,
-          stderr: Buffer.concat(stderr),
-          stdout: Buffer.concat(stdout),
-          timedOut,
-        });
-      });
-
-      activeChild.on('close', (code: null | number) => {
-        settle({
-          code,
-          stderr: Buffer.concat(stderr),
-          stdout: Buffer.concat(stdout),
-          timedOut,
-        });
-      });
-
-      if (options.timeoutMs !== undefined) {
-        timer = setTimeout(() => {
-          timedOut = true;
-          activeChild.kill('SIGKILL');
-        }, options.timeoutMs);
-      }
-
-      const { stdin } = activeChild;
-      if (options.input !== undefined && stdin !== null) {
-        stdin.on('error', () => {
-          // Ignore EPIPE: the child may close stdin before reading all input.
-        });
-        stdin.end(options.input);
-      }
+    if (child === undefined) {
+      return;
     }
+    const activeChild = child;
+    let hasTimedOut = false;
+
+    activeChild.stdout?.on('data', (chunk: Buffer) => {
+      stdout.push(chunk);
+    });
+    activeChild.stderr?.on('data', (chunk: Buffer) => {
+      stderr.push(chunk);
+    });
+
+    activeChild.on('error', (error: Readonly<Error>) => {
+      settle({
+        code: null,
+        spawnError: error.message,
+        stderr: Buffer.concat(stderr),
+        stdout: Buffer.concat(stdout),
+        timedOut: hasTimedOut,
+      });
+    });
+
+    activeChild.on('close', (code: null | number) => {
+      settle({
+        code,
+        stderr: Buffer.concat(stderr),
+        stdout: Buffer.concat(stdout),
+        timedOut: hasTimedOut,
+      });
+    });
+
+    if (options.timeoutMs !== undefined) {
+      timer = setTimeout(() => {
+        hasTimedOut = true;
+        activeChild.kill('SIGKILL');
+      }, options.timeoutMs);
+    }
+
+    const { stdin } = activeChild;
+    if (stdin === null || options.input === undefined) {
+      return;
+    }
+    stdin.on('error', () => {
+      // Ignore EPIPE: the child may close stdin before reading all input.
+    });
+    stdin.end(options.input);
   });
 }
 
 function spawnOptions(options: RunOptions): SpawnOptions {
   return {
-    ...(options.cwd === undefined ? {} : { cwd: options.cwd }),
+    ...(options.cwd !== undefined && { cwd: options.cwd }),
     env:
       options.env === undefined
         ? process.env
