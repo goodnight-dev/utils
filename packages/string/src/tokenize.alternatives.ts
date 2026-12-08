@@ -6,7 +6,40 @@
 // default (whitespace) tokenization — the part the chosen implementation
 // optimizes — so they are compared against `tokenize(value)` with no separator.
 
+import {
+  CARRIAGE_RETURN,
+  CHARACTER_TABULATION,
+  EN_QUAD,
+  HAIR_SPACE,
+  IDEOGRAPHIC_SPACE,
+  LINE_SEPARATOR,
+  MEDIUM_MATHEMATICAL_SPACE,
+  NARROW_NO_BREAK_SPACE,
+  NO_BREAK_SPACE,
+  OGHAM_SPACE_MARK,
+  PARAGRAPH_SEPARATOR,
+  SPACE,
+  ZERO_WIDTH_NO_BREAK_SPACE,
+} from './code-points';
+
 const WHITESPACE_RUN = /\s+/u;
+
+// The whitespace above U+00A0 that the chosen scan enumerates, as a set of
+// code points for `tokenizeNonAsciiSet`.
+const NON_ASCII_WHITESPACE: ReadonlySet<number> = new Set([
+  ...Array.from(
+    { length: HAIR_SPACE - EN_QUAD + 1 },
+    (_, offset) => EN_QUAD + offset,
+  ),
+  IDEOGRAPHIC_SPACE,
+  LINE_SEPARATOR,
+  MEDIUM_MATHEMATICAL_SPACE,
+  NARROW_NO_BREAK_SPACE,
+  NO_BREAK_SPACE,
+  OGHAM_SPACE_MARK,
+  PARAGRAPH_SEPARATOR,
+  ZERO_WIDTH_NO_BREAK_SPACE,
+]);
 
 /**
  * Split on the space character alone. Tempting for space-separated input and the
@@ -16,6 +49,77 @@ const WHITESPACE_RUN = /\s+/u;
  */
 export function tokenizeNaiveSpace(value: string): string[] {
   return value.split(' ').filter((token) => token !== '');
+}
+
+/**
+ * Alternative §4 from the notes: the chosen scan split to pass ESLint's
+ * complexity cap of 10, with the test for whitespace above U+00A0 moved into a
+ * helper and the ASCII tests left inline. Correct, but slower than the
+ * one-function scan (see the benchmark), so `tokenize` keeps its scan whole
+ * and the scan carries a `complexity` override that cites it.
+ */
+export function tokenizeNonAsciiHelper(value: string): string[] {
+  const tokens: string[] = [];
+  const length = value.length;
+  let start = -1;
+
+  for (let i = 0; i < length; i++) {
+    const code = value.charCodeAt(i);
+    const isWhitespace =
+      code === SPACE ||
+      (code >= CHARACTER_TABULATION && code <= CARRIAGE_RETURN) ||
+      (code >= NO_BREAK_SPACE && isNonAsciiWhitespace(code));
+
+    if (isWhitespace) {
+      if (start !== -1) {
+        tokens.push(value.slice(start, i));
+        start = -1;
+      }
+    } else if (start === -1) {
+      start = i;
+    }
+  }
+
+  if (start !== -1) {
+    tokens.push(value.slice(start, length));
+  }
+
+  return tokens;
+}
+
+/**
+ * Alternative §4 from the notes, second form: the split of
+ * `tokenizeNonAsciiHelper`, but with the test for whitespace above U+00A0 as a
+ * lookup in a `Set` of code points rather than a helper's chain of
+ * comparisons. Correct, and slower than the one-function scan as well.
+ */
+export function tokenizeNonAsciiSet(value: string): string[] {
+  const tokens: string[] = [];
+  const length = value.length;
+  let start = -1;
+
+  for (let i = 0; i < length; i++) {
+    const code = value.charCodeAt(i);
+    const isWhitespace =
+      code === SPACE ||
+      (code >= CHARACTER_TABULATION && code <= CARRIAGE_RETURN) ||
+      (code >= NO_BREAK_SPACE && NON_ASCII_WHITESPACE.has(code));
+
+    if (isWhitespace) {
+      if (start !== -1) {
+        tokens.push(value.slice(start, i));
+        start = -1;
+      }
+    } else if (start === -1) {
+      start = i;
+    }
+  }
+
+  if (start !== -1) {
+    tokens.push(value.slice(start, length));
+  }
+
+  return tokens;
 }
 
 /**
@@ -36,4 +140,55 @@ export function tokenizeSplitFilter(value: string): string[] {
 export function tokenizeTrimSplit(value: string): string[] {
   const trimmed = value.trim();
   return trimmed === '' ? [] : trimmed.split(WHITESPACE_RUN);
+}
+
+/**
+ * Alternative §4 from the notes, third form: the split of
+ * `tokenizeNonAsciiHelper` taken further, with the whole whitespace test in an
+ * `isWhitespaceCode` helper that calls the non-ASCII helper in turn. The most
+ * readable of the forms, and correct, but the slowest of them.
+ */
+export function tokenizeWhitespaceHelper(value: string): string[] {
+  const tokens: string[] = [];
+  const length = value.length;
+  let start = -1;
+
+  for (let i = 0; i < length; i++) {
+    if (isWhitespaceCode(value.charCodeAt(i))) {
+      if (start !== -1) {
+        tokens.push(value.slice(start, i));
+        start = -1;
+      }
+    } else if (start === -1) {
+      start = i;
+    }
+  }
+
+  if (start !== -1) {
+    tokens.push(value.slice(start, length));
+  }
+
+  return tokens;
+}
+
+function isNonAsciiWhitespace(code: number): boolean {
+  return (
+    code === NO_BREAK_SPACE ||
+    code === OGHAM_SPACE_MARK ||
+    (code >= EN_QUAD && code <= HAIR_SPACE) ||
+    code === LINE_SEPARATOR ||
+    code === PARAGRAPH_SEPARATOR ||
+    code === NARROW_NO_BREAK_SPACE ||
+    code === MEDIUM_MATHEMATICAL_SPACE ||
+    code === IDEOGRAPHIC_SPACE ||
+    code === ZERO_WIDTH_NO_BREAK_SPACE
+  );
+}
+
+function isWhitespaceCode(code: number): boolean {
+  return (
+    code === SPACE ||
+    (code >= CHARACTER_TABULATION && code <= CARRIAGE_RETURN) ||
+    (code >= NO_BREAK_SPACE && isNonAsciiWhitespace(code))
+  );
 }

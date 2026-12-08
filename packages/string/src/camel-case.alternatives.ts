@@ -21,6 +21,66 @@ import {
 const UNICODE_ALPHANUMERIC_REGEX = /\p{L}|\p{N}/u;
 
 /**
+ * Alternative §6 from the notes: the chosen implementation split to pass
+ * ESLint's complexity cap of 10, with the ASCII alphanumeric test moved into a
+ * helper and nothing else changed. Correct, but slower than the one-function
+ * loop (see the benchmark), so `camelCase` stays whole and carries a
+ * `complexity` override that cites it.
+ */
+export function camelCaseAlphanumericHelper(value: string): string {
+  const length = value.length;
+  const output = new Array<string>(length);
+
+  let capitalizeNext = false;
+  let i = 0;
+  let outIndex = 0;
+  let started = false;
+
+  while (i < length) {
+    const code = value.charCodeAt(i);
+
+    if (isAsciiLetterOrDigit(code)) {
+      const character = value.charAt(i);
+      output[outIndex++] = capitalizeNext
+        ? character.toUpperCase()
+        : character.toLowerCase();
+      capitalizeNext = false;
+      started = true;
+      i++;
+      continue;
+    }
+
+    if (code <= MAX_ASCII_CODE_POINT) {
+      capitalizeNext = started;
+      i++;
+      continue;
+    }
+
+    const codePoint = value.codePointAt(i);
+    if (codePoint === undefined) {
+      break;
+    }
+    const character = String.fromCodePoint(codePoint);
+    const charLength =
+      codePoint > MAX_BMP_CODE_POINT ? SURROGATE_PAIR_LENGTH : 1;
+
+    if (UNICODE_ALPHANUMERIC_REGEX.test(character)) {
+      output[outIndex++] = capitalizeNext
+        ? character.toUpperCase()
+        : character.toLowerCase();
+      capitalizeNext = false;
+      started = true;
+    } else {
+      capitalizeNext = started;
+    }
+    i += charLength;
+  }
+
+  output.length = outIndex;
+  return output.join('');
+}
+
+/**
  * Alternative §4 from the notes: ASCII-only with bitwise case conversion and
  * no Unicode handling at all. The fastest variant, and deliberately
  * **incorrect** — it treats every non-ASCII byte as a delimiter (dropping
@@ -56,6 +116,63 @@ export function camelCaseAsciiBitwise(value: string): string {
   }
 
   return output;
+}
+
+/**
+ * Alternative §6 from the notes, second form: the split of
+ * `camelCaseAlphanumericHelper`, but with the ASCII range tested first, so a
+ * non-ASCII character skips the alphanumeric ranges and an ASCII one then takes
+ * the helper. Correct, and slower than the one-function loop as well.
+ */
+export function camelCaseAsciiFirstHelper(value: string): string {
+  const length = value.length;
+  const output = new Array<string>(length);
+
+  let capitalizeNext = false;
+  let i = 0;
+  let outIndex = 0;
+  let started = false;
+
+  while (i < length) {
+    const code = value.charCodeAt(i);
+
+    if (code <= MAX_ASCII_CODE_POINT) {
+      if (isAsciiLetterOrDigit(code)) {
+        const character = value.charAt(i);
+        output[outIndex++] = capitalizeNext
+          ? character.toUpperCase()
+          : character.toLowerCase();
+        capitalizeNext = false;
+        started = true;
+      } else {
+        capitalizeNext = started;
+      }
+      i++;
+      continue;
+    }
+
+    const codePoint = value.codePointAt(i);
+    if (codePoint === undefined) {
+      break;
+    }
+    const character = String.fromCodePoint(codePoint);
+    const charLength =
+      codePoint > MAX_BMP_CODE_POINT ? SURROGATE_PAIR_LENGTH : 1;
+
+    if (UNICODE_ALPHANUMERIC_REGEX.test(character)) {
+      output[outIndex++] = capitalizeNext
+        ? character.toUpperCase()
+        : character.toLowerCase();
+      capitalizeNext = false;
+      started = true;
+    } else {
+      capitalizeNext = started;
+    }
+    i += charLength;
+  }
+
+  output.length = outIndex;
+  return output.join('');
 }
 
 /**
@@ -141,4 +258,12 @@ export function camelCasePush(value: string): string {
   }
 
   return output.join('');
+}
+
+function isAsciiLetterOrDigit(code: number): boolean {
+  return (
+    (code >= DIGIT_ZERO && code <= DIGIT_NINE) ||
+    (code >= LATIN_CAPITAL_LETTER_A && code <= LATIN_CAPITAL_LETTER_Z) ||
+    (code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z)
+  );
 }

@@ -159,6 +159,33 @@ value.split(' ').filter((token) => token !== '');
   only as the correctness floor, the same role the ASCII-bitwise variant plays
   for `camelCase`.
 
+### 4. The scan split under the complexity cap
+
+```ts
+function isNonAsciiWhitespace(code: number): boolean {
+  return code === 0xa0 || code === 0x1680 || /* … */ code === 0xfeff;
+}
+
+// …and in the loop:
+const isWhitespace =
+  code === 32 ||
+  (code >= 9 && code <= 13) ||
+  (code >= 0xa0 && isNonAsciiWhitespace(code));
+```
+
+- ESLint caps cyclomatic complexity at 10, and the chosen scan is at 19: its
+  whitespace test alone holds thirteen `||` and `&&` operators. Three splits
+  that pass the cap are checked in and gated by the parity test: the test for
+  whitespace above `U+00A0` in a helper (above), the same test as a lookup in a
+  `Set` of code points, and the whole whitespace test in an `isWhitespaceCode`
+  helper.
+- All three are slower than the one-function scan: the `Set` lookup by 1–2%, the
+  helper by 3–5%, and the whole test in a helper by 17–24% (see
+  [Split under the complexity cap](#split-under-the-complexity-cap)). The helper
+  costs that much although only 3 of the corpus's 632 characters reach it.
+- Rejected on speed: the scan stays one function, and its `complexity` override
+  cites [`tokenize.bench.ts`](./tokenize.bench.ts) (CONTRIBUTING §1).
+
 ### Rejected API option: a RegExp separator
 
 Allowing `separator` to be a `RegExp` (so callers could pass, say, `/[,;]/`)
@@ -204,6 +231,30 @@ Reading the table:
   tab/newline/Unicode-space inputs). It is about 6% faster on this corpus — a
   sliver next to the real 3× that `camelCase`'s ASCII-bitwise variant buys with
   its incorrectness — and disqualified all the same.
+
+### Split under the complexity cap
+
+The scan split so that no function passes ESLint's complexity cap of 10
+(alternative §4), in a block of its own in
+[`tokenize.bench.ts`](./tokenize.bench.ts). Environment: Node 26.13.1, Apple M1
+Max, macOS 26.6.2 (arm64), 2026-12-08, modules loaded natively, over the
+`TOKENIZE_INPUTS` corpus.
+
+| Implementation                        | hz (ops/s) |    RME | vs. chosen         |
+| ------------------------------------- | ---------: | -----: | ------------------ |
+| **chosen** (the scan in one function) |    382,087 | ±0.23% | —                  |
+| non-ASCII test as a `Set` lookup      |    375,331 | ±0.25% | chosen 1.8% faster |
+| non-ASCII test in a helper            |    367,172 | ±0.25% | chosen 4.1% faster |
+| whole whitespace test in a helper     |    325,738 | ±0.23% | chosen 17% faster  |
+
+Reading the table:
+
+- Every split is slower, and the order held in each of three clean runs: the
+  chosen scan led the `Set` lookup by 1.3–1.8%, the helper by 3.4–5.3%, and the
+  whole test in a helper by 17–24%. A further run, disturbed by other load on
+  the machine (the chosen row's RME reached ±9.8%), was discarded.
+- The chosen row also pays for `tokenize`'s option check, which the alternatives
+  skip, so the gaps understate what a split would cost the shipped function.
 
 ## Gotchas
 

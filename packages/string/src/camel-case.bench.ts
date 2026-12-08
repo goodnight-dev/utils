@@ -2,7 +2,9 @@ import { test } from 'vitest';
 
 import { camelCase } from './camel-case';
 import {
+  camelCaseAlphanumericHelper,
   camelCaseAsciiBitwise,
+  camelCaseAsciiFirstHelper,
   camelCaseForOf,
   camelCasePush,
 } from './camel-case.alternatives';
@@ -40,4 +42,21 @@ test('camelCase — reference only (fails parity, never shipped)', async ({
   await bench('ASCII bitwise (not Unicode-correct)', () => {
     run(camelCaseAsciiBitwise);
   }).run();
+});
+
+// The loop split so that no function passes ESLint's complexity cap of 10,
+// against the one-function loop that ships with a `complexity` override. See
+// "Split under the complexity cap" in camel-case.md.
+test('camelCase — split under the complexity cap', async ({ bench }) => {
+  await bench.compare(
+    bench('camelCase (chosen: the loop in one function)', () => {
+      run(camelCase);
+    }),
+    bench('ASCII alphanumeric test in a helper', () => {
+      run(camelCaseAlphanumericHelper);
+    }),
+    bench('ASCII range first, then the helper', () => {
+      run(camelCaseAsciiFirstHelper);
+    }),
+  );
 });

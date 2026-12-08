@@ -213,6 +213,35 @@ if (delimiters.has(character)) { ... }
 - Rejected: doesn't solve the actual problem (classifying arbitrary punctuation)
   and is slower than the numeric check it would replace.
 
+### 6. The loop split under the complexity cap
+
+```ts
+function isAsciiLetterOrDigit(code: number): boolean {
+  return (
+    (code >= 48 && code <= 57) ||
+    (code >= 65 && code <= 90) ||
+    (code >= 97 && code <= 122)
+  );
+}
+
+// …and in the loop:
+if (isAsciiLetterOrDigit(code)) {
+  // …
+}
+```
+
+- ESLint caps cyclomatic complexity at 10, and the chosen loop is at 14, five of
+  which come from the ASCII alphanumeric test. Moving that test into a helper
+  (above) is the smallest split that passes. A second form tests the ASCII range
+  first, so a non-ASCII character skips the alphanumeric ranges, and then takes
+  the helper. Both are checked in and gated by the parity test.
+- Both are slower than the one-function loop, by a small margin: the helper in
+  three of four runs, by 1.4–3.4%, and the ASCII-first form in all four, by
+  0.8–5.4% (see
+  [Split under the complexity cap](#split-under-the-complexity-cap)).
+- Rejected on speed: the loop stays one function, and its `complexity` override
+  cites [`camel-case.bench.ts`](./camel-case.bench.ts) (CONTRIBUTING §1).
+
 ## Benchmarks
 
 Evidence for the claims above — not a guarantee. Microbenchmarks are noisy and
@@ -245,6 +274,29 @@ Reading the table:
   **still rejected** — it drops every non-ASCII letter, so it fails parity. It
   is in the table only to make the trade-off concrete: this library does not buy
   speed with correctness (see alternative §4).
+
+### Split under the complexity cap
+
+The loop split so that no function passes ESLint's complexity cap of 10
+(alternative §6), in a block of its own in
+[`camel-case.bench.ts`](./camel-case.bench.ts). Environment: Node 26.13.1, Apple
+M1 Max, macOS 26.6.2 (arm64), 2026-12-08, modules loaded natively, over the
+`STRING_INPUTS` corpus.
+
+| Implementation                        | hz (ops/s) |    RME | vs. chosen         |
+| ------------------------------------- | ---------: | -----: | ------------------ |
+| **chosen** (the loop in one function) |     95,652 | ±0.26% | —                  |
+| ASCII alphanumeric test in a helper   |     94,351 | ±0.25% | chosen 1.4% faster |
+| ASCII range first, then the helper    |     92,955 | ±0.26% | chosen 2.9% faster |
+
+Reading the table:
+
+- The margin is small but one-sided. In four runs the chosen loop led the helper
+  by 2.2%, 3.4%, and 1.4% and trailed it by 0.5% in the fourth, whose chosen row
+  had the widest RME (±0.73%); it led the ASCII-first form in all four, by
+  0.8–5.4%. The table is the third run.
+- The helper split changes nothing but where the ASCII test lives, so its gap is
+  the cost of the split itself, not of a different algorithm.
 
 ## Gotchas
 
