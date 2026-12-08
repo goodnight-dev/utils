@@ -112,7 +112,7 @@ export const DEFINED_INPUTS: readonly unknown[] = [
   null, // not defined
   0, // falsy number — defined
   -0, // falsy number — defined
-  Number.NaN, // falsy number — defined
+  NaN, // falsy number — defined
   0n, // falsy bigint — defined
   '', // falsy string — defined
   false, // falsy boolean — defined

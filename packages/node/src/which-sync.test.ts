@@ -6,7 +6,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { EXECUTABLE_MODE, NON_EXECUTABLE_MODE } from './node.fixtures';
@@ -15,18 +15,18 @@ import { whichSync } from './which-sync';
 const isWindows = process.platform === 'win32';
 
 describe('whichSync', () => {
-  let dir: string;
+  let directory: string;
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'which-sync-'));
+    directory = mkdtempSync(path.join(tmpdir(), 'which-sync-'));
   });
 
   afterEach(() => {
-    rmSync(dir, { force: true, recursive: true });
+    rmSync(directory, { force: true, recursive: true });
   });
 
   function writeExecutable(name: string): string {
-    const file = join(dir, name);
+    const file = path.join(directory, name);
     writeFileSync(file, '#!/bin/sh\n');
     chmodSync(file, EXECUTABLE_MODE);
     return file;
@@ -34,42 +34,44 @@ describe('whichSync', () => {
 
   it('finds an executable on the provided path', () => {
     const tool = writeExecutable('mytool');
-    expect(whichSync('mytool', { path: dir })).toBe(tool);
+    expect(whichSync('mytool', { path: directory })).toBe(tool);
   });
 
   it('returns undefined when the command is not on the path', () => {
-    expect(whichSync('nonexistent-tool', { path: dir })).toBeUndefined();
+    expect(whichSync('nonexistent-tool', { path: directory })).toBeUndefined();
   });
 
   it.skipIf(isWindows)('ignores a non-executable file (POSIX exec bit)', () => {
-    const file = join(dir, 'notexec');
+    const file = path.join(directory, 'notexec');
     writeFileSync(file, 'data');
     chmodSync(file, NON_EXECUTABLE_MODE);
-    expect(whichSync('notexec', { path: dir })).toBeUndefined();
+    expect(whichSync('notexec', { path: directory })).toBeUndefined();
   });
 
   it('ignores a directory that shares the command name', () => {
-    mkdirSync(join(dir, 'adir'));
-    expect(whichSync('adir', { path: dir })).toBeUndefined();
+    mkdirSync(path.join(directory, 'adir'));
+    expect(whichSync('adir', { path: directory })).toBeUndefined();
   });
 
   it('searches the path entries in order', () => {
-    const dir2 = mkdtempSync(join(tmpdir(), 'which-sync-2-'));
+    const secondDirectory = mkdtempSync(path.join(tmpdir(), 'which-sync-2-'));
     try {
-      writeFileSync(join(dir2, 'dup'), '#!/bin/sh\n');
-      chmodSync(join(dir2, 'dup'), EXECUTABLE_MODE);
+      writeFileSync(path.join(secondDirectory, 'dup'), '#!/bin/sh\n');
+      chmodSync(path.join(secondDirectory, 'dup'), EXECUTABLE_MODE);
       const first = writeExecutable('dup');
-      expect(whichSync('dup', { path: [dir, dir2].join(delimiter) })).toBe(
-        first,
-      );
+      expect(
+        whichSync('dup', {
+          path: [directory, secondDirectory].join(path.delimiter),
+        }),
+      ).toBe(first);
     } finally {
-      rmSync(dir2, { force: true, recursive: true });
+      rmSync(secondDirectory, { force: true, recursive: true });
     }
   });
 
   it('resolves a command containing a path separator directly', () => {
     const tool = writeExecutable('direct');
-    expect(whichSync(join(dir, 'direct'))).toBe(tool);
-    expect(whichSync('./direct', { cwd: dir })).toBe(tool);
+    expect(whichSync(path.join(directory, 'direct'))).toBe(tool);
+    expect(whichSync('./direct', { cwd: directory })).toBe(tool);
   });
 });

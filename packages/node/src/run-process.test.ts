@@ -1,6 +1,6 @@
 import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { runProcess } from './run-process';
@@ -83,16 +83,17 @@ describe('runProcess', () => {
   });
 
   it('runs in the given cwd', async () => {
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), 'run-process-')));
+    const prefix = path.join(tmpdir(), 'run-process-');
+    const directory = realpathSync(mkdtempSync(prefix));
     try {
       const outcome = await runProcess(
         NODE,
         ['-e', 'process.stdout.write(process.cwd())'],
-        { cwd: dir },
+        { cwd: directory },
       );
-      expect(outcome.stdout.toString()).toBe(dir);
+      expect(outcome.stdout.toString()).toBe(directory);
     } finally {
-      rmSync(dir, { force: true, recursive: true });
+      rmSync(directory, { force: true, recursive: true });
     }
   });
 

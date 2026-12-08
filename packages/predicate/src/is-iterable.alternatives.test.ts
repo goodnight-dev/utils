@@ -14,10 +14,10 @@ import { ITERABLE_INPUTS } from './predicate.fixtures';
 describe('isIterable alternatives', () => {
   const correct = { isIterableObjectCoerce };
 
-  for (const [name, fn] of Object.entries(correct)) {
+  for (const [name, candidate] of Object.entries(correct)) {
     it(`${name} matches isIterable across the corpus`, () => {
       for (const input of ITERABLE_INPUTS) {
-        expect(fn(input), String(input)).toBe(isIterable(input));
+        expect(candidate(input), String(input)).toBe(isIterable(input));
       }
     });
   }

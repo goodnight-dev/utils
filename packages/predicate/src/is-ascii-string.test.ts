@@ -17,8 +17,10 @@ describe('isAsciiString', () => {
   });
 
   it('treats U+007F as the upper ASCII bound', () => {
-    expect(isAsciiString(String.fromCharCode(MAX_ASCII_CODE_POINT))).toBe(true); // DEL, top of ASCII
-    expect(isAsciiString(String.fromCharCode(MAX_ASCII_CODE_POINT + 1))).toBe(
+    expect(isAsciiString(String.fromCodePoint(MAX_ASCII_CODE_POINT))).toBe(
+      true,
+    ); // DEL, top of ASCII
+    expect(isAsciiString(String.fromCodePoint(MAX_ASCII_CODE_POINT + 1))).toBe(
       false,
     ); // first non-ASCII
   });

@@ -15,13 +15,15 @@ import { RECORD_INPUTS } from './predicate.fixtures';
 describe('isRecord alternatives', () => {
   const correct = { isRecordWalkProto };
 
-  for (const [name, fn] of Object.entries(correct)) {
+  for (const [name, candidate] of Object.entries(correct)) {
     it(`${name} matches isRecord across the corpus`, () => {
       // Label by index: the corpus holds a null-prototype object, which has no
       // `toString`, so stringifying it for the message would throw.
-      RECORD_INPUTS.forEach((input, index) => {
-        expect(fn(input), `input #${String(index)}`).toBe(isRecord(input));
-      });
+      for (const [index, input] of RECORD_INPUTS.entries()) {
+        expect(candidate(input), `input #${String(index)}`).toBe(
+          isRecord(input),
+        );
+      }
     });
   }
 

@@ -18,13 +18,15 @@ describe('isDefined alternatives', () => {
   // this corpus they are correct. Their rejection is argued in is-defined.md.
   const correct = { isDefinedLooseEquality, isDefinedTypeof };
 
-  for (const [name, fn] of Object.entries(correct)) {
+  for (const [name, candidate] of Object.entries(correct)) {
     it(`${name} matches isDefined across the corpus`, () => {
       // Label by index: the corpus holds a symbol, which cannot be implicitly
       // converted to a string for the message.
-      DEFINED_INPUTS.forEach((input, index) => {
-        expect(fn(input), `input #${String(index)}`).toBe(isDefined(input));
-      });
+      for (const [index, input] of DEFINED_INPUTS.entries()) {
+        expect(candidate(input), `input #${String(index)}`).toBe(
+          isDefined(input),
+        );
+      }
     });
   }
 

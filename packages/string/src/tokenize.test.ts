@@ -33,10 +33,14 @@ describe('tokenize', () => {
     });
 
     it('recognizes Unicode whitespace (NBSP, em space, ideographic space)', () => {
-      // The test string contains a literal NBSP (U+00A0), em space (U+2003), and
-      // ideographic space (U+3000) between the letters — invisible in source,
-      // named here.
-      expect(tokenize('a b c　d')).toStrictEqual(['a', 'b', 'c', 'd']);
+      // An NBSP (U+00A0), an em space (U+2003), and an ideographic space
+      // (U+3000) between the letters, escaped so they show in the source.
+      expect(tokenize('a\u{A0}b\u{2003}c\u{3000}d')).toStrictEqual([
+        'a',
+        'b',
+        'c',
+        'd',
+      ]);
     });
 
     it('keeps punctuation attached to tokens', () => {

@@ -26,10 +26,10 @@ describe('tokenize alternatives', () => {
     tokenizeWhitespaceHelper,
   };
 
-  for (const [name, fn] of Object.entries(correct)) {
+  for (const [name, candidate] of Object.entries(correct)) {
     it(`${name} matches tokenize across the corpus`, () => {
       for (const input of TOKENIZE_INPUTS) {
-        expect(fn(input), input).toStrictEqual(tokenize(input));
+        expect(candidate(input), input).toStrictEqual(tokenize(input));
       }
     });
   }

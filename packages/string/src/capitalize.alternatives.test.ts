@@ -20,10 +20,10 @@ describe('capitalize alternatives', () => {
     capitalizeSurrogateMask,
   };
 
-  for (const [name, fn] of Object.entries(correct)) {
+  for (const [name, candidate] of Object.entries(correct)) {
     it(`${name} matches capitalize across the corpus`, () => {
       for (const input of STRING_INPUTS) {
-        expect(fn(input), input).toBe(capitalize(input));
+        expect(candidate(input), input).toBe(capitalize(input));
       }
     });
   }

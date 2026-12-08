@@ -20,10 +20,10 @@ describe('snakeCase alternatives', () => {
     snakeCaseRegex,
   };
 
-  for (const [name, fn] of Object.entries(correct)) {
+  for (const [name, candidate] of Object.entries(correct)) {
     it(`${name} matches snakeCase across the corpus`, () => {
       for (const input of STRING_INPUTS) {
-        expect(fn(input), input).toBe(snakeCase(input));
+        expect(candidate(input), input).toBe(snakeCase(input));
       }
     });
   }

@@ -7,7 +7,9 @@ import * as api from './index';
 // unreachable. Asserting the barrel here makes a forgotten re-export fail.
 describe('package entry point', () => {
   it('exports exactly the documented public surface', () => {
-    expect(Object.keys(api).sort()).toStrictEqual([
+    expect(
+      Object.keys(api).toSorted((a, b) => a.localeCompare(b)),
+    ).toStrictEqual([
       'findUpSync',
       'fingerprintDirSync',
       'preferCommandSync',

@@ -16,13 +16,15 @@ describe('isAsciiString alternatives', () => {
     isAsciiStringWhileCachedLength,
   };
 
-  for (const [name, fn] of Object.entries(correct)) {
+  for (const [name, candidate] of Object.entries(correct)) {
     it(`${name} matches isAsciiString across the corpus`, () => {
       // Label by index: the corpus holds a symbol, which cannot be implicitly
       // converted to a string for the message.
-      ASCII_INPUTS.forEach((input, index) => {
-        expect(fn(input), `input #${String(index)}`).toBe(isAsciiString(input));
-      });
+      for (const [index, input] of ASCII_INPUTS.entries()) {
+        expect(candidate(input), `input #${String(index)}`).toBe(
+          isAsciiString(input),
+        );
+      }
     });
   }
 
