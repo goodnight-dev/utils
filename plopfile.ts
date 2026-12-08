@@ -5,6 +5,7 @@ import type {
   NodePlopAPI,
 } from 'plop';
 
+import { compare } from 'natural-orderby';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +16,9 @@ const UTILS_DIR = join(PACKAGES_DIR, 'utils');
 
 /** The indentation of the repository's JSON files, as Prettier writes them. */
 const JSON_INDENT = 2;
+
+/** perfectionist's `natural` comparison: natural-orderby in the rule's locale. */
+const compareNaturally = compare({ locale: 'en-US' });
 
 interface FunctionAnswers {
   readonly bench: boolean;
@@ -112,12 +116,12 @@ function insertExportLine(indexPath: string, newLine: string): void {
     return;
   }
 
-  // Sort as `perfectionist/sort-exports` checks under the options
-  // eslint.config.js gives it (the rule's defaults): by module path,
-  // case-insensitively, with `localeCompare` in `en-US`. Keep the two in
-  // step. The sort is stable, so statements from one module keep their order.
+  // Sort as `perfectionist/sort-exports` checks under the `natural` type
+  // eslint.config.js gives it: by module path, lowercased, and compared the
+  // way the rule compares, with natural-orderby. Keep the two in step. The
+  // sort is stable, so statements from one module keep their order.
   const sorted = [...statements, newLine].toSorted((a, b) =>
-    sortByModulePath(a).localeCompare(sortByModulePath(b), 'en-US'),
+    compareNaturally(sortByModulePath(a), sortByModulePath(b)),
   );
   writeFileSync(indexPath, `${sorted.join('\n')}\n`);
 }
