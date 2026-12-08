@@ -4,7 +4,7 @@ import { isRecord } from './is-record';
 import {
   isRecordNonArrayObject,
   isRecordToStringTag,
-  isRecordWalkProto,
+  isRecordWalkPrototype,
 } from './is-record.alternatives';
 import { RECORD_INPUTS } from './predicate.fixtures';
 
@@ -13,15 +13,17 @@ import { RECORD_INPUTS } from './predicate.fixtures';
 // identical output across the whole corpus. This also keeps the checked-in
 // alternatives from silently bit-rotting.
 describe('isRecord alternatives', () => {
-  const correct = { isRecordWalkProto };
+  const correct = { isRecordWalkPrototype };
 
-  for (const [name, fn] of Object.entries(correct)) {
+  for (const [name, candidate] of Object.entries(correct)) {
     it(`${name} matches isRecord across the corpus`, () => {
       // Label by index: the corpus holds a null-prototype object, which has no
       // `toString`, so stringifying it for the message would throw.
-      RECORD_INPUTS.forEach((input, index) => {
-        expect(fn(input), `input #${String(index)}`).toBe(isRecord(input));
-      });
+      for (const [index, input] of RECORD_INPUTS.entries()) {
+        expect(candidate(input), `input #${String(index)}`).toBe(
+          isRecord(input),
+        );
+      }
     });
   }
 

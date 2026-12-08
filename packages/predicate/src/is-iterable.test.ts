@@ -20,6 +20,7 @@ describe('isIterable', () => {
 
   it('returns `false` for non-iterable values', () => {
     expect(isIterable({})).toBe(false);
+    // eslint-disable-next-line unicorn/no-null -- null is the input under test
     expect(isIterable(null)).toBe(false);
     expect(isIterable(undefined)).toBe(false);
     expect(isIterable(ANY_NUMBER)).toBe(false);

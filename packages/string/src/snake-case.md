@@ -42,13 +42,13 @@ export function toDelimitedCase(
   const length = value.length;
   const output: string[] = [];
 
-  let pendingSeparator = false;
-  let prevWasUpper = false;
-  let started = false;
-  let i = 0;
+  let isSeparatorPending = false;
+  let wasPreviousUpper = false;
+  let hasStarted = false;
+  let index = 0;
 
-  while (i < length) {
-    const code = value.charCodeAt(i);
+  while (index < length) {
+    const code = value.charCodeAt(index);
 
     let character: string;
     let isUpper: boolean;
@@ -57,24 +57,24 @@ export function toDelimitedCase(
     if (code < 128) {
       isUpper = isAsciiUppercase(code);
       if (!isUpper && !isAsciiLowercaseOrDigit(code)) {
-        pendingSeparator = started;
-        i++;
+        isSeparatorPending = hasStarted;
+        index++;
         continue;
       }
       character = isUpper
-        ? String.fromCharCode(code + 32)
-        : value.charAt(i);
+        ? String.fromCodePoint(code + 32)
+        : value.charAt(index);
       step = 1;
     } else {
-      const codePoint = value.codePointAt(i);
+      const codePoint = value.codePointAt(index);
       if (codePoint === undefined) {
         break;
       }
       const raw = String.fromCodePoint(codePoint);
       step = raw.length;
       if (!UNICODE_ALPHANUMERIC_REGEX.test(raw)) {
-        pendingSeparator = started;
-        i += step;
+        isSeparatorPending = hasStarted;
+        index += step;
         continue;
       }
       character = raw.toLowerCase();
@@ -82,17 +82,23 @@ export function toDelimitedCase(
     }
 
     if (
-      pendingSeparator ||
-      startsWord(value, i + step, started, isUpper, prevWasUpper)
+      isSeparatorPending ||
+      isWordStart(
+        value,
+        index + step,
+        hasStarted,
+        isUpper,
+        wasPreviousUpper,
+      )
     ) {
       output.push(separator);
     }
 
-    pendingSeparator = false;
+    isSeparatorPending = false;
     output.push(character);
-    started = true;
-    prevWasUpper = isUpper;
-    i += step;
+    hasStarted = true;
+    wasPreviousUpper = isUpper;
+    index += step;
   }
 
   return output.join('');
@@ -116,17 +122,17 @@ function isLowercaseAt(value: string, index: number): boolean {
   return character.toUpperCase() !== character;
 }
 
-function startsWord(
+function isWordStart(
   value: string,
   next: number,
-  started: boolean,
+  hasStarted: boolean,
   isUpper: boolean,
-  prevWasUpper: boolean,
+  wasPreviousUpper: boolean,
 ): boolean {
   return (
-    started &&
+    hasStarted &&
     isUpper &&
-    (!prevWasUpper || isLowercaseAt(value, next))
+    (!wasPreviousUpper || isLowercaseAt(value, next))
   );
 }
 ```
@@ -141,13 +147,13 @@ Why this one:
   `code + 32`, non-ASCII with one `toLowerCase()` whose result also
   tells us the character _was_ uppercase (`lower !== raw`).
 - **Boundaries are decided from one bit of history and, rarely, one of
-  lookahead.** `prevWasUpper` plus the current character covers the
-  two common boundaries — delimiter runs (via `pendingSeparator`) and
-  `lower|Upper` transitions. The third — the tail of an acronym, the
-  `R` in `HTTPResponse` — is the only case needing lookahead, and `&&`
-  short-circuiting means `isLowercaseAt` is consulted _only_ when an
-  uppercase letter directly follows another uppercase letter. For
-  ordinary text it never runs.
+  lookahead.** `wasPreviousUpper` plus the current character covers
+  the two common boundaries — delimiter runs (via
+  `isSeparatorPending`) and `lower|Upper` transitions. The third — the
+  tail of an acronym, the `R` in `HTTPResponse` — is the only case
+  needing lookahead, and `&&` short-circuiting means `isLowercaseAt`
+  is consulted _only_ when an uppercase letter directly follows
+  another uppercase letter. For ordinary text it never runs.
 - **`push`, not a pre-sized array.** This is the deliberate departure
   from `camelCase`. There, the output is never longer than the input,
   so `new Array(value.length)` with indexed writes is a safe, free
@@ -194,7 +200,9 @@ value
 ### 2. ASCII-only with bitwise case conversion (no Unicode handling)
 
 ```ts
-output += isUpper ? String.fromCharCode(code + 32) : value.charAt(i);
+output += isUpper
+  ? String.fromCharCode(code + 32)
+  : value.charAt(index);
 ```
 
 - Fastest variant measured, by a wide margin (~2.4×).
@@ -204,6 +212,29 @@ output += isUpper ? String.fromCharCode(code + 32) : value.charAt(i);
   `snakeCase('héllo wörld')` would lose the `é`/`ö`.
 - Rejected: same reasoning as `camelCase` §4. The parity test asserts
   this variant diverges so it can never be mistaken for shippable.
+
+### 3. The forms eslint-plugin-unicorn prefers
+
+```ts
+const code = value.codePointAt(index); // the loop, in place of charCodeAt
+// and in the acronym-tail lookahead: value.codePointAt(index)
+```
+
+- `unicorn/prefer-code-point` asks for `codePointAt` over `charCodeAt`
+  at two places in the shared engine: its loop and its acronym-tail
+  lookahead. A variant for each is checked in and gated by the parity
+  test. The loop variant reuses the code point on the non-ASCII path,
+  where the chosen engine reads it a second time.
+- Both are slower: the loop by 4.4–5.1% and the lookahead by 3.3–3.7%
+  in three runs. The lookahead runs only when an uppercase letter
+  follows another, which the corpus's acronyms and
+  `SCREAMING_SNAKE_CASE` make common.
+- Rejected on speed: the engine keeps `charCodeAt` in both places,
+  each with an override that cites
+  [`snake-case.bench.ts`](./snake-case.bench.ts) (CONTRIBUTING §1).
+  The rule's third finding in the engine, `String.fromCodePoint` for a
+  lowercased ASCII capital, tied with `fromCharCode` and ships. See
+  [The forms eslint-plugin-unicorn prefers](#the-forms-eslint-plugin-unicorn-prefers).
 
 ## Benchmarks
 
@@ -238,6 +269,26 @@ Reading the table:
   letter, so it fails parity. It is in the table only to make the
   trade-off concrete.
 
+### The forms eslint-plugin-unicorn prefers
+
+The shared engine reading characters with `codePointAt` in its
+lookahead, and in its loop. In a block of its own in
+[`snake-case.bench.ts`](./snake-case.bench.ts) (alternative §3).
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64),
+2026-12-08, modules loaded natively, over the `STRING_INPUTS` corpus.
+
+| Implementation                 | hz (ops/s) |    RME | vs. chosen         |
+| ------------------------------ | ---------: | -----: | ------------------ |
+| **chosen** (`charCodeAt`)      |    108,828 | ±0.28% | —                  |
+| `codePointAt` in the lookahead |    105,305 | ±0.27% | chosen 3.3% faster |
+| `codePointAt` in the loop      |    104,263 | ±0.28% | chosen 4.4% faster |
+
+Reading the table:
+
+- In three runs the chosen engine led the lookahead variant by
+  3.3–3.7% and the loop variant by 4.4–5.1%; the table is the third
+  run.
+
 ## Gotchas
 
 - **camelHumps are boundaries, acronyms are split at their tail.**
@@ -253,11 +304,11 @@ Reading the table:
 - Consecutive delimiters of any kind (`"user__id"`, `"foo...bar"`,
   `"foo_-!bar"`) collapse to a single underscore, and leading/trailing
   delimiters are dropped rather than turned into stray underscores —
-  `pendingSeparator` is only ever flushed in front of a real
+  `isSeparatorPending` is only ever flushed in front of a real
   character.
 - The `if (codePoint === undefined) break` branch is unreachable given
-  the `while (i < length)` guard; it exists purely to satisfy strict
-  typing without a non-null assertion, same as `camelCase`.
+  the `while (index < length)` guard; it exists purely to satisfy
+  strict typing without a non-null assertion, same as `camelCase`.
 - Locale-sensitive casing (Turkish dotless `ı`/`İ`) is **not** handled
   — this uses `toLowerCase`/`toUpperCase`, not the locale variants,
   for determinism.

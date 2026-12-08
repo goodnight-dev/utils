@@ -1,3 +1,5 @@
+import type { BuildResult } from 'esbuild';
+
 import { build } from 'esbuild';
 import { describe, expect, it } from 'vitest';
 
@@ -18,27 +20,30 @@ async function bundleNamedImport(
   specifier: string,
   name: string,
 ): Promise<string> {
-  const result = await build({
-    bundle: true,
-    format: 'esm',
-    logLevel: 'silent',
-    // The umbrella barrel re-exports @goodnight-dev/node, whose functions import
-    // `node:` builtins; bundle for Node so esbuild externalizes them instead of
-    // failing to resolve them while loading the barrel to tree-shake it.
-    platform: 'node',
-    stdin: {
-      contents: `import { ${name} } from '${specifier}';\nglobalThis.__keep = ${name};`,
-      loader: 'js',
-      resolveDir: 'packages/utils', // resolves the leaf (dependency) and the umbrella (self-reference)
-    },
-    treeShaking: true,
-    write: false,
-  }).catch((cause: unknown) => {
+  let result: BuildResult<{ write: false }>;
+  try {
+    result = await build({
+      bundle: true,
+      format: 'esm',
+      logLevel: 'silent',
+      // The umbrella barrel re-exports @goodnight-dev/node, whose functions import
+      // `node:` builtins; bundle for Node so esbuild externalizes them instead of
+      // failing to resolve them while loading the barrel to tree-shake it.
+      platform: 'node',
+      stdin: {
+        contents: `import { ${name} } from '${specifier}';\nglobalThis.__keep = ${name};`,
+        loader: 'js',
+        resolveDir: 'packages/utils', // resolves the leaf (dependency) and the umbrella (self-reference)
+      },
+      treeShaking: true,
+      write: false,
+    });
+  } catch (error) {
     throw new Error(
       `Failed to bundle '${specifier}'. Build the packages first (pnpm build); this fixture bundles the published dist.`,
-      { cause },
+      { cause: error },
     );
-  });
+  }
 
   const file = result.outputFiles[0];
   if (file === undefined) {
@@ -47,11 +52,11 @@ async function bundleNamedImport(
   return file.text;
 }
 
-// `\b` word boundaries so `capitalizeNext` (a local inside camelCase) is not
+// `\b` word boundaries so `shouldCapitalizeNext` (a local inside camelCase) is not
 // mistaken for the `capitalize` function being present.
 const CAPITALIZE_FN = /\bcapitalize\b/u;
 const CAMEL_CASE_FN = /\bcamelCase\b/u;
-const IS_ASCII_STRING_FN = /\bisAsciiString\b/u;
+const ASCII_STRING_PREDICATE_FN = /\bisAsciiString\b/u;
 const FIND_UP_SYNC_FN = /\bfindUpSync\b/u;
 // Internal sentinels unique to one function, as a second, independent check.
 const CAPITALIZE_INTERNAL = 'slice(first.length)';
@@ -112,7 +117,7 @@ describe('tree-shaking across packages', () => {
     it(`${label}: importing isAsciiString excludes the string package`, async () => {
       const bundle = await bundleNamedImport(specifier, 'isAsciiString');
 
-      expect(bundle).toMatch(IS_ASCII_STRING_FN);
+      expect(bundle).toMatch(ASCII_STRING_PREDICATE_FN);
       expect(bundle).not.toMatch(CAMEL_CASE_FN);
       expect(bundle).not.toMatch(CAPITALIZE_FN);
       expect(bundle).not.toContain(CAMEL_CASE_INTERNAL);
@@ -124,7 +129,7 @@ describe('tree-shaking across packages', () => {
     const bundle = await bundleNamedImport('@goodnight-dev/utils', 'camelCase');
 
     expect(bundle).toMatch(CAMEL_CASE_FN);
-    expect(bundle).not.toMatch(IS_ASCII_STRING_FN);
+    expect(bundle).not.toMatch(ASCII_STRING_PREDICATE_FN);
   });
 
   it('umbrella barrel: importing findUpSync excludes the string and predicate packages', async () => {
@@ -135,6 +140,6 @@ describe('tree-shaking across packages', () => {
 
     expect(bundle).toMatch(FIND_UP_SYNC_FN);
     expect(bundle).not.toMatch(CAMEL_CASE_FN);
-    expect(bundle).not.toMatch(IS_ASCII_STRING_FN);
+    expect(bundle).not.toMatch(ASCII_STRING_PREDICATE_FN);
   });
 });

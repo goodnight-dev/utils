@@ -15,7 +15,7 @@
  * faster" intuition.
  */
 export function isDefinedLooseEquality(value: unknown): boolean {
-  // eslint-disable-next-line eqeqeq -- the rejected idiom under comparison
+  // eslint-disable-next-line eqeqeq, unicorn/no-null -- the rejected idiom under comparison
   return value != null;
 }
 
@@ -26,6 +26,7 @@ export function isDefinedLooseEquality(value: unknown): boolean {
  * this defined?". `is-defined.alternatives.test.ts` proves the divergence on
  * `0`. Kept as a cautionary example, never a candidate.
  */
+// eslint-disable-next-line unicorn/prefer-native-coercion-functions -- a rejected alternative, kept as written for its parity test
 export function isDefinedTruthy(value: unknown): boolean {
   return Boolean(value);
 }
@@ -39,5 +40,6 @@ export function isDefinedTruthy(value: unknown): boolean {
  * string comparison where a strict identity check suffices.
  */
 export function isDefinedTypeof(value: unknown): boolean {
+  // eslint-disable-next-line unicorn/no-typeof-undefined -- a rejected alternative, kept as benchmarked; see is-defined.bench.ts
   return typeof value !== 'undefined' && value !== null;
 }

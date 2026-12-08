@@ -33,7 +33,7 @@ const require = createRequire(import.meta.url);
 
 const RELATIVE = /^\.{1,2}\//u;
 const CODE_POINTS_IMPORT = /^import \{([^}]*)\} from '\.\/code-points';\n/mu;
-const HAS_EXTENSION = /\.[cm]?[jt]s$/u;
+const SCRIPT_EXTENSION = /\.[cm]?[jt]s$/u;
 
 // Vitest imports test files with a cache-busting query (`?vitest=…`), so test
 // the URL's path, not the whole URL.
@@ -51,23 +51,26 @@ registerHooks({
     if (match === null) {
       return result;
     }
-    const values = require(fileURLToPath(new URL('./code-points.ts', url)));
+    const values = require(fileURLToPath(new URL('code-points.ts', url)));
     let inlined = source.replace(match[0], '');
-    for (const name of match[1].split(',').map((entry) => entry.trim())) {
-      if (name !== '') {
-        const value = values[name];
-        if (typeof value !== 'number') {
-          throw new TypeError(
-            `${url}: './code-points' export ${name} is not a number, so it cannot be inlined`,
-          );
-        }
-        // Every reference to the name other than a property access is the
-        // import: `no-shadow` rules out a local of the same name.
-        inlined = inlined.replaceAll(
-          new RegExp(`(?<![.\\w$])${name}(?![\\w$])`, 'gu'),
-          String(value),
+    const entries = match[1].split(',');
+    for (const entry of entries) {
+      const name = entry.trim();
+      if (name === '') {
+        continue;
+      }
+      const value = values[name];
+      if (typeof value !== 'number') {
+        throw new TypeError(
+          `${url}: './code-points' export ${name} is not a number, so it cannot be inlined`,
         );
       }
+      // Every reference to the name other than a property access is the
+      // import: `no-shadow` rules out a local of the same name.
+      inlined = inlined.replaceAll(
+        new RegExp(String.raw`(?<![.\w$])${name}(?![\w$])`, 'gu'),
+        () => String(value),
+      );
     }
     return { ...result, source: inlined };
   },
@@ -79,7 +82,7 @@ registerHooks({
         error?.code === 'ERR_MODULE_NOT_FOUND' &&
         isTypeScriptFile(context.parentURL) &&
         RELATIVE.test(specifier) &&
-        !HAS_EXTENSION.test(specifier)
+        !SCRIPT_EXTENSION.test(specifier)
       ) {
         return nextResolve(`${specifier}.ts`, context);
       }

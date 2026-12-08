@@ -15,10 +15,10 @@ import { STRING_INPUTS } from './string.fixtures';
 describe('kebabCase alternatives', () => {
   const correct = { kebabCaseRegex, kebabCaseViaSnake };
 
-  for (const [name, fn] of Object.entries(correct)) {
+  for (const [name, candidate] of Object.entries(correct)) {
     it(`${name} matches kebabCase across the corpus`, () => {
       for (const input of STRING_INPUTS) {
-        expect(fn(input), input).toBe(kebabCase(input));
+        expect(candidate(input), input).toBe(kebabCase(input));
       }
     });
   }

@@ -16,6 +16,7 @@ export function isAsciiStringCoercing(value: unknown): boolean {
  * Code-point iteration (`Array.from`) then `every`. Correct, but allocates an
  * array of one-character strings plus a closure per call — ~7x slower.
  */
+/* eslint-disable unicorn/prefer-code-point, unicorn/prefer-spread -- a rejected alternative, kept as benchmarked; see is-ascii-string.bench.ts */
 export function isAsciiStringEvery(value: unknown): boolean {
   return (
     typeof value === 'string' &&
@@ -24,6 +25,7 @@ export function isAsciiStringEvery(value: unknown): boolean {
     )
   );
 }
+/* eslint-enable unicorn/prefer-code-point, unicorn/prefer-spread -- the rejected alternative ends here */
 
 /**
  * The hand-rolled loop — the shape camelCase and snakeCase chose. Correct and
@@ -35,8 +37,9 @@ export function isAsciiStringForLoop(value: unknown): boolean {
   if (typeof value !== 'string') {
     return false;
   }
-  for (let i = 0; i < value.length; i++) {
-    if (value.charCodeAt(i) > MAX_ASCII_CODE_POINT) {
+  for (let index = 0; index < value.length; index++) {
+    // eslint-disable-next-line unicorn/prefer-code-point -- a rejected alternative, kept as benchmarked; see is-ascii-string.bench.ts
+    if (value.charCodeAt(index) > MAX_ASCII_CODE_POINT) {
       return false;
     }
   }
@@ -53,12 +56,13 @@ export function isAsciiStringWhileCachedLength(value: unknown): boolean {
     return false;
   }
   const length = value.length;
-  let i = 0;
-  while (i < length) {
-    if (value.charCodeAt(i) > MAX_ASCII_CODE_POINT) {
+  let index = 0;
+  while (index < length) {
+    // eslint-disable-next-line unicorn/prefer-code-point -- a rejected alternative, kept as benchmarked; see is-ascii-string.bench.ts
+    if (value.charCodeAt(index) > MAX_ASCII_CODE_POINT) {
       return false;
     }
-    i++;
+    index++;
   }
   return true;
 }

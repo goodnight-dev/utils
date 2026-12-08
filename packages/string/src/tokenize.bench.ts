@@ -3,6 +3,7 @@ import { test } from 'vitest';
 import { TOKENIZE_INPUTS } from './string.fixtures';
 import { tokenize } from './tokenize';
 import {
+  tokenizeCodePointAt,
   tokenizeNaiveSpace,
   tokenizeNonAsciiHelper,
   tokenizeNonAsciiSet,
@@ -16,9 +17,9 @@ import {
 // are reproducible evidence, snapshotted into the notes with an environment
 // stamp. Correctness is enforced separately by tokenize.alternatives.test.ts.
 
-function run(fn: (value: string) => string[]): void {
+function run(candidate: (value: string) => string[]): void {
   for (const input of TOKENIZE_INPUTS) {
-    fn(input);
+    candidate(input);
   }
 }
 
@@ -60,6 +61,22 @@ test('tokenize — split under the complexity cap', async ({ bench }) => {
     }),
     bench('whole whitespace test in a helper', () => {
       run(tokenizeWhitespaceHelper);
+    }),
+  );
+});
+
+// The scan in the form eslint-plugin-unicorn asks for, against the shipped
+// scan, which keeps `charCodeAt` with an override. See "The forms
+// eslint-plugin-unicorn prefers" in tokenize.md.
+test('tokenize — the forms eslint-plugin-unicorn prefers', async ({
+  bench,
+}) => {
+  await bench.compare(
+    bench('tokenize (chosen: charCodeAt)', () => {
+      run(tokenize);
+    }),
+    bench('codePointAt', () => {
+      run(tokenizeCodePointAt);
     }),
   );
 });

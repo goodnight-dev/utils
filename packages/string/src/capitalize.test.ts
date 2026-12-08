@@ -43,7 +43,7 @@ describe('capitalize', () => {
   });
 
   it('treats a lone surrogate as a one-unit character', () => {
-    const highSurrogate = String.fromCharCode(HIGH_SURROGATE_START);
+    const highSurrogate = String.fromCodePoint(HIGH_SURROGATE_START);
     expect(capitalize(highSurrogate)).toBe(highSurrogate);
     // an unpaired high surrogate must not swallow the letter after it
     expect(capitalize(`${highSurrogate}AB`)).toBe(`${highSurrogate}ab`);

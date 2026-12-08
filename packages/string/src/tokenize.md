@@ -39,8 +39,8 @@ function tokenizeWhitespace(value: string): string[] {
   const length = value.length;
   let start = -1; // index where the current token began; -1 means "in whitespace"
 
-  for (let i = 0; i < length; i++) {
-    const code = value.charCodeAt(i);
+  for (let index = 0; index < length; index++) {
+    const code = value.charCodeAt(index);
     const isWhitespace =
       code === 32 ||
       (code >= 9 && code <= 13) ||
@@ -57,11 +57,11 @@ function tokenizeWhitespace(value: string): string[] {
 
     if (isWhitespace) {
       if (start !== -1) {
-        tokens.push(value.slice(start, i));
+        tokens.push(value.slice(start, index));
         start = -1;
       }
     } else if (start === -1) {
-      start = i;
+      start = index;
     }
   }
 
@@ -205,6 +205,25 @@ const isWhitespace =
   override cites [`tokenize.bench.ts`](./tokenize.bench.ts)
   (CONTRIBUTING §1).
 
+### 5. The forms eslint-plugin-unicorn prefers
+
+```ts
+const code = value.codePointAt(index); // in place of value.charCodeAt(index)
+```
+
+- `unicorn/prefer-code-point` asks for `codePointAt` over
+  `charCodeAt`. In this scan the two decide the same: no whitespace
+  code point lies outside the Basic Multilingual Plane, so a whole
+  code point read at a surrogate pair tests the same as its first code
+  unit. The parity test gates the variant.
+- It is slower, by 3.7–11.5% in three runs (see
+  [The forms eslint-plugin-unicorn prefers](#the-forms-eslint-plugin-unicorn-prefers)),
+  so the scan keeps `charCodeAt` with an override that cites
+  [`tokenize.bench.ts`](./tokenize.bench.ts) (CONTRIBUTING §1).
+- The split by code point for `separator: ''` does take unicorn's
+  spread over `Array.from`: measured side by side, the spread was as
+  fast or faster.
+
 ### Rejected API option: a RegExp separator
 
 Allowing `separator` to be a `RegExp` (so callers could pass, say,
@@ -282,6 +301,27 @@ Reading the table:
   alternatives skip, so the gaps understate what a split would cost
   the shipped function.
 
+### The forms eslint-plugin-unicorn prefers
+
+The scan reading each character with `codePointAt`. In a block of its
+own in [`tokenize.bench.ts`](./tokenize.bench.ts) (alternative §5).
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64),
+2026-12-08, modules loaded natively, over the `TOKENIZE_INPUTS`
+corpus.
+
+| Implementation            | hz (ops/s) |    RME | vs. chosen         |
+| ------------------------- | ---------: | -----: | ------------------ |
+| **chosen** (`charCodeAt`) |    383,527 | ±0.22% | —                  |
+| `codePointAt`             |    369,117 | ±0.23% | chosen 3.9% faster |
+
+Reading the table:
+
+- In three runs the chosen scan led by 3.7–11.5%; the table is the
+  third run.
+- As with the splits above, the chosen row also pays for `tokenize`'s
+  option check, which the alternative skips, so the gap understates
+  what the change would cost the shipped function.
+
 ## Gotchas
 
 - **Only non-empty tokens are returned.** This is deliberate, and the
@@ -290,7 +330,7 @@ Reading the table:
   including the empty middle), use native `split`; `tokenize` is for
   extracting meaningful tokens, not for round-tripping delimited data.
 - **`separator: ''` splits by code point, not UTF-16 code unit.** It
-  returns `Array.from(value)`, so
+  spreads the string (`[...value]`), so
   `tokenize('a😀b', { separator: '' })` is `['a', '😀', 'b']` — native
   `'a😀b'.split('')` would split the emoji into two lone surrogates.
   It is code-point granularity, though: a grapheme cluster (a ZWJ

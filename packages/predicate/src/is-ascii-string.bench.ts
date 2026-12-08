@@ -8,9 +8,9 @@ import {
 } from './is-ascii-string.alternatives';
 import { ASCII_INPUTS } from './predicate.fixtures';
 
-function run(fn: (value: unknown) => boolean): void {
+function run(isAccepted: (value: unknown) => boolean): void {
   for (const input of ASCII_INPUTS) {
-    fn(input);
+    isAccepted(input);
   }
 }
 

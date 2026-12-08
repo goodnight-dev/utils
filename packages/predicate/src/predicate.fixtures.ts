@@ -38,6 +38,7 @@ export const ASCII_INPUTS: readonly unknown[] = [
   ...PREDICATE_INPUTS,
   ANY_NUMBER, // number — its string form `'42'` is ASCII
   true, // boolean — `'true'`
+  // eslint-disable-next-line unicorn/no-null -- null is one of the corpus inputs
   null, // `'null'`
   undefined, // `'undefined'`
   Symbol('id'), // symbol — `RegExp#test` would throw on it
@@ -70,6 +71,7 @@ export const ITERABLE_INPUTS: readonly unknown[] = [
   (): undefined => undefined, // function — not iterable
   ANY_NUMBER, // number — not iterable
   true, // boolean — not iterable
+  // eslint-disable-next-line unicorn/no-null -- null is one of the corpus inputs
   null, // not iterable
   undefined, // not iterable
 ];
@@ -98,6 +100,7 @@ export const RECORD_INPUTS: readonly unknown[] = [
   'hello', // string primitive — not a record
   ANY_NUMBER, // number primitive — not a record
   true, // boolean primitive — not a record
+  // eslint-disable-next-line unicorn/no-null -- null is one of the corpus inputs
   null, // not an object — not a record
   undefined, // not an object — not a record
 ];
@@ -109,10 +112,11 @@ export const RECORD_INPUTS: readonly unknown[] = [
 // other `typeof` result, so no branch of a candidate goes unexercised.
 export const DEFINED_INPUTS: readonly unknown[] = [
   undefined, // not defined
+  // eslint-disable-next-line unicorn/no-null -- null is one of the corpus inputs
   null, // not defined
   0, // falsy number — defined
   -0, // falsy number — defined
-  Number.NaN, // falsy number — defined
+  NaN, // falsy number — defined
   0n, // falsy bigint — defined
   '', // falsy string — defined
   false, // falsy boolean — defined

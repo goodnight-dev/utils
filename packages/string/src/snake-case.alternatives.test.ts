@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { snakeCase } from './snake-case';
-import { snakeCaseAsciiOnly, snakeCaseRegex } from './snake-case.alternatives';
+import {
+  snakeCaseAsciiOnly,
+  snakeCaseCodePointLookahead,
+  snakeCaseCodePointLoop,
+  snakeCaseRegex,
+} from './snake-case.alternatives';
 import { STRING_INPUTS } from './string.fixtures';
 
 // Correctness is the gate, speed is the table. The chosen implementation is the
@@ -9,12 +14,16 @@ import { STRING_INPUTS } from './string.fixtures';
 // identical output across the whole corpus. This also keeps the checked-in
 // alternatives from silently bit-rotting.
 describe('snakeCase alternatives', () => {
-  const correct = { snakeCaseRegex };
+  const correct = {
+    snakeCaseCodePointLookahead,
+    snakeCaseCodePointLoop,
+    snakeCaseRegex,
+  };
 
-  for (const [name, fn] of Object.entries(correct)) {
+  for (const [name, candidate] of Object.entries(correct)) {
     it(`${name} matches snakeCase across the corpus`, () => {
       for (const input of STRING_INPUTS) {
-        expect(fn(input), input).toBe(snakeCase(input));
+        expect(candidate(input), input).toBe(snakeCase(input));
       }
     });
   }

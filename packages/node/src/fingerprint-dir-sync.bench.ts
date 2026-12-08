@@ -1,7 +1,10 @@
+// eslint-disable-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync)
 import { rmSync } from 'node:fs';
 import { test } from 'vitest';
 
+// eslint-disable-next-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync)
 import { fingerprintDirSync } from './fingerprint-dir-sync';
+// eslint-disable-next-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync)
 import { fingerprintDirBuildString } from './fingerprint-dir-sync.alternatives';
 import { createFingerprintTree } from './node.fixtures';
 

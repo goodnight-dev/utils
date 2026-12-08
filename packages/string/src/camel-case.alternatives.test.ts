@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { camelCase } from './camel-case';
 import {
   camelCaseAlphanumericHelper,
+  camelCaseArrayFrom,
   camelCaseAsciiBitwise,
   camelCaseAsciiFirstHelper,
+  camelCaseCodePointAt,
   camelCaseForOf,
   camelCasePush,
 } from './camel-case.alternatives';
@@ -17,15 +19,17 @@ import { STRING_INPUTS } from './string.fixtures';
 describe('camelCase alternatives', () => {
   const correct = {
     camelCaseAlphanumericHelper,
+    camelCaseArrayFrom,
     camelCaseAsciiFirstHelper,
+    camelCaseCodePointAt,
     camelCaseForOf,
     camelCasePush,
   };
 
-  for (const [name, fn] of Object.entries(correct)) {
+  for (const [name, candidate] of Object.entries(correct)) {
     it(`${name} matches camelCase across the corpus`, () => {
       for (const input of STRING_INPUTS) {
-        expect(fn(input), input).toBe(camelCase(input));
+        expect(candidate(input), input).toBe(camelCase(input));
       }
     });
   }

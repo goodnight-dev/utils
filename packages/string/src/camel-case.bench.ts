@@ -3,8 +3,10 @@ import { test } from 'vitest';
 import { camelCase } from './camel-case';
 import {
   camelCaseAlphanumericHelper,
+  camelCaseArrayFrom,
   camelCaseAsciiBitwise,
   camelCaseAsciiFirstHelper,
+  camelCaseCodePointAt,
   camelCaseForOf,
   camelCasePush,
 } from './camel-case.alternatives';
@@ -16,9 +18,9 @@ import { STRING_INPUTS } from './string.fixtures';
 // environment stamp. Correctness is enforced separately by
 // camel-case.alternatives.test.ts.
 
-function run(fn: (value: string) => string): void {
+function run(candidate: (value: string) => string): void {
   for (const input of STRING_INPUTS) {
-    fn(input);
+    candidate(input);
   }
 }
 
@@ -57,6 +59,25 @@ test('camelCase — split under the complexity cap', async ({ bench }) => {
     }),
     bench('ASCII range first, then the helper', () => {
       run(camelCaseAsciiFirstHelper);
+    }),
+  );
+});
+
+// The loop in the forms eslint-plugin-unicorn asks for, against the shipped
+// loop, which keeps `charCodeAt` and `new Array(length)` with overrides.
+// See "The forms eslint-plugin-unicorn prefers" in camel-case.md.
+test('camelCase — the forms eslint-plugin-unicorn prefers', async ({
+  bench,
+}) => {
+  await bench.compare(
+    bench('camelCase (chosen: charCodeAt, new Array)', () => {
+      run(camelCase);
+    }),
+    bench('codePointAt', () => {
+      run(camelCaseCodePointAt);
+    }),
+    bench('Array.from({ length })', () => {
+      run(camelCaseArrayFrom);
     }),
   );
 });

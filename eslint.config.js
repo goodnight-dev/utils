@@ -4,6 +4,7 @@ import vitest from '@vitest/eslint-plugin';
 import prettier from 'eslint-config-prettier';
 import perfectionist from 'eslint-plugin-perfectionist';
 import regexp from 'eslint-plugin-regexp';
+import unicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -60,6 +61,37 @@ export default tseslint.config(
       'regexp/no-potentially-useless-backreference': 'error',
       'regexp/no-useless-flag': 'error',
       'regexp/optimal-lookaround-quantifier': 'error',
+    },
+  },
+  {
+    // eslint-plugin-unicorn's recommended rules, for every file. The preset
+    // ships no warnings, and it turns off four core rules for its own versions
+    // of them (`logical-assignment-operators`, `no-negated-condition`,
+    // `no-process-exit`, `no-nested-ternary`). The core rules block below
+    // turns `no-nested-ternary` back on, since eslint-config-prettier turns
+    // unicorn's version off.
+    extends: [unicorn.configs.recommended],
+    rules: {
+      // `a ||= b`, not `a = a || b` or an `if` that means the same.
+      'unicorn/logical-assignment-operators': [
+        'error',
+        'always',
+        { enforceForIfStatements: true },
+      ],
+      // Doc comments keep the TSDoc form used here, with ` * ` on each line of
+      // a multi-line comment; a one-line comment stays on one line.
+      'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
+      // Decimal numbers of four or more digits group in threes (`1_024`).
+      // Hexadecimal groups in fours, so a code point keeps its U+ form
+      // (`0xd800`) and only a longer value takes a separator (`0x10_ffff`).
+      'unicorn/numeric-separators-style': [
+        'error',
+        {
+          hexadecimal: { groupLength: 4 },
+          number: { groupLength: 3, minimumDigits: 4 },
+        },
+      ],
+      'unicorn/single-line-block-comment-style': ['error', 'single-line'],
     },
   },
   {
@@ -184,12 +216,6 @@ export default tseslint.config(
       // `<name>.bench.ts` (CONTRIBUTING.md §1, "Breaking a lint rule").
       complexity: ['error', { max: 10, variant: 'classic' }],
       'default-case-last': 'error',
-      // `a ||= b`, not `a = a || b` or an `if` that means the same.
-      'logical-assignment-operators': [
-        'error',
-        'always',
-        { enforceForIfStatements: true },
-      ],
       'no-await-in-loop': 'error',
       'no-caller': 'error',
       'no-constructor-return': 'error',

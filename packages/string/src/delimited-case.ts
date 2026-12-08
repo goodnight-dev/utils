@@ -47,13 +47,14 @@ export function toDelimitedCase(value: string, separator: string): string {
   // which defeats the cheap `new Array(length)` bound that camelCase relies on.
   const output: string[] = [];
 
-  let pendingSeparator = false;
-  let prevWasUpper = false;
-  let started = false;
-  let i = 0;
+  let isSeparatorPending = false;
+  let wasPreviousUpper = false;
+  let hasStarted = false;
+  let index = 0;
 
-  while (i < length) {
-    const code = value.charCodeAt(i);
+  while (index < length) {
+    // eslint-disable-next-line unicorn/prefer-code-point -- codePointAt measured slower in this loop; see snake-case.bench.ts
+    const code = value.charCodeAt(index);
 
     let character: string;
     let isUpper: boolean;
@@ -62,24 +63,24 @@ export function toDelimitedCase(value: string, separator: string): string {
     if (code <= MAX_ASCII_CODE_POINT) {
       isUpper = isAsciiUppercase(code);
       if (!isUpper && !isAsciiLowercaseOrDigit(code)) {
-        pendingSeparator = started;
-        i++;
+        isSeparatorPending = hasStarted;
+        index++;
         continue;
       }
       character = isUpper
-        ? String.fromCharCode(code + ASCII_CASE_OFFSET)
-        : value.charAt(i);
+        ? String.fromCodePoint(code + ASCII_CASE_OFFSET)
+        : value.charAt(index);
       step = 1;
     } else {
-      const codePoint = value.codePointAt(i);
+      const codePoint = value.codePointAt(index);
       if (codePoint === undefined) {
-        break; // unreachable given i < length; an honest guard, not a `!`
+        break; // unreachable given index < length; an honest guard, not a `!`
       }
       const raw = String.fromCodePoint(codePoint);
       step = raw.length; // a surrogate pair is two code units, the rest one
       if (!UNICODE_ALPHANUMERIC_REGEX.test(raw)) {
-        pendingSeparator = started;
-        i += step;
+        isSeparatorPending = hasStarted;
+        index += step;
         continue;
       }
       character = raw.toLowerCase();
@@ -87,19 +88,19 @@ export function toDelimitedCase(value: string, separator: string): string {
     }
 
     // a pending separator implies output has begun: it is only ever set to
-    // `started`
+    // `hasStarted`
     if (
-      pendingSeparator ||
-      startsWord(value, i + step, started, isUpper, prevWasUpper)
+      isSeparatorPending ||
+      isWordStart(value, index + step, hasStarted, isUpper, wasPreviousUpper)
     ) {
       output.push(separator);
     }
 
-    pendingSeparator = false;
+    isSeparatorPending = false;
     output.push(character);
-    started = true;
-    prevWasUpper = isUpper;
-    i += step;
+    hasStarted = true;
+    wasPreviousUpper = isUpper;
+    index += step;
   }
 
   return output.join('');
@@ -122,6 +123,7 @@ function isLowercaseAt(value: string, index: number): boolean {
   if (index >= value.length) {
     return false;
   }
+  // eslint-disable-next-line unicorn/prefer-code-point -- codePointAt measured slower in this lookahead; see snake-case.bench.ts
   const code = value.charCodeAt(index);
   if (code <= MAX_ASCII_CODE_POINT) {
     return code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z;
@@ -137,12 +139,14 @@ function isLowercaseAt(value: string, index: number): boolean {
 // a new word starts at an uppercase letter once output has begun: after a
 // lower/digit/caseless run, or at the tail of an acronym; `&&` keeps the
 // lookahead for that last case only
-function startsWord(
+function isWordStart(
   value: string,
   next: number,
-  started: boolean,
+  hasStarted: boolean,
   isUpper: boolean,
-  prevWasUpper: boolean,
+  wasPreviousUpper: boolean,
 ): boolean {
-  return started && isUpper && (!prevWasUpper || isLowercaseAt(value, next));
+  return (
+    hasStarted && isUpper && (!wasPreviousUpper || isLowercaseAt(value, next))
+  );
 }

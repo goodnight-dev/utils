@@ -17,13 +17,13 @@ export function camelCase(value: string): string {
   const length = value.length;
   const output = new Array<string>(length);
 
-  let capitalizeNext = false;
-  let i = 0;
+  let shouldCapitalizeNext = false;
+  let index = 0;
   let outIndex = 0;
-  let started = false;
+  let hasStarted = false;
 
-  while (i < length) {
-    const code = value.charCodeAt(i);
+  while (index < length) {
+    const code = value.charCodeAt(index);
     // ascii character fast path, skipping any regex checks for non-alphanumeric
     const isAsciiAlphanumeric =
       (code >= 48 && code <= 57) || // 0-9
@@ -31,13 +31,13 @@ export function camelCase(value: string): string {
       (code >= 97 && code <= 122); // a-z
 
     if (isAsciiAlphanumeric) {
-      const character = value.charAt(i);
-      output[outIndex++] = capitalizeNext
+      const character = value.charAt(index);
+      output[outIndex++] = shouldCapitalizeNext
         ? character.toUpperCase()
         : character.toLowerCase();
-      capitalizeNext = false;
-      started = true;
-      i++;
+      shouldCapitalizeNext = false;
+      hasStarted = true;
+      index++;
       continue;
     }
 
@@ -46,14 +46,14 @@ export function camelCase(value: string): string {
     // range here (not just space/hyphen/underscore) means the Unicode regex
     // below never runs on ASCII input at all.
     if (code < 128) {
-      capitalizeNext = started;
-      i++;
+      shouldCapitalizeNext = hasStarted;
+      index++;
       continue;
     }
 
     // non-ascii (code point >= 128): full code point handling with a regex
     // check for alphanumeric
-    const codePoint = value.codePointAt(i);
+    const codePoint = value.codePointAt(index);
     if (codePoint === undefined) {
       break; // safety check, should not happen
     }
@@ -61,15 +61,15 @@ export function camelCase(value: string): string {
     const charLength = codePoint > 0xffff ? 2 : 1; // surrogate pair handling
 
     if (UNICODE_ALPHANUMERIC_REGEX.test(character)) {
-      output[outIndex++] = capitalizeNext
+      output[outIndex++] = shouldCapitalizeNext
         ? character.toUpperCase()
         : character.toLowerCase();
-      capitalizeNext = false;
-      started = true;
+      shouldCapitalizeNext = false;
+      hasStarted = true;
     } else {
-      capitalizeNext = started;
+      shouldCapitalizeNext = hasStarted;
     }
-    i += charLength;
+    index += charLength;
   }
 
   output.length = outIndex; // trim the output array to the actual length
@@ -106,10 +106,12 @@ Why this one:
   `number | undefined`; rather than asserting that away with `!`, the
   function narrows with an explicit
   `if (codePoint === undefined) break`. Provably dead code given
-  `i < length`, but an honest guard instead of a silenced type hole.
-- **`started` flag instead of an output-length check.**
-  `capitalizeNext = started` collapses "a delimiter has been seen" and
-  "suppress capitalization on leading delimiters" into one assignment.
+  `index < length`, but an honest guard instead of a silenced type
+  hole.
+- **`hasStarted` flag instead of an output-length check.**
+  `shouldCapitalizeNext = hasStarted` collapses "a delimiter has been
+  seen" and "suppress capitalization on leading delimiters" into one
+  assignment.
 - **Unicode-correct casing**, same rationale as `capitalize`:
   `toUpperCase`/`toLowerCase` apply default Unicode case mappings, so
   accented Latin, Cyrillic, Greek, etc. are capitalized correctly.
@@ -141,10 +143,10 @@ value
 ```ts
 for (const character of value) {
   if (!UNICODE_ALPHANUMERIC.test(character)) {
-    capitalizeNext = started
+    shouldCapitalizeNext = hasStarted
     continue
   }
-  output.push(capitalizeNext ? character.toUpperCase() : character.toLowerCase())
+  output.push(shouldCapitalizeNext ? character.toUpperCase() : character.toLowerCase())
   ...
 }
 ```
@@ -254,6 +256,26 @@ if (isAsciiLetterOrDigit(code)) {
   override cites [`camel-case.bench.ts`](./camel-case.bench.ts)
   (CONTRIBUTING §1).
 
+### 7. The forms eslint-plugin-unicorn prefers
+
+```ts
+const code = value.codePointAt(index); // in place of value.charCodeAt(index)
+const output = Array.from<string>({ length }); // in place of new Array(length)
+```
+
+- `unicorn/prefer-code-point` asks for `codePointAt` over
+  `charCodeAt`. The variant reads each character with it and reuses
+  the code point on the non-ASCII path, where the chosen loop reads it
+  a second time. It is correct, and slower by 3.1–5.1% in three runs.
+- `unicorn/no-new-array` asks for `Array.from({ length })` over
+  `new Array(length)`. `Array.from` writes `undefined` into every slot
+  before the loop writes its own, and the chosen loop is about 2.5×
+  faster.
+- Rejected on speed: the loop keeps both, each with an override that
+  cites [`camel-case.bench.ts`](./camel-case.bench.ts) (CONTRIBUTING
+  §1). See
+  [The forms eslint-plugin-unicorn prefers](#the-forms-eslint-plugin-unicorn-prefers).
+
 ## Benchmarks
 
 Evidence for the claims above — not a guarantee. Microbenchmarks are
@@ -315,6 +337,25 @@ Reading the table:
   its gap is the cost of the split itself, not of a different
   algorithm.
 
+### The forms eslint-plugin-unicorn prefers
+
+The loop reading each character with `codePointAt`, and the loop with
+its output made by `Array.from({ length })`. In a block of its own in
+[`camel-case.bench.ts`](./camel-case.bench.ts) (alternative §7).
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64),
+2026-12-08, modules loaded natively, over the `STRING_INPUTS` corpus.
+
+| Implementation                         | hz (ops/s) |    RME | vs. chosen          |
+| -------------------------------------- | ---------: | -----: | ------------------- |
+| **chosen** (`charCodeAt`, `new Array`) |     95,771 | ±0.27% | —                   |
+| `codePointAt`                          |     91,536 | ±0.28% | chosen 4.6% faster  |
+| `Array.from({ length })`               |     37,361 | ±0.22% | chosen 2.56× faster |
+
+Reading the table:
+
+- In three runs the chosen loop led `codePointAt` by 3.1–5.1% and
+  `Array.from` by 2.53–2.56×; the table is the third run.
+
 ## Gotchas
 
 - **Behavior change from earlier drafts:** non-alphanumeric characters
@@ -323,16 +364,17 @@ Reading the table:
   release notes / changelog if this ships after an earlier version
   that preserved punctuation.
 - Consecutive delimiters of any kind (`"user__id"`, `"foo...bar"`,
-  `"foo_-!bar"`) collapse correctly — `capitalizeNext` simply stays
-  `true` across them, regardless of which non-alphanumeric characters
-  compose the run.
+  `"foo_-!bar"`) collapse correctly — `shouldCapitalizeNext` simply
+  stays `true` across them, regardless of which non-alphanumeric
+  characters compose the run.
 - Leading delimiters (`"_user_id"`, `".foo"`) are handled via the
-  `started` flag rather than capitalizing the first real character —
-  produces `"userId"` / `"foo"`, not `"UserId"` / `"Foo"`.
+  `hasStarted` flag rather than capitalizing the first real character
+  — produces `"userId"` / `"foo"`, not `"UserId"` / `"Foo"`.
 - The `if (codePoint === undefined) break` branch is unreachable given
-  the `while (i < length)` guard; it exists purely to satisfy strict
-  typing without an assertion, and is documented here so a future
-  reader doesn't mistake it for reachable logic worth testing around.
+  the `while (index < length)` guard; it exists purely to satisfy
+  strict typing without an assertion, and is documented here so a
+  future reader doesn't mistake it for reachable logic worth testing
+  around.
 - `UNICODE_ALPHANUMERIC_REGEX` is only ever tested against non-ASCII
   (`code >= 128`) characters — the two ASCII branches `continue`
   before reaching it, and between them they partition the whole ASCII

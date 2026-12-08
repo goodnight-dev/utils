@@ -1,3 +1,4 @@
+// eslint-disable-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync)
 // Comparison fingerprintDirSync implementations, kept runnable so the benchmark
 // can compare combine strategies and the parity test can prove which are
 // actually correct. Repo-only: never re-exported from the barrel, never shipped
@@ -6,7 +7,7 @@
 
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import path from 'node:path';
 
 import type { FingerprintOptions } from './fingerprint-dir-sync';
 
@@ -21,12 +22,13 @@ import { collectEntries } from './fingerprint-dir-sync';
  * difference is the allocation of the manifest. Benchmarked against the chosen
  * streaming combine in `fingerprint-dir-sync.bench.ts`.
  */
+// eslint-disable-next-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync)
 export function fingerprintDirBuildString(
-  dir: string,
+  directory: string,
   options: FingerprintOptions = {},
 ): string {
   const algorithm = options.algorithm ?? 'sha256';
-  const entries = collectEntries(dir, options.key ?? 'mtime', algorithm);
+  const entries = collectEntries(directory, options.key ?? 'mtime', algorithm);
   if (entries === undefined) {
     return '';
   }
@@ -45,30 +47,33 @@ export function fingerprintDirBuildString(
  * chosen implementation's NUL delimiters avoid. Content-mode only; kept as a
  * cautionary example, never a candidate.
  */
-export function fingerprintDirNaive(dir: string): string {
+// eslint-disable-next-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync)
+export function fingerprintDirNaive(directory: string): string {
   const files: string[] = [];
-  function walkFiles(directory: string): void {
-    for (const name of readdirSync(directory)) {
-      const absolute = join(directory, name);
+  function walkFiles(currentDirectory: string): void {
+    for (const name of readdirSync(currentDirectory)) {
+      const absolute = path.join(currentDirectory, name);
       const stats = statSync(absolute);
       if (stats.isDirectory()) {
         walkFiles(absolute);
       } else if (stats.isFile()) {
-        files.push(toPosix(relative(dir, absolute)));
+        files.push(toPosix(path.relative(directory, absolute)));
       }
     }
   }
-  walkFiles(dir);
-  files.sort();
+  walkFiles(directory);
+  files.sort((a, b) => Number(a > b) - Number(a < b));
 
   const hash = createHash('sha256');
   for (const relativePath of files) {
     hash.update(relativePath);
-    hash.update(readFileSync(join(dir, relativePath)));
+    hash.update(readFileSync(path.join(directory, relativePath)));
   }
   return hash.digest('hex');
 }
 
-function toPosix(path: string): string {
-  return sep === '/' ? path : path.split(sep).join('/');
+function toPosix(relativePath: string): string {
+  return path.sep === '/'
+    ? relativePath
+    : relativePath.split(path.sep).join('/');
 }

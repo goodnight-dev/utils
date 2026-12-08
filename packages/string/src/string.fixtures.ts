@@ -8,6 +8,8 @@
 // a benchmark over them measures throughput rather than fixed per-call cost.
 const LONG_CASE_INPUT_REPEATS = 8;
 const LONG_TOKENIZE_INPUT_REPEATS = 16;
+// How many spaces make up the whitespace-only `tokenize` input.
+const WHITESPACE_ONLY_LENGTH = 3;
 
 export const STRING_INPUTS: readonly string[] = [
   '',
@@ -43,13 +45,13 @@ export const STRING_INPUTS: readonly string[] = [
 // its own corpus per the one-corpus-per-shape rule.
 export const TOKENIZE_INPUTS: readonly string[] = [
   '',
-  '   ',
+  ' '.repeat(WHITESPACE_ONLY_LENGTH),
   'hello world',
   '  leading and   trailing  ',
   'tabs\tand\nnewlines\r\nhere',
   'multiple   internal    spaces',
   'single',
-  'unicode nbsp spaces　here',
+  'unicode\u{A0}nbsp\u{2003}spaces\u{3000}here',
   'trailing-newline\n',
   '\n\nleading blank lines',
   'punctuation, stays. attached!',

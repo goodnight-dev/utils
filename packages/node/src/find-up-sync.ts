@@ -1,7 +1,7 @@
 import type { Stats } from 'node:fs';
 
 import { statSync } from 'node:fs';
-import { dirname, join, parse, resolve } from 'node:path';
+import path from 'node:path';
 
 /** Options for {@link findUpSync}. */
 export interface FindUpOptions {
@@ -46,9 +46,9 @@ export type FindUpType = 'any' | 'dir' | 'file';
  * — a repo root located by a marker file, say — take its `dirname`:
  *
  * ```ts
- * import { dirname } from 'node:path';
+ * import path from 'node:path';
  * const marker = findUpSync('pnpm-workspace.yaml');
- * const repoRoot = marker === undefined ? undefined : dirname(marker);
+ * const repoRoot = marker === undefined ? undefined : path.dirname(marker);
  * ```
  *
  * This is a **synchronous** call: it blocks on `fs.statSync` while it climbs.
@@ -81,10 +81,10 @@ export function findUpSync(
   const names = typeof name === 'string' ? [name] : name;
   const type = options.type ?? 'any';
   const stopAt =
-    options.stopAt === undefined ? undefined : resolve(options.stopAt);
+    options.stopAt === undefined ? undefined : path.resolve(options.stopAt);
 
-  let directory = resolve(options.cwd ?? process.cwd());
-  const { root } = parse(directory);
+  let directory = path.resolve(options.cwd ?? process.cwd());
+  const { root } = path.parse(directory);
 
   for (;;) {
     const entry = findInDirectory(directory, names, type);
@@ -95,7 +95,7 @@ export function findUpSync(
     if (directory === root || directory === stopAt) {
       return undefined;
     }
-    directory = dirname(directory);
+    directory = path.dirname(directory);
   }
 }
 
@@ -112,16 +112,16 @@ function findInDirectory(
     // Listing the directory with `readdirSync` to scan for the name would
     // enumerate every sibling before it could answer, and could not stop at
     // the first matching name.
-    const entry = join(directory, candidate);
+    const entry = path.join(directory, candidate);
     const stats = statOrUndefined(entry);
-    if (stats !== undefined && matchesType(stats, type)) {
+    if (stats !== undefined && isOfType(stats, type)) {
       return entry;
     }
   }
   return undefined;
 }
 
-function matchesType(stats: Stats, type: FindUpType): boolean {
+function isOfType(stats: Stats, type: FindUpType): boolean {
   if (type === 'any') {
     return true;
   }
@@ -131,9 +131,9 @@ function matchesType(stats: Stats, type: FindUpType): boolean {
   return stats.isFile();
 }
 
-function statOrUndefined(path: string): Stats | undefined {
+function statOrUndefined(entryPath: string): Stats | undefined {
   try {
-    return statSync(path, { throwIfNoEntry: false });
+    return statSync(entryPath, { throwIfNoEntry: false });
   } catch {
     // An entry we cannot stat (a permission error, a symlink loop) is not a
     // usable match; treat it as absent and keep climbing.

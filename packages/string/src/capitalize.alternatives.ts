@@ -67,6 +67,7 @@ export function capitalizeSegmenter(value: string): string {
  * instead. `NaN & SURROGATE_MASK` is `0`, so an empty or one-unit string falls through
  * without a guard.
  */
+/* eslint-disable unicorn/prefer-code-point -- a rejected alternative, kept as benchmarked; see capitalize.bench.ts */
 export function capitalizeSurrogateMask(value: string): string {
   const firstLength =
     (value.charCodeAt(0) & SURROGATE_MASK) === HIGH_SURROGATE_START &&
@@ -78,3 +79,4 @@ export function capitalizeSurrogateMask(value: string): string {
     value.slice(firstLength).toLowerCase()
   );
 }
+/* eslint-enable unicorn/prefer-code-point -- the rejected alternative ends here */

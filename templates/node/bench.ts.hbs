@@ -1,6 +1,6 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 import { test } from 'vitest';
 
 import { {{name}} } from './{{dashCase name}}';
@@ -14,7 +14,7 @@ import { {{name}}Alternative } from './{{dashCase name}}.alternatives';
 // {{dashCase name}}.alternatives.test.ts.
 
 test('{{name}}', async ({ bench }) => {
-  const fixture = mkdtempSync(join(tmpdir(), '{{dashCase name}}-bench-'));
+  const fixture = mkdtempSync(path.join(tmpdir(), '{{dashCase name}}-bench-'));
   // TODO: populate `fixture` with enough input that the benchmark measures real
   // work, not fixed overhead.
   try {

@@ -44,7 +44,7 @@ export function isRecordToStringTag(value: unknown): boolean {
  * and the realm-crossing it buys is rare here. Kept as the benchmarked correct
  * alternative.
  */
-export function isRecordWalkProto(value: unknown): boolean {
+export function isRecordWalkPrototype(value: unknown): boolean {
   if (typeof value !== 'object' || value === null) {
     return false;
   }

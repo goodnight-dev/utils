@@ -6,7 +6,7 @@
 
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 /** `rwxr-xr-x`: a file anyone may execute. */
 export const EXECUTABLE_MODE = 0o755;
@@ -18,7 +18,7 @@ export const NON_EXECUTABLE_MODE = 0o644;
 const README_LINES = 100;
 const SOURCE_LINES = 5_000;
 const DATA_ENTRIES = 5_000;
-const BYTES_PER_KIB = 1024;
+const BYTES_PER_KIB = 1_024;
 const BLOB_KIB = 512;
 const BLOB_FILL_BYTE = 0x07;
 
@@ -35,10 +35,10 @@ export interface CollisionPair {
  * correct scheme keeps them distinct. The caller removes both returned roots.
  */
 export function createCollisionPair(): CollisionPair {
-  const left = mkdtempSync(join(tmpdir(), 'node-collide-l-'));
-  const right = mkdtempSync(join(tmpdir(), 'node-collide-r-'));
-  writeFileSync(join(left, 'ab'), 'c');
-  writeFileSync(join(right, 'a'), 'bc');
+  const left = mkdtempSync(path.join(tmpdir(), 'node-collide-l-'));
+  const right = mkdtempSync(path.join(tmpdir(), 'node-collide-r-'));
+  writeFileSync(path.join(left, 'ab'), 'c');
+  writeFileSync(path.join(right, 'a'), 'bc');
   return { left, right };
 }
 
@@ -48,20 +48,20 @@ export function createCollisionPair(): CollisionPair {
  * per-call overhead. The caller is responsible for removing the returned root.
  */
 export function createFingerprintTree(): string {
-  const root = mkdtempSync(join(tmpdir(), 'node-fixtures-'));
-  mkdirSync(join(root, 'src', 'deep'), { recursive: true });
-  mkdirSync(join(root, 'assets'));
-  writeFileSync(join(root, 'README'), 'readme\n'.repeat(README_LINES));
+  const root = mkdtempSync(path.join(tmpdir(), 'node-fixtures-'));
+  mkdirSync(path.join(root, 'src', 'deep'), { recursive: true });
+  mkdirSync(path.join(root, 'assets'));
+  writeFileSync(path.join(root, 'README'), 'readme\n'.repeat(README_LINES));
   writeFileSync(
-    join(root, 'src', 'index.ts'),
+    path.join(root, 'src', 'index.ts'),
     'export const x = 1;\n'.repeat(SOURCE_LINES),
   );
   writeFileSync(
-    join(root, 'src', 'deep', 'data.json'),
+    path.join(root, 'src', 'deep', 'data.json'),
     JSON.stringify(Array.from({ length: DATA_ENTRIES }, (_, index) => index)),
   );
   writeFileSync(
-    join(root, 'assets', 'blob.bin'),
+    path.join(root, 'assets', 'blob.bin'),
     Buffer.alloc(BLOB_KIB * BYTES_PER_KIB, BLOB_FILL_BYTE),
   );
   return root;

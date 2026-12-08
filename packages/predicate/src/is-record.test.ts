@@ -23,10 +23,11 @@ describe('isRecord', () => {
     expect(isRecord(new Set())).toBe(false);
     expect(isRecord(new Date())).toBe(false);
     expect(isRecord([])).toBe(false);
-    expect(isRecord(() => undefined)).toBe(false);
+    expect(isRecord((): undefined => undefined)).toBe(false);
     expect(isRecord('hello')).toBe(false);
     expect(isRecord(ANY_NUMBER)).toBe(false);
     expect(isRecord(true)).toBe(false);
+    // eslint-disable-next-line unicorn/no-null -- null is the input under test
     expect(isRecord(null)).toBe(false);
     expect(isRecord(undefined)).toBe(false);
   });

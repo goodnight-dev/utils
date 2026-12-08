@@ -13,10 +13,10 @@ describe('{{name}} alternatives', () => {
   // camel-case.alternatives.test.ts.
   const correct = { {{name}}Alternative };
 
-  for (const [name, fn] of Object.entries(correct)) {
+  for (const [name, candidate] of Object.entries(correct)) {
     it(`${name} matches {{name}} across the corpus`, () => {
       for (const input of {{constantCase pkg}}_INPUTS) {
-        expect(fn(input), input).toBe({{name}}(input));
+        expect(candidate(input), input).toBe({{name}}(input));
       }
     });
   }

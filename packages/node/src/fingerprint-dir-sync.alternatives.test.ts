@@ -1,11 +1,14 @@
+// eslint-disable-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync)
 import { rmSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+/* eslint-disable unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync) */
 import { fingerprintDirSync } from './fingerprint-dir-sync';
 import {
   fingerprintDirBuildString,
   fingerprintDirNaive,
 } from './fingerprint-dir-sync.alternatives';
+/* eslint-enable unicorn/name-replacements -- the imports it names end here */
 import { createCollisionPair, createFingerprintTree } from './node.fixtures';
 
 // Correctness is the gate, speed is the table. The chosen implementation is the

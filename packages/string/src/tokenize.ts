@@ -59,12 +59,13 @@ export function tokenize(value: string, options?: TokenizeOptions): string[] {
   }
 
   if (separator === '') {
-    // `Array.from` iterates by code point, so a surrogate pair stays intact —
+    // Spreading iterates by code point, so a surrogate pair stays intact —
     // unlike `value.split('')`, which would split it into two lone surrogates.
     // This is code-point granularity: a grapheme cluster (a ZWJ emoji, or a base
     // letter plus a combining mark) still decomposes into its code points, the
     // same way the rest of this package treats graphemes.
-    return Array.from(value);
+    // eslint-disable-next-line @typescript-eslint/no-misused-spread -- splitting by code point is the intended behavior, as the comment above says
+    return [...value];
   }
 
   // A literal-string split never treats `separator` as a pattern, so there is
@@ -86,8 +87,9 @@ function tokenizeWhitespace(value: string): string[] {
   const length = value.length;
   let start = -1; // index where the current token began; -1 means "in whitespace"
 
-  for (let i = 0; i < length; i++) {
-    const code = value.charCodeAt(i);
+  for (let index = 0; index < length; index++) {
+    // eslint-disable-next-line unicorn/prefer-code-point -- codePointAt measured slower in this loop; see tokenize.bench.ts
+    const code = value.charCodeAt(index);
     // ASCII whitespace (space, tab, the four line breaks) is by far the most
     // common, so it is tested first; the rare Unicode space separators sit
     // behind a single `>= NO_BREAK_SPACE` guard, letting letters and digits
@@ -108,11 +110,11 @@ function tokenizeWhitespace(value: string): string[] {
 
     if (isWhitespace) {
       if (start !== -1) {
-        tokens.push(value.slice(start, i));
+        tokens.push(value.slice(start, index));
         start = -1;
       }
     } else if (start === -1) {
-      start = i;
+      start = index;
     }
   }
 
