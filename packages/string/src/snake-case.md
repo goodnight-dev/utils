@@ -62,7 +62,7 @@ export function toDelimitedCase(
         continue;
       }
       character = isUpper
-        ? String.fromCharCode(code + 32)
+        ? String.fromCodePoint(code + 32)
         : value.charAt(i);
       step = 1;
     } else {

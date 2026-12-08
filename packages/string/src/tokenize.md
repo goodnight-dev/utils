@@ -290,7 +290,7 @@ Reading the table:
   including the empty middle), use native `split`; `tokenize` is for
   extracting meaningful tokens, not for round-tripping delimited data.
 - **`separator: ''` splits by code point, not UTF-16 code unit.** It
-  returns `Array.from(value)`, so
+  spreads the string (`[...value]`), so
   `tokenize('a😀b', { separator: '' })` is `['a', '😀', 'b']` — native
   `'a😀b'.split('')` would split the emoji into two lone surrogates.
   It is code-point granularity, though: a grapheme cluster (a ZWJ

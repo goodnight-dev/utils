@@ -67,7 +67,7 @@ export function toDelimitedCase(value: string, separator: string): string {
         continue;
       }
       character = isUpper
-        ? String.fromCharCode(code + ASCII_CASE_OFFSET)
+        ? String.fromCodePoint(code + ASCII_CASE_OFFSET)
         : value.charAt(i);
       step = 1;
     } else {

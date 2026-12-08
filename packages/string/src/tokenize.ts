@@ -59,12 +59,13 @@ export function tokenize(value: string, options?: TokenizeOptions): string[] {
   }
 
   if (separator === '') {
-    // `Array.from` iterates by code point, so a surrogate pair stays intact —
+    // Spreading iterates by code point, so a surrogate pair stays intact —
     // unlike `value.split('')`, which would split it into two lone surrogates.
     // This is code-point granularity: a grapheme cluster (a ZWJ emoji, or a base
     // letter plus a combining mark) still decomposes into its code points, the
     // same way the rest of this package treats graphemes.
-    return Array.from(value);
+    // eslint-disable-next-line @typescript-eslint/no-misused-spread -- splitting by code point is the intended behavior, as the comment above says
+    return [...value];
   }
 
   // A literal-string split never treats `separator` as a pattern, so there is
