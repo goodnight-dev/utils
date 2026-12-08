@@ -78,10 +78,10 @@ Create `packages/array/` with these files.
 import type { UserConfig } from 'tsdown';
 
 const config: UserConfig = {
+  clean: true,
+  dts: true,
   entry: ['src/index.ts'],
   format: 'esm',
-  dts: true,
-  clean: true,
 };
 
 export default config;

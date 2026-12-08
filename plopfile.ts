@@ -191,11 +191,11 @@ function wireUmbrella(pkg: string): string {
       .filter((key) => key !== '.' && key !== './package.json')
       .concat(subpath)
       .sort();
+    const dist = `./dist/${pkg}`;
+    // eslint-disable-next-line perfectionist/sort-objects -- exports conditions are matched in order, so types must precede import
+    const conditions = { types: `${dist}.d.mts`, import: `${dist}.mjs` };
     for (const key of subpaths) {
-      rebuilt[key] =
-        key === subpath
-          ? { types: `./dist/${pkg}.d.mts`, import: `./dist/${pkg}.mjs` }
-          : current[key];
+      rebuilt[key] = key === subpath ? conditions : current[key];
     }
     rebuilt['./package.json'] = current['./package.json'];
     manifest.exports = rebuilt;

@@ -1,11 +1,10 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { {{name}}Alternative } from './{{dashCase name}}.alternatives';
 import { {{name}} } from './{{dashCase name}}';
+import { {{name}}Alternative } from './{{dashCase name}}.alternatives';
 
 // Correctness is the gate, speed is the table. The chosen implementation is the
 // oracle: a correct alternative reproduces its output across the fixture. A
@@ -20,7 +19,7 @@ describe('{{name}} alternatives', () => {
   });
 
   afterEach(() => {
-    rmSync(fixture, { recursive: true, force: true });
+    rmSync(fixture, { force: true, recursive: true });
   });
 
   it('{{name}}Alternative matches {{name}} across the fixture', () => {

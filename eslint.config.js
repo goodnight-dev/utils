@@ -37,6 +37,13 @@ export default tseslint.config(
     },
   },
   eslint.configs.recommended,
+  // Sorted code, in natural order (`item2` before `item10`): imports,
+  // exports, object keys, interface and union members, and top-level
+  // declarations. The rules autofix (`eslint --fix`), so an import, key, or
+  // re-export added by hand or by the `pnpm new` scaffold lands in one
+  // deterministic place. Where an order carries meaning (the conditions of a
+  // package.json `exports` entry), a directive at that site keeps it.
+  perfectionist.configs['recommended-natural'],
   {
     extends: [
       tseslint.configs.strictTypeChecked,
@@ -49,7 +56,6 @@ export default tseslint.config(
         tsconfigRootDir: import.meta.dirname,
       },
     },
-    plugins: { perfectionist },
     rules: {
       // Type-aware rules beyond the strict and stylistic presets. Each makes a
       // class of mistake unrepresentable rather than merely discouraged: a
@@ -59,7 +65,6 @@ export default tseslint.config(
       // behind under `verbatimModuleSyntax`.
       '@typescript-eslint/consistent-return': 'error',
       '@typescript-eslint/consistent-type-exports': 'error',
-
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/default-param-last': 'error',
       '@typescript-eslint/method-signature-style': 'error',
@@ -107,11 +112,6 @@ export default tseslint.config(
         'error',
         { requireDefaultForNonUnion: true },
       ],
-      // Keep the barrels (`src/index.ts`) and any named exports alphabetized, so
-      // a re-export lands in a deterministic place whether it is added by hand
-      // or by the `pnpm new` scaffold. Both are autofixable (`eslint --fix`).
-      'perfectionist/sort-exports': 'error',
-      'perfectionist/sort-named-exports': 'error',
     },
   },
   {
