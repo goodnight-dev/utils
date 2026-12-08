@@ -1,3 +1,4 @@
+// eslint-disable-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync)
 // Comparison fingerprintDirSync implementations, kept runnable so the benchmark
 // can compare combine strategies and the parity test can prove which are
 // actually correct. Repo-only: never re-exported from the barrel, never shipped
@@ -21,6 +22,7 @@ import { collectEntries } from './fingerprint-dir-sync';
  * difference is the allocation of the manifest. Benchmarked against the chosen
  * streaming combine in `fingerprint-dir-sync.bench.ts`.
  */
+// eslint-disable-next-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync)
 export function fingerprintDirBuildString(
   directory: string,
   options: FingerprintOptions = {},
@@ -45,6 +47,7 @@ export function fingerprintDirBuildString(
  * chosen implementation's NUL delimiters avoid. Content-mode only; kept as a
  * cautionary example, never a candidate.
  */
+// eslint-disable-next-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync)
 export function fingerprintDirNaive(directory: string): string {
   const files: string[] = [];
   function walkFiles(currentDirectory: string): void {

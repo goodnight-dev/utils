@@ -44,18 +44,19 @@ describe('isAsciiString', () => {
     expect(isAsciiString(Symbol('id'))).toBe(false);
     expect(isAsciiString({})).toBe(false);
     expect(isAsciiString(['abc'])).toBe(false);
-    expect(isAsciiString(() => undefined)).toBe(false);
+    expect(isAsciiString((): undefined => undefined)).toBe(false);
   });
 
   it('returns false for null and undefined rather than testing their string forms', () => {
     // `RegExp#test` converts its argument to a string, so a check without the
     // `typeof` guard would test `'null'` and `'undefined'` and pass.
+    // eslint-disable-next-line unicorn/no-null -- null is the input under test
     expect(isAsciiString(null)).toBe(false);
     expect(isAsciiString(undefined)).toBe(false);
   });
 
   it('returns false for a String wrapper object', () => {
-    // eslint-disable-next-line no-new-wrappers -- the wrapper object is the case under test
+    // eslint-disable-next-line no-new-wrappers, unicorn/new-for-builtins -- the wrapper object is the case under test
     expect(isAsciiString(new String('abc'))).toBe(false);
   });
 
@@ -81,6 +82,7 @@ describe('isAsciiString', () => {
   });
 
   it('narrows an array of mixed values when used as a filter', () => {
+    // eslint-disable-next-line unicorn/no-null -- null is the input under test
     const values: unknown[] = ['abc', 'café', ANY_NUMBER, '', null];
     const ascii = values.filter(isAsciiString);
     expect(ascii).toStrictEqual(['abc', '']);

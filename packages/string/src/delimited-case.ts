@@ -53,6 +53,7 @@ export function toDelimitedCase(value: string, separator: string): string {
   let index = 0;
 
   while (index < length) {
+    // eslint-disable-next-line unicorn/prefer-code-point -- codePointAt measured slower in this loop; see snake-case.bench.ts
     const code = value.charCodeAt(index);
 
     let character: string;
@@ -122,6 +123,7 @@ function isLowercaseAt(value: string, index: number): boolean {
   if (index >= value.length) {
     return false;
   }
+  // eslint-disable-next-line unicorn/prefer-code-point -- codePointAt measured slower in this lookahead; see snake-case.bench.ts
   const code = value.charCodeAt(index);
   if (code <= MAX_ASCII_CODE_POINT) {
     return code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z;

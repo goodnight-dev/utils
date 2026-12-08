@@ -114,6 +114,7 @@ export function tokenizeNonAsciiHelper(value: string): string[] {
   let start = -1;
 
   for (let index = 0; index < length; index++) {
+    // eslint-disable-next-line unicorn/prefer-code-point -- a rejected alternative, kept as benchmarked; see tokenize.bench.ts
     const code = value.charCodeAt(index);
     const isWhitespace =
       code === SPACE ||
@@ -149,6 +150,7 @@ export function tokenizeNonAsciiSet(value: string): string[] {
   let start = -1;
 
   for (let index = 0; index < length; index++) {
+    // eslint-disable-next-line unicorn/prefer-code-point -- a rejected alternative, kept as benchmarked; see tokenize.bench.ts
     const code = value.charCodeAt(index);
     const isWhitespace =
       code === SPACE ||
@@ -204,6 +206,7 @@ export function tokenizeWhitespaceHelper(value: string): string[] {
   let start = -1;
 
   for (let index = 0; index < length; index++) {
+    // eslint-disable-next-line unicorn/prefer-code-point -- a rejected alternative, kept as benchmarked; see tokenize.bench.ts
     if (isWhitespaceCode(value.charCodeAt(index))) {
       if (start !== -1) {
         tokens.push(value.slice(start, index));

@@ -76,6 +76,7 @@ export interface RunOutcome {
  */
 export async function runProcess(
   command: string,
+  // eslint-disable-next-line unicorn/name-replacements, unicorn/prefer-options-parameter -- mirrors child_process.spawn(command, args, options)
   args: readonly string[] = [],
   options: RunOptions = {},
 ): Promise<RunOutcome> {
@@ -104,6 +105,7 @@ export async function runProcess(
       // non-executable command arrives as an 'error' event instead. Either way,
       // report it rather than reject.
       settle({
+        // eslint-disable-next-line unicorn/no-null -- a child killed by a signal has no exit code, and Node's close event reports null
         code: null,
         spawnError: error instanceof Error ? error.message : String(error),
         stderr: Buffer.alloc(0),
@@ -127,6 +129,7 @@ export async function runProcess(
 
     activeChild.on('error', (error: Readonly<Error>) => {
       settle({
+        // eslint-disable-next-line unicorn/no-null -- a child killed by a signal has no exit code, and Node's close event reports null
         code: null,
         spawnError: error.message,
         stderr: Buffer.concat(stderr),

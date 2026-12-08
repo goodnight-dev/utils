@@ -32,6 +32,7 @@ describe('isAsciiString alternatives', () => {
     // `null` is not a string, but its string form `'null'` is ASCII, so the
     // unguarded regex reports it as an ASCII string. The same holds for
     // `undefined`, `42`, `true`, `{}`, and `['abc']`.
+    // eslint-disable-next-line unicorn/no-null -- null is the input under test
     expect(isAsciiStringCoercing(null)).not.toBe(isAsciiString(null));
   });
 });

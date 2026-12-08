@@ -29,6 +29,7 @@ import { whichSync } from './which-sync';
  */
 export function preferCommandSync(
   command: string,
+  // eslint-disable-next-line unicorn/prefer-options-parameter -- mirrors child_process.spawn(command, args, options)
   fallbacks: readonly string[] = [],
   options: WhichOptions = {},
 ): string {

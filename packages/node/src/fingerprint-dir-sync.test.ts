@@ -1,3 +1,4 @@
+// eslint-disable-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync)
 import {
   mkdirSync,
   mkdtempSync,
@@ -10,6 +11,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+// eslint-disable-next-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync)
 import { fingerprintDirSync } from './fingerprint-dir-sync';
 
 /** One second after the epoch: an mtime no freshly written file has. */

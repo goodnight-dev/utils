@@ -29,6 +29,7 @@ const UNICODE_ALPHANUMERIC_REGEX = /\p{L}|\p{N}/u;
  */
 export function camelCaseAlphanumericHelper(value: string): string {
   const length = value.length;
+  // eslint-disable-next-line unicorn/no-new-array -- a rejected alternative, kept as benchmarked; see camel-case.bench.ts
   const output = new Array<string>(length);
 
   let shouldCapitalizeNext = false;
@@ -37,6 +38,7 @@ export function camelCaseAlphanumericHelper(value: string): string {
   let hasStarted = false;
 
   while (index < length) {
+    // eslint-disable-next-line unicorn/prefer-code-point -- a rejected alternative, kept as benchmarked; see camel-case.bench.ts
     const code = value.charCodeAt(index);
 
     if (isAsciiLetterOrDigit(code)) {
@@ -99,6 +101,7 @@ export function camelCaseArrayFrom(value: string): string {
   let hasStarted = false;
 
   while (index < length) {
+    // eslint-disable-next-line unicorn/prefer-code-point -- a rejected alternative, kept as benchmarked; see camel-case.bench.ts
     const code = value.charCodeAt(index);
     const isAsciiAlphanumeric =
       (code >= DIGIT_ZERO && code <= DIGIT_NINE) ||
@@ -161,6 +164,7 @@ export function camelCaseAsciiBitwise(value: string): string {
   let hasStarted = false;
 
   for (let index = 0; index < value.length; index++) {
+    // eslint-disable-next-line unicorn/prefer-code-point -- a rejected alternative, kept as benchmarked; see camel-case.bench.ts
     let code = value.charCodeAt(index);
     const isUpper =
       code >= LATIN_CAPITAL_LETTER_A && code <= LATIN_CAPITAL_LETTER_Z;
@@ -174,6 +178,7 @@ export function camelCaseAsciiBitwise(value: string): string {
       } else if (!shouldCapitalizeNext && isUpper) {
         code += ASCII_CASE_OFFSET; // to lower
       }
+      // eslint-disable-next-line unicorn/prefer-code-point -- a rejected alternative, kept as benchmarked; see camel-case.bench.ts
       output += String.fromCharCode(code);
       shouldCapitalizeNext = false;
       hasStarted = true;
@@ -193,6 +198,7 @@ export function camelCaseAsciiBitwise(value: string): string {
  */
 export function camelCaseAsciiFirstHelper(value: string): string {
   const length = value.length;
+  // eslint-disable-next-line unicorn/no-new-array -- a rejected alternative, kept as benchmarked; see camel-case.bench.ts
   const output = new Array<string>(length);
 
   let shouldCapitalizeNext = false;
@@ -201,6 +207,7 @@ export function camelCaseAsciiFirstHelper(value: string): string {
   let hasStarted = false;
 
   while (index < length) {
+    // eslint-disable-next-line unicorn/prefer-code-point -- a rejected alternative, kept as benchmarked; see camel-case.bench.ts
     const code = value.charCodeAt(index);
 
     if (code <= MAX_ASCII_CODE_POINT) {
@@ -252,6 +259,7 @@ export function camelCaseAsciiFirstHelper(value: string): string {
 // eslint-disable-next-line complexity -- a rejected alternative, kept as benchmarked; see camel-case.bench.ts
 export function camelCaseCodePointAt(value: string): string {
   const length = value.length;
+  // eslint-disable-next-line unicorn/no-new-array -- a rejected alternative, kept as benchmarked; see camel-case.bench.ts
   const output = new Array<string>(length);
 
   let shouldCapitalizeNext = false;
@@ -345,6 +353,7 @@ export function camelCasePush(value: string): string {
   let hasStarted = false;
 
   while (index < length) {
+    // eslint-disable-next-line unicorn/prefer-code-point -- a rejected alternative, kept as benchmarked; see camel-case.bench.ts
     const code = value.charCodeAt(index);
     const isAsciiAlphanumeric =
       (code >= DIGIT_ZERO && code <= DIGIT_NINE) ||

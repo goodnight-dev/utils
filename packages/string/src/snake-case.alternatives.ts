@@ -24,6 +24,7 @@ const UNICODE_ALPHANUMERIC_REGEX = /\p{L}|\p{N}/u;
  * pairs can be split. Kept only to show that speed does not override
  * correctness; the parity test asserts it diverges.
  */
+/* eslint-disable unicorn/no-duplicate-if-branches, unicorn/prefer-code-point -- a rejected alternative, kept as benchmarked; see snake-case.bench.ts */
 // eslint-disable-next-line complexity -- a rejected alternative, kept as benchmarked; see snake-case.bench.ts
 export function snakeCaseAsciiOnly(value: string): string {
   let output = '';
@@ -68,6 +69,7 @@ export function snakeCaseAsciiOnly(value: string): string {
 
   return output;
 }
+/* eslint-enable unicorn/no-duplicate-if-branches, unicorn/prefer-code-point -- the rejected alternative ends here */
 
 /**
  * Alternative §3 from the notes, second form: the shared engine with its
@@ -86,6 +88,7 @@ export function snakeCaseCodePointLookahead(value: string): string {
   let index = 0;
 
   while (index < length) {
+    // eslint-disable-next-line unicorn/prefer-code-point -- a rejected alternative, kept as benchmarked; see snake-case.bench.ts
     const code = value.charCodeAt(index);
 
     let character: string;
@@ -215,6 +218,7 @@ export function snakeCaseCodePointLoop(value: string): string {
  * whole string for every call rather than classifying inline with an ASCII fast
  * path.
  */
+/* eslint-disable unicorn/prefer-string-replace-all -- a rejected alternative, kept as benchmarked; see snake-case.bench.ts */
 export function snakeCaseRegex(value: string): string {
   return value
     .replace(/([\p{Ll}\p{Lo}\p{N}])(\p{Lu})/gu, '$1_$2') // word|Word
@@ -224,6 +228,7 @@ export function snakeCaseRegex(value: string): string {
     .map((word) => word.toLowerCase())
     .join('_');
 }
+/* eslint-enable unicorn/prefer-string-replace-all -- the rejected alternative ends here */
 
 function isAsciiLowercaseOrDigit(code: number): boolean {
   return (
@@ -241,6 +246,7 @@ function isLowercaseAt(value: string, index: number): boolean {
   if (index >= value.length) {
     return false;
   }
+  // eslint-disable-next-line unicorn/prefer-code-point -- a rejected alternative, kept as benchmarked; see snake-case.bench.ts
   const code = value.charCodeAt(index);
   if (code <= MAX_ASCII_CODE_POINT) {
     return code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z;

@@ -34,6 +34,7 @@ const UNICODE_ALPHANUMERIC_REGEX = /\p{L}|\p{N}/u;
 // eslint-disable-next-line complexity -- splitting this hot loop under the cap measured slower; see camel-case.bench.ts
 export function camelCase(value: string): string {
   const length = value.length;
+  // eslint-disable-next-line unicorn/no-new-array -- Array.from({ length }) measured 2.5 times slower; see camel-case.bench.ts
   const output = new Array<string>(length);
 
   let shouldCapitalizeNext = false;
@@ -42,6 +43,7 @@ export function camelCase(value: string): string {
   let hasStarted = false;
 
   while (index < length) {
+    // eslint-disable-next-line unicorn/prefer-code-point -- codePointAt measured slower in this loop; see camel-case.bench.ts
     const code = value.charCodeAt(index);
     // ascii character fast path, skipping any regex checks for non-alphanumeric
     const isAsciiAlphanumeric =

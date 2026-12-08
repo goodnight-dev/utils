@@ -88,6 +88,7 @@ function tokenizeWhitespace(value: string): string[] {
   let start = -1; // index where the current token began; -1 means "in whitespace"
 
   for (let index = 0; index < length; index++) {
+    // eslint-disable-next-line unicorn/prefer-code-point -- codePointAt measured slower in this loop; see tokenize.bench.ts
     const code = value.charCodeAt(index);
     // ASCII whitespace (space, tab, the four line breaks) is by far the most
     // common, so it is tested first; the rare Unicode space separators sit

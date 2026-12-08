@@ -22,6 +22,7 @@ import { snakeCase } from './snake-case';
  * pairs can be split. Kept only to show that speed does not override
  * correctness; the parity test asserts it diverges.
  */
+/* eslint-disable unicorn/no-duplicate-if-branches, unicorn/prefer-code-point -- a rejected alternative, kept as benchmarked; see kebab-case.bench.ts */
 // eslint-disable-next-line complexity -- a rejected alternative, kept as benchmarked; see kebab-case.bench.ts
 export function kebabCaseAsciiOnly(value: string): string {
   let output = '';
@@ -66,6 +67,7 @@ export function kebabCaseAsciiOnly(value: string): string {
 
   return output;
 }
+/* eslint-enable unicorn/no-duplicate-if-branches, unicorn/prefer-code-point -- the rejected alternative ends here */
 
 /**
  * The readable approach: insert boundaries with two regex passes, then split on
@@ -73,6 +75,7 @@ export function kebabCaseAsciiOnly(value: string): string {
  * whole string for every call rather than classifying inline with an ASCII fast
  * path — the same trade-off documented for `snakeCase`.
  */
+/* eslint-disable unicorn/prefer-string-replace-all -- a rejected alternative, kept as benchmarked; see kebab-case.bench.ts */
 export function kebabCaseRegex(value: string): string {
   return value
     .replace(/([\p{Ll}\p{Lo}\p{N}])(\p{Lu})/gu, '$1-$2') // word|Word
@@ -82,6 +85,7 @@ export function kebabCaseRegex(value: string): string {
     .map((word) => word.toLowerCase())
     .join('-');
 }
+/* eslint-enable unicorn/prefer-string-replace-all -- the rejected alternative ends here */
 
 /**
  * Delegate to `snakeCase` and swap the separators. The obvious "don't repeat the

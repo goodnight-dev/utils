@@ -15,6 +15,7 @@
  * `is-iterable.ts` avoids; see the benchmark in `is-iterable.md`.
  */
 export function isIterableObjectCoerce(value: unknown): boolean {
+  // eslint-disable-next-line unicorn/new-for-builtins, unicorn/no-computed-property-existence-check -- a rejected alternative, kept as benchmarked; see is-iterable.bench.ts
   return Symbol.iterator in Object(value);
 }
 
@@ -27,6 +28,7 @@ export function isIterableObjectCoerce(value: unknown): boolean {
  */
 export function isIterableTypeofObject(value: unknown): boolean {
   return (
+    // eslint-disable-next-line unicorn/no-computed-property-existence-check -- a rejected alternative, kept as written for its parity test
     typeof value === 'object' && value !== null && Symbol.iterator in value
   );
 }
