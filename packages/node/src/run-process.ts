@@ -1,4 +1,4 @@
-import type { ChildProcess } from 'node:child_process';
+import type { ChildProcess, SpawnOptions } from 'node:child_process';
 
 import { spawn } from 'node:child_process';
 
@@ -99,13 +99,7 @@ export async function runProcess(
 
     let child: ChildProcess | undefined;
     try {
-      child = spawn(command, args, {
-        ...(options.cwd === undefined ? {} : { cwd: options.cwd }),
-        env:
-          options.env === undefined
-            ? process.env
-            : { ...process.env, ...options.env },
-      });
+      child = spawn(command, args, spawnOptions(options));
     } catch (error) {
       // spawn throws synchronously only for invalid arguments; a missing or
       // non-executable command arrives as an 'error' event instead. Either way,
@@ -164,4 +158,14 @@ export async function runProcess(
       }
     }
   });
+}
+
+function spawnOptions(options: RunOptions): SpawnOptions {
+  return {
+    ...(options.cwd === undefined ? {} : { cwd: options.cwd }),
+    env:
+      options.env === undefined
+        ? process.env
+        : { ...process.env, ...options.env },
+  };
 }

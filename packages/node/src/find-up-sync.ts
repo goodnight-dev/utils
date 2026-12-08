@@ -87,19 +87,9 @@ export function findUpSync(
   const { root } = parse(directory);
 
   for (;;) {
-    for (const candidate of names) {
-      // One `statSync` per candidate — with ENOENT resolved to `undefined`
-      // rather than thrown — is the cheapest probe: it asks the one question
-      // that matters (is there an entry here under this name, of the right
-      // kind?) with a single syscall and no exception on the common miss.
-      // Listing the directory with `readdirSync` to scan for the name would
-      // enumerate every sibling before it could answer, and could not stop at
-      // the first matching name.
-      const entry = join(directory, candidate);
-      const stats = statOrUndefined(entry);
-      if (stats !== undefined && matchesType(stats, type)) {
-        return entry;
-      }
+    const entry = findInDirectory(directory, names, type);
+    if (entry !== undefined) {
+      return entry;
     }
 
     if (directory === root || directory === stopAt) {
@@ -107,6 +97,28 @@ export function findUpSync(
     }
     directory = dirname(directory);
   }
+}
+
+function findInDirectory(
+  directory: string,
+  names: readonly string[],
+  type: FindUpType,
+): string | undefined {
+  for (const candidate of names) {
+    // One `statSync` per candidate — with ENOENT resolved to `undefined`
+    // rather than thrown — is the cheapest probe: it asks the one question
+    // that matters (is there an entry here under this name, of the right
+    // kind?) with a single syscall and no exception on the common miss.
+    // Listing the directory with `readdirSync` to scan for the name would
+    // enumerate every sibling before it could answer, and could not stop at
+    // the first matching name.
+    const entry = join(directory, candidate);
+    const stats = statOrUndefined(entry);
+    if (stats !== undefined && matchesType(stats, type)) {
+      return entry;
+    }
+  }
+  return undefined;
 }
 
 function matchesType(stats: Stats, type: FindUpType): boolean {
