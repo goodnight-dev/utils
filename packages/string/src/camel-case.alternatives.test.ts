@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { camelCase } from './camel-case';
 import {
   camelCaseAlphanumericHelper,
+  camelCaseArrayFrom,
   camelCaseAsciiBitwise,
   camelCaseAsciiFirstHelper,
+  camelCaseCodePointAt,
   camelCaseForOf,
   camelCasePush,
 } from './camel-case.alternatives';
@@ -17,7 +19,9 @@ import { STRING_INPUTS } from './string.fixtures';
 describe('camelCase alternatives', () => {
   const correct = {
     camelCaseAlphanumericHelper,
+    camelCaseArrayFrom,
     camelCaseAsciiFirstHelper,
+    camelCaseCodePointAt,
     camelCaseForOf,
     camelCasePush,
   };

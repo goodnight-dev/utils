@@ -1,7 +1,12 @@
 import { test } from 'vitest';
 
 import { snakeCase } from './snake-case';
-import { snakeCaseAsciiOnly, snakeCaseRegex } from './snake-case.alternatives';
+import {
+  snakeCaseAsciiOnly,
+  snakeCaseCodePointLookahead,
+  snakeCaseCodePointLoop,
+  snakeCaseRegex,
+} from './snake-case.alternatives';
 import { STRING_INPUTS } from './string.fixtures';
 
 // Evidence for the claims in snake-case.md. Run with `pnpm bench`. These
@@ -33,4 +38,23 @@ test('snakeCase — reference only (fails parity, never shipped)', async ({
   await bench('ASCII only (not Unicode-correct)', () => {
     run(snakeCaseAsciiOnly);
   }).run();
+});
+
+// The shared engine in the forms eslint-plugin-unicorn asks for, against the
+// shipped engine, which keeps `charCodeAt` in its loop and its lookahead with
+// overrides. See "The forms eslint-plugin-unicorn prefers" in snake-case.md.
+test('snakeCase — the forms eslint-plugin-unicorn prefers', async ({
+  bench,
+}) => {
+  await bench.compare(
+    bench('snakeCase (chosen: charCodeAt)', () => {
+      run(snakeCase);
+    }),
+    bench('codePointAt in the loop', () => {
+      run(snakeCaseCodePointLoop);
+    }),
+    bench('codePointAt in the lookahead', () => {
+      run(snakeCaseCodePointLookahead);
+    }),
+  );
 });

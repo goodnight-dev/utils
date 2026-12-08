@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { TOKENIZE_INPUTS } from './string.fixtures';
 import { tokenize } from './tokenize';
 import {
+  tokenizeCodePointAt,
   tokenizeNaiveSpace,
   tokenizeNonAsciiHelper,
   tokenizeNonAsciiSet,
@@ -17,6 +18,7 @@ import {
 // alternatives from silently bit-rotting.
 describe('tokenize alternatives', () => {
   const correct = {
+    tokenizeCodePointAt,
     tokenizeNonAsciiHelper,
     tokenizeNonAsciiSet,
     tokenizeSplitFilter,

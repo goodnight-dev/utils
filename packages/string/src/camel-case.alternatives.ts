@@ -81,6 +81,72 @@ export function camelCaseAlphanumericHelper(value: string): string {
 }
 
 /**
+ * Alternative §7 from the notes, second form: the chosen implementation with
+ * its output array made by `Array.from({ length })`, as
+ * `unicorn/no-new-array` asks, rather than `new Array(length)`. Correct, but
+ * `Array.from` fills every slot before the loop writes it, which makes it far
+ * slower (see the benchmark), so `camelCase` keeps `new Array(length)` with
+ * an override that cites it.
+ */
+// eslint-disable-next-line complexity -- a rejected alternative, kept as benchmarked; see camel-case.bench.ts
+export function camelCaseArrayFrom(value: string): string {
+  const length = value.length;
+  const output = Array.from<string>({ length });
+
+  let capitalizeNext = false;
+  let i = 0;
+  let outIndex = 0;
+  let started = false;
+
+  while (i < length) {
+    const code = value.charCodeAt(i);
+    const isAsciiAlphanumeric =
+      (code >= DIGIT_ZERO && code <= DIGIT_NINE) ||
+      (code >= LATIN_CAPITAL_LETTER_A && code <= LATIN_CAPITAL_LETTER_Z) ||
+      (code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z);
+
+    if (isAsciiAlphanumeric) {
+      const character = value.charAt(i);
+      output[outIndex++] = capitalizeNext
+        ? character.toUpperCase()
+        : character.toLowerCase();
+      capitalizeNext = false;
+      started = true;
+      i++;
+      continue;
+    }
+
+    if (code <= MAX_ASCII_CODE_POINT) {
+      capitalizeNext = started;
+      i++;
+      continue;
+    }
+
+    const codePoint = value.codePointAt(i);
+    if (codePoint === undefined) {
+      break;
+    }
+    const character = String.fromCodePoint(codePoint);
+    const charLength =
+      codePoint > MAX_BMP_CODE_POINT ? SURROGATE_PAIR_LENGTH : 1;
+
+    if (UNICODE_ALPHANUMERIC_REGEX.test(character)) {
+      output[outIndex++] = capitalizeNext
+        ? character.toUpperCase()
+        : character.toLowerCase();
+      capitalizeNext = false;
+      started = true;
+    } else {
+      capitalizeNext = started;
+    }
+    i += charLength;
+  }
+
+  output.length = outIndex;
+  return output.join('');
+}
+
+/**
  * Alternative §4 from the notes: ASCII-only with bitwise case conversion and
  * no Unicode handling at all. The fastest variant, and deliberately
  * **incorrect** — it treats every non-ASCII byte as a delimiter (dropping
@@ -159,6 +225,69 @@ export function camelCaseAsciiFirstHelper(value: string): string {
     const character = String.fromCodePoint(codePoint);
     const charLength =
       codePoint > MAX_BMP_CODE_POINT ? SURROGATE_PAIR_LENGTH : 1;
+
+    if (UNICODE_ALPHANUMERIC_REGEX.test(character)) {
+      output[outIndex++] = capitalizeNext
+        ? character.toUpperCase()
+        : character.toLowerCase();
+      capitalizeNext = false;
+      started = true;
+    } else {
+      capitalizeNext = started;
+    }
+    i += charLength;
+  }
+
+  output.length = outIndex;
+  return output.join('');
+}
+
+/**
+ * Alternative §7 from the notes, first form: the chosen implementation
+ * reading each character with `codePointAt`, as `unicorn/prefer-code-point`
+ * asks, and reusing that code point on the non-ASCII path instead of reading
+ * it a second time. Correct, but slower (see the benchmark), so `camelCase`
+ * keeps `charCodeAt` with an override that cites it.
+ */
+// eslint-disable-next-line complexity -- a rejected alternative, kept as benchmarked; see camel-case.bench.ts
+export function camelCaseCodePointAt(value: string): string {
+  const length = value.length;
+  const output = new Array<string>(length);
+
+  let capitalizeNext = false;
+  let i = 0;
+  let outIndex = 0;
+  let started = false;
+
+  while (i < length) {
+    const code = value.codePointAt(i);
+    if (code === undefined) {
+      break;
+    }
+    const isAsciiAlphanumeric =
+      (code >= DIGIT_ZERO && code <= DIGIT_NINE) ||
+      (code >= LATIN_CAPITAL_LETTER_A && code <= LATIN_CAPITAL_LETTER_Z) ||
+      (code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z);
+
+    if (isAsciiAlphanumeric) {
+      const character = value.charAt(i);
+      output[outIndex++] = capitalizeNext
+        ? character.toUpperCase()
+        : character.toLowerCase();
+      capitalizeNext = false;
+      started = true;
+      i++;
+      continue;
+    }
+
+    if (code <= MAX_ASCII_CODE_POINT) {
+      capitalizeNext = started;
+      i++;
+      continue;
+    }
+
+    const character = String.fromCodePoint(code);
+    const charLength = code > MAX_BMP_CODE_POINT ? SURROGATE_PAIR_LENGTH : 1;
 
     if (UNICODE_ALPHANUMERIC_REGEX.test(character)) {
       output[outIndex++] = capitalizeNext

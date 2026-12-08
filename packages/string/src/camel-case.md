@@ -254,6 +254,26 @@ if (isAsciiLetterOrDigit(code)) {
   override cites [`camel-case.bench.ts`](./camel-case.bench.ts)
   (CONTRIBUTING §1).
 
+### 7. The forms eslint-plugin-unicorn prefers
+
+```ts
+const code = value.codePointAt(i); // in place of value.charCodeAt(i)
+const output = Array.from<string>({ length }); // in place of new Array(length)
+```
+
+- `unicorn/prefer-code-point` asks for `codePointAt` over
+  `charCodeAt`. The variant reads each character with it and reuses
+  the code point on the non-ASCII path, where the chosen loop reads it
+  a second time. It is correct, and slower by 3.1–5.1% in three runs.
+- `unicorn/no-new-array` asks for `Array.from({ length })` over
+  `new Array(length)`. `Array.from` writes `undefined` into every slot
+  before the loop writes its own, and the chosen loop is about 2.5×
+  faster.
+- Rejected on speed: the loop keeps both, each with an override that
+  cites [`camel-case.bench.ts`](./camel-case.bench.ts) (CONTRIBUTING
+  §1). See
+  [The forms eslint-plugin-unicorn prefers](#the-forms-eslint-plugin-unicorn-prefers).
+
 ## Benchmarks
 
 Evidence for the claims above — not a guarantee. Microbenchmarks are
@@ -314,6 +334,25 @@ Reading the table:
 - The helper split changes nothing but where the ASCII test lives, so
   its gap is the cost of the split itself, not of a different
   algorithm.
+
+### The forms eslint-plugin-unicorn prefers
+
+The loop reading each character with `codePointAt`, and the loop with
+its output made by `Array.from({ length })`. In a block of its own in
+[`camel-case.bench.ts`](./camel-case.bench.ts) (alternative §7).
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64),
+2026-12-08, modules loaded natively, over the `STRING_INPUTS` corpus.
+
+| Implementation                         | hz (ops/s) |    RME | vs. chosen          |
+| -------------------------------------- | ---------: | -----: | ------------------- |
+| **chosen** (`charCodeAt`, `new Array`) |     95,771 | ±0.27% | —                   |
+| `codePointAt`                          |     91,536 | ±0.28% | chosen 4.6% faster  |
+| `Array.from({ length })`               |     37,361 | ±0.22% | chosen 2.56× faster |
+
+Reading the table:
+
+- In three runs the chosen loop led `codePointAt` by 3.1–5.1% and
+  `Array.from` by 2.53–2.56×; the table is the third run.
 
 ## Gotchas
 

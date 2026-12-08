@@ -42,6 +42,56 @@ const NON_ASCII_WHITESPACE: ReadonlySet<number> = new Set([
 ]);
 
 /**
+ * Alternative §5 from the notes: the chosen scan reading each character with
+ * `codePointAt`, as `unicorn/prefer-code-point` asks, rather than
+ * `charCodeAt`. Correct, because no whitespace code point lies outside the
+ * Basic Multilingual Plane, so a whole code point read at a surrogate pair
+ * tests the same as its first unit. But slower (see the benchmark), so the
+ * scan keeps `charCodeAt` with an override that cites it.
+ */
+// eslint-disable-next-line complexity -- a rejected alternative, kept as benchmarked; see tokenize.bench.ts
+export function tokenizeCodePointAt(value: string): string[] {
+  const tokens: string[] = [];
+  const length = value.length;
+  let start = -1;
+
+  for (let i = 0; i < length; i++) {
+    const code = value.codePointAt(i);
+    if (code === undefined) {
+      break;
+    }
+    const isWhitespace =
+      code === SPACE ||
+      (code >= CHARACTER_TABULATION && code <= CARRIAGE_RETURN) ||
+      (code >= NO_BREAK_SPACE &&
+        (code === NO_BREAK_SPACE ||
+          code === OGHAM_SPACE_MARK ||
+          (code >= EN_QUAD && code <= HAIR_SPACE) ||
+          code === LINE_SEPARATOR ||
+          code === PARAGRAPH_SEPARATOR ||
+          code === NARROW_NO_BREAK_SPACE ||
+          code === MEDIUM_MATHEMATICAL_SPACE ||
+          code === IDEOGRAPHIC_SPACE ||
+          code === ZERO_WIDTH_NO_BREAK_SPACE));
+
+    if (isWhitespace) {
+      if (start !== -1) {
+        tokens.push(value.slice(start, i));
+        start = -1;
+      }
+    } else if (start === -1) {
+      start = i;
+    }
+  }
+
+  if (start !== -1) {
+    tokens.push(value.slice(start, length));
+  }
+
+  return tokens;
+}
+
+/**
  * Split on the space character alone. Tempting for space-separated input and the
  * fastest of these, but **incorrect**: it ignores tabs, line breaks, and Unicode
  * spaces, so it fails parity. Kept only to show that speed does not override

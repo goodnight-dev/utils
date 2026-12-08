@@ -12,7 +12,10 @@ import {
   LATIN_CAPITAL_LETTER_Z,
   LATIN_SMALL_LETTER_A,
   LATIN_SMALL_LETTER_Z,
+  MAX_ASCII_CODE_POINT,
 } from './code-points';
+
+const UNICODE_ALPHANUMERIC_REGEX = /\p{L}|\p{N}/u;
 
 /**
  * ASCII-only with bitwise case conversion and no Unicode handling. The fastest
@@ -67,6 +70,140 @@ export function snakeCaseAsciiOnly(value: string): string {
 }
 
 /**
+ * Alternative §3 from the notes, second form: the shared engine with its
+ * acronym-tail lookahead reading the next character with `codePointAt`
+ * rather than `charCodeAt`. Correct, but slower (see the benchmark), so the
+ * lookahead keeps `charCodeAt` with an override that cites it.
+ */
+
+export function snakeCaseCodePointLookahead(value: string): string {
+  const length = value.length;
+  const output: string[] = [];
+
+  let pendingSeparator = false;
+  let prevWasUpper = false;
+  let started = false;
+  let i = 0;
+
+  while (i < length) {
+    const code = value.charCodeAt(i);
+
+    let character: string;
+    let isUpper: boolean;
+    let step: number;
+
+    if (code <= MAX_ASCII_CODE_POINT) {
+      isUpper = isAsciiUppercase(code);
+      if (!isUpper && !isAsciiLowercaseOrDigit(code)) {
+        pendingSeparator = started;
+        i++;
+        continue;
+      }
+      character = isUpper
+        ? String.fromCodePoint(code + ASCII_CASE_OFFSET)
+        : value.charAt(i);
+      step = 1;
+    } else {
+      const codePoint = value.codePointAt(i);
+      if (codePoint === undefined) {
+        break;
+      }
+      const raw = String.fromCodePoint(codePoint);
+      step = raw.length;
+      if (!UNICODE_ALPHANUMERIC_REGEX.test(raw)) {
+        pendingSeparator = started;
+        i += step;
+        continue;
+      }
+      character = raw.toLowerCase();
+      isUpper = character !== raw;
+    }
+
+    if (
+      pendingSeparator ||
+      startsWordByCodePoint(value, i + step, started, isUpper, prevWasUpper)
+    ) {
+      output.push('_');
+    }
+
+    pendingSeparator = false;
+    output.push(character);
+    started = true;
+    prevWasUpper = isUpper;
+    i += step;
+  }
+
+  return output.join('');
+}
+
+/**
+ * Alternative §3 from the notes, first form: the shared engine reading each
+ * character with `codePointAt`, as `unicorn/prefer-code-point` asks, and
+ * reusing that code point on the non-ASCII path instead of reading it a second
+ * time. Correct, but slower (see the benchmark), so `toDelimitedCase` keeps
+ * `charCodeAt` in its loop with an override that cites it.
+ */
+
+export function snakeCaseCodePointLoop(value: string): string {
+  const length = value.length;
+  const output: string[] = [];
+
+  let pendingSeparator = false;
+  let prevWasUpper = false;
+  let started = false;
+  let i = 0;
+
+  while (i < length) {
+    const code = value.codePointAt(i);
+    if (code === undefined) {
+      break;
+    }
+
+    let character: string;
+    let isUpper: boolean;
+    let step: number;
+
+    if (code <= MAX_ASCII_CODE_POINT) {
+      isUpper = isAsciiUppercase(code);
+      if (!isUpper && !isAsciiLowercaseOrDigit(code)) {
+        pendingSeparator = started;
+        i++;
+        continue;
+      }
+      character = isUpper
+        ? String.fromCodePoint(code + ASCII_CASE_OFFSET)
+        : value.charAt(i);
+      step = 1;
+    } else {
+      const raw = String.fromCodePoint(code);
+      step = raw.length;
+      if (!UNICODE_ALPHANUMERIC_REGEX.test(raw)) {
+        pendingSeparator = started;
+        i += step;
+        continue;
+      }
+      character = raw.toLowerCase();
+      isUpper = character !== raw;
+    }
+
+    if (
+      pendingSeparator ||
+      startsWord(value, i + step, started, isUpper, prevWasUpper)
+    ) {
+      output.push('_');
+    }
+
+    pendingSeparator = false;
+    output.push(character);
+    started = true;
+    prevWasUpper = isUpper;
+    i += step;
+  }
+
+  return output.join('');
+}
+
+/**
  * The readable approach: insert boundaries with two regex passes, then split
  * on delimiters, lowercase, and join. Correct, but pays the regex engine on the
  * whole string for every call rather than classifying inline with an ASCII fast
@@ -80,4 +217,69 @@ export function snakeCaseRegex(value: string): string {
     .filter(Boolean)
     .map((word) => word.toLowerCase())
     .join('_');
+}
+
+function isAsciiLowercaseOrDigit(code: number): boolean {
+  return (
+    (code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z) ||
+    (code >= DIGIT_ZERO && code <= DIGIT_NINE)
+  );
+}
+
+function isAsciiUppercase(code: number): boolean {
+  return code >= LATIN_CAPITAL_LETTER_A && code <= LATIN_CAPITAL_LETTER_Z;
+}
+
+// The engine's lookahead, as shipped: `charCodeAt` first.
+function isLowercaseAt(value: string, index: number): boolean {
+  if (index >= value.length) {
+    return false;
+  }
+  const code = value.charCodeAt(index);
+  if (code <= MAX_ASCII_CODE_POINT) {
+    return code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z;
+  }
+  const codePoint = value.codePointAt(index);
+  if (codePoint === undefined) {
+    return false;
+  }
+  const character = String.fromCodePoint(codePoint);
+  return character.toUpperCase() !== character;
+}
+
+// The lookahead in the form `unicorn/prefer-code-point` asks for.
+function isLowercaseAtByCodePoint(value: string, index: number): boolean {
+  const code = value.codePointAt(index);
+  if (code === undefined) {
+    return false;
+  }
+  if (code <= MAX_ASCII_CODE_POINT) {
+    return code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z;
+  }
+  const character = String.fromCodePoint(code);
+  return character.toUpperCase() !== character;
+}
+
+function startsWord(
+  value: string,
+  next: number,
+  started: boolean,
+  isUpper: boolean,
+  prevWasUpper: boolean,
+): boolean {
+  return started && isUpper && (!prevWasUpper || isLowercaseAt(value, next));
+}
+
+function startsWordByCodePoint(
+  value: string,
+  next: number,
+  started: boolean,
+  isUpper: boolean,
+  prevWasUpper: boolean,
+): boolean {
+  return (
+    started &&
+    isUpper &&
+    (!prevWasUpper || isLowercaseAtByCodePoint(value, next))
+  );
 }

@@ -205,6 +205,29 @@ output += isUpper ? String.fromCharCode(code + 32) : value.charAt(i);
 - Rejected: same reasoning as `camelCase` §4. The parity test asserts
   this variant diverges so it can never be mistaken for shippable.
 
+### 3. The forms eslint-plugin-unicorn prefers
+
+```ts
+const code = value.codePointAt(i); // the loop, in place of charCodeAt
+// and in the acronym-tail lookahead: value.codePointAt(index)
+```
+
+- `unicorn/prefer-code-point` asks for `codePointAt` over `charCodeAt`
+  at two places in the shared engine: its loop and its acronym-tail
+  lookahead. A variant for each is checked in and gated by the parity
+  test. The loop variant reuses the code point on the non-ASCII path,
+  where the chosen engine reads it a second time.
+- Both are slower: the loop by 4.4–5.1% and the lookahead by 3.3–3.7%
+  in three runs. The lookahead runs only when an uppercase letter
+  follows another, which the corpus's acronyms and
+  `SCREAMING_SNAKE_CASE` make common.
+- Rejected on speed: the engine keeps `charCodeAt` in both places,
+  each with an override that cites
+  [`snake-case.bench.ts`](./snake-case.bench.ts) (CONTRIBUTING §1).
+  The rule's third finding in the engine, `String.fromCodePoint` for a
+  lowercased ASCII capital, tied with `fromCharCode` and ships. See
+  [The forms eslint-plugin-unicorn prefers](#the-forms-eslint-plugin-unicorn-prefers).
+
 ## Benchmarks
 
 Evidence for the claims above — not a guarantee. Microbenchmarks are
@@ -237,6 +260,26 @@ Reading the table:
   implementation and is **still rejected** — it drops every non-ASCII
   letter, so it fails parity. It is in the table only to make the
   trade-off concrete.
+
+### The forms eslint-plugin-unicorn prefers
+
+The shared engine reading characters with `codePointAt` in its
+lookahead, and in its loop. In a block of its own in
+[`snake-case.bench.ts`](./snake-case.bench.ts) (alternative §3).
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64),
+2026-12-08, modules loaded natively, over the `STRING_INPUTS` corpus.
+
+| Implementation                 | hz (ops/s) |    RME | vs. chosen         |
+| ------------------------------ | ---------: | -----: | ------------------ |
+| **chosen** (`charCodeAt`)      |    108,828 | ±0.28% | —                  |
+| `codePointAt` in the lookahead |    105,305 | ±0.27% | chosen 3.3% faster |
+| `codePointAt` in the loop      |    104,263 | ±0.28% | chosen 4.4% faster |
+
+Reading the table:
+
+- In three runs the chosen engine led the lookahead variant by
+  3.3–3.7% and the loop variant by 4.4–5.1%; the table is the third
+  run.
 
 ## Gotchas
 

@@ -205,6 +205,25 @@ const isWhitespace =
   override cites [`tokenize.bench.ts`](./tokenize.bench.ts)
   (CONTRIBUTING §1).
 
+### 5. The forms eslint-plugin-unicorn prefers
+
+```ts
+const code = value.codePointAt(i); // in place of value.charCodeAt(i)
+```
+
+- `unicorn/prefer-code-point` asks for `codePointAt` over
+  `charCodeAt`. In this scan the two decide the same: no whitespace
+  code point lies outside the Basic Multilingual Plane, so a whole
+  code point read at a surrogate pair tests the same as its first code
+  unit. The parity test gates the variant.
+- It is slower, by 3.7–11.5% in three runs (see
+  [The forms eslint-plugin-unicorn prefers](#the-forms-eslint-plugin-unicorn-prefers)),
+  so the scan keeps `charCodeAt` with an override that cites
+  [`tokenize.bench.ts`](./tokenize.bench.ts) (CONTRIBUTING §1).
+- The split by code point for `separator: ''` does take unicorn's
+  spread over `Array.from`: measured side by side, the spread was as
+  fast or faster.
+
 ### Rejected API option: a RegExp separator
 
 Allowing `separator` to be a `RegExp` (so callers could pass, say,
@@ -281,6 +300,27 @@ Reading the table:
 - The chosen row also pays for `tokenize`'s option check, which the
   alternatives skip, so the gaps understate what a split would cost
   the shipped function.
+
+### The forms eslint-plugin-unicorn prefers
+
+The scan reading each character with `codePointAt`. In a block of its
+own in [`tokenize.bench.ts`](./tokenize.bench.ts) (alternative §5).
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64),
+2026-12-08, modules loaded natively, over the `TOKENIZE_INPUTS`
+corpus.
+
+| Implementation            | hz (ops/s) |    RME | vs. chosen         |
+| ------------------------- | ---------: | -----: | ------------------ |
+| **chosen** (`charCodeAt`) |    383,527 | ±0.22% | —                  |
+| `codePointAt`             |    369,117 | ±0.23% | chosen 3.9% faster |
+
+Reading the table:
+
+- In three runs the chosen scan led by 3.7–11.5%; the table is the
+  third run.
+- As with the splits above, the chosen row also pays for `tokenize`'s
+  option check, which the alternative skips, so the gap understates
+  what the change would cost the shipped function.
 
 ## Gotchas
 
