@@ -66,7 +66,7 @@ rival in
 and matches the chosen implementation across the whole corpus.
 Rejected on two counts: it runs the engine and then a **second** pass
 over the whole result (plus an extra string allocation), measured
-~1.28× slower than sharing the engine; and it couples kebab-case's
+~1.27× slower than sharing the engine; and it couples kebab-case's
 correctness to an internal detail of `snakeCase`'s output — were
 `snakeCase` ever to emit a literal `_` inside a word, this would
 silently corrupt. Sharing the engine is just as DRY, faster, and
@@ -86,7 +86,7 @@ value
 
 The readable approach, also correct and corpus-verified. But it runs
 the regex engine over the whole string several times per call and
-allocates intermediate arrays — ~1.45× slower than the single-pass
+allocates intermediate arrays — ~1.41× slower than the single-pass
 engine (see Benchmarks). It is the same trade-off
 [`snakeCase`](./snake-case.md) documents, rejected for the same
 reason: the chosen engine is the fastest _correct_ option
@@ -98,7 +98,7 @@ reason: the chosen engine is the fastest _correct_ option
 output += isUpper ? String.fromCharCode(code + 32) : value.charAt(i);
 ```
 
-Fastest variant measured (~2.3×), and deliberately **incorrect**:
+Fastest variant measured (~2.4×), and deliberately **incorrect**:
 every non-ASCII byte is treated as a delimiter, so accented letters,
 CJK, and non-ASCII digits are dropped and astral-plane input risks
 surrogate-pair corruption — `kebabCase('héllo wörld')` would lose the
@@ -118,27 +118,27 @@ their correctness is gated separately by
 eligible.
 
 Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64),
-2026-12-05, modules loaded natively (no Vite module runner), over the
+2026-12-08, modules loaded natively (no Vite module runner), over the
 shared corpus in [`string.fixtures.ts`](./string.fixtures.ts). Higher
 `hz` (operations per second over the corpus) is better.
 
 | Implementation                       | hz (ops/s) |    RME | vs. chosen                  |
 | ------------------------------------ | ---------: | -----: | --------------------------- |
-| **chosen** (shared engine, one pass) |    110,595 | ±0.33% | —                           |
-| delegate to `snakeCase` + swap       |     86,109 | ±0.29% | chosen 1.28× faster         |
-| two-pass regex (split and join)      |     76,312 | ±0.31% | chosen 1.45× faster         |
-| ASCII only (**not** Unicode-safe)    |    259,629 | ±0.32% | 2.35× faster — disqualified |
+| **chosen** (shared engine, one pass) |    109,207 | ±0.27% | —                           |
+| delegate to `snakeCase` + swap       |     85,848 | ±0.29% | chosen 1.27× faster         |
+| two-pass regex (split and join)      |     77,206 | ±0.29% | chosen 1.41× faster         |
+| ASCII only (**not** Unicode-safe)    |    263,351 | ±0.29% | 2.41× faster — disqualified |
 
 Reading the table:
 
 - The chosen wrapper runs at the shared engine's full speed —
   identical, within noise, to `snakeCase` — because it _is_ the same
   one pass.
-- Delegating to `snakeCase` is correct but ~1.28× slower: it pays a
+- Delegating to `snakeCase` is correct but ~1.27× slower: it pays a
   second full pass to rewrite `_` to `-`. That gap is the whole
   argument for sharing the engine rather than chaining onto
   `snakeCase`.
-- The ASCII-only variant is ~2.3× faster and **still rejected** — it
+- The ASCII-only variant is ~2.4× faster and **still rejected** — it
   drops every non-ASCII letter, so it fails parity. It is in the table
   only to make the trade-off concrete.
 

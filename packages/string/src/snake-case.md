@@ -249,15 +249,16 @@ their correctness is gated separately by
 eligible.
 
 Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64),
-2026-12-05, modules loaded natively (no Vite module runner), over in
+2026-12-08, modules loaded natively (no Vite module runner), over the
+`STRING_INPUTS` corpus in
 [`string.fixtures.ts`](./string.fixtures.ts). Higher `hz` (operations
 per second over the corpus) is better.
 
 | Implementation                    | hz (ops/s) |    RME | vs. chosen                  |
 | --------------------------------- | ---------: | -----: | --------------------------- |
-| **chosen** (inline, push)         |    108,959 | ±0.27% | —                           |
-| two-pass regex (split and join)   |     75,704 | ±0.31% | chosen 1.44× faster         |
-| ASCII only (**not** Unicode-safe) |    257,645 | ±0.31% | 2.36× faster — disqualified |
+| **chosen** (inline, push)         |    109,447 | ±0.27% | —                           |
+| two-pass regex (split and join)   |     77,241 | ±0.30% | chosen 1.42× faster         |
+| ASCII only (**not** Unicode-safe) |    263,270 | ±0.28% | 2.41× faster — disqualified |
 
 Reading the table:
 
