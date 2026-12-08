@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { snakeCaseAsciiOnly, snakeCaseRegex } from './snake-case.alternatives';
 import { snakeCase } from './snake-case';
+import { snakeCaseAsciiOnly, snakeCaseRegex } from './snake-case.alternatives';
 import { STRING_INPUTS } from './string.fixtures';
 
 // Correctness is the gate, speed is the table. The chosen implementation is the

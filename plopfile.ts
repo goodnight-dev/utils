@@ -1,13 +1,13 @@
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import type {
   ActionType,
   AddActionConfig,
   CustomActionFunction,
   NodePlopAPI,
 } from 'plop';
+
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = dirname(fileURLToPath(import.meta.url));
 const PACKAGES_DIR = join(REPO_ROOT, 'packages');
@@ -17,32 +17,32 @@ const UTILS_DIR = join(PACKAGES_DIR, 'utils');
 const JSON_INDENT = 2;
 
 interface FunctionAnswers {
-  readonly pkg: string;
-  readonly name: string;
-  readonly notes: boolean;
   readonly bench: boolean;
   readonly inputType?: string;
+  readonly name: string;
+  readonly notes: boolean;
+  readonly pkg: string;
 }
 
 interface PackageAnswers {
-  readonly pkg: string;
-  readonly description: string;
   readonly addFunction: boolean;
+  readonly bench?: boolean;
+  readonly description: string;
+  readonly inputType?: string;
   readonly name?: string;
   readonly notes?: boolean;
-  readonly bench?: boolean;
-  readonly inputType?: string;
+  readonly pkg: string;
 }
 
 interface PackageManifest {
-  name: string;
   dependencies?: Record<string, string>;
+  name: string;
 }
 
 interface UtilsManifest {
+  [key: string]: unknown;
   dependencies?: Record<string, string>;
   exports: Record<string, unknown>;
-  [key: string]: unknown;
 }
 
 function discoverLeafPackages(): { name: string; value: string }[] {
@@ -63,28 +63,41 @@ function discoverLeafPackages(): { name: string; value: string }[] {
     }));
 }
 
-function resolveTemplate(pkgDir: string, file: string): string {
-  const override = join(REPO_ROOT, 'templates', pkgDir, file);
-  return existsSync(override)
-    ? override
-    : join(REPO_ROOT, 'templates', 'function', file);
-}
+function functionFileActions(
+  pkg: string,
+  opts: Readonly<{ bench: boolean; notes: boolean }>,
+): ActionType[] {
+  const base = `packages/${pkg}/src/{{dashCase name}}`;
+  const add = (file: string, target: string): AddActionConfig => ({
+    path: target,
+    templateFile: resolveTemplate(pkg, file),
+    type: 'add',
+  });
 
-function sourceTemplateUsesInputType(pkgDir: string): boolean {
-  // A package is "typed" — and so asked for its function's input type — only
-  // when its source override actually interpolates {{inputType}} (as predicate
-  // does). A package with a source override that ignores it (node) is not typed,
-  // so the input-type prompt is skipped.
-  const override = join(REPO_ROOT, 'templates', pkgDir, 'source.ts.hbs');
-  return (
-    existsSync(override) &&
-    readFileSync(override, 'utf8').includes('{{inputType}}')
-  );
-}
+  const actions: ActionType[] = [
+    add('source.ts.hbs', `${base}.ts`),
+    add('test.ts.hbs', `${base}.test.ts`),
+  ];
 
-function sortByExportName(line: string): string {
-  const match = /export\s*(?:type\s+)?\{\s*([^,}\s]+)/u.exec(line);
-  return (match?.[1] ?? line).toLowerCase();
+  if (opts.notes) {
+    actions.push(add('notes.md.hbs', `${base}.md`));
+  }
+
+  if (opts.bench) {
+    actions.push(
+      {
+        path: `packages/${pkg}/src/{{dashCase pkg}}.fixtures.ts`,
+        skipIfExists: true,
+        templateFile: resolveTemplate(pkg, 'fixtures.ts.hbs'),
+        type: 'add',
+      },
+      add('alternatives.ts.hbs', `${base}.alternatives.ts`),
+      add('alternatives.test.ts.hbs', `${base}.alternatives.test.ts`),
+      add('bench.ts.hbs', `${base}.bench.ts`),
+    );
+  }
+
+  return actions;
 }
 
 function insertExportLine(indexPath: string, newLine: string): void {
@@ -106,11 +119,56 @@ function insertExportLine(indexPath: string, newLine: string): void {
   writeFileSync(indexPath, `${[...otherLines, ...exportLines].join('\n')}\n`);
 }
 
+function packageFileActions(): ActionType[] {
+  const dir = `packages/{{dashCase pkg}}`;
+  const add = (file: string, target: string): AddActionConfig => ({
+    path: target,
+    templateFile: join(REPO_ROOT, 'templates', 'package', file),
+    type: 'add',
+  });
+
+  return [
+    add('package.json.hbs', `${dir}/package.json`),
+    add('tsconfig.json.hbs', `${dir}/tsconfig.json`),
+    add('tsdown.config.ts.hbs', `${dir}/tsdown.config.ts`),
+    add('typedoc.json.hbs', `${dir}/typedoc.json`),
+    add('README.md.hbs', `${dir}/README.md`),
+    add('LICENSE.hbs', `${dir}/LICENSE`),
+    add('index.ts.hbs', `${dir}/src/index.ts`),
+    add('index.test.ts.hbs', `${dir}/src/index.test.ts`),
+    add('umbrella-subpath.ts.hbs', `packages/utils/src/{{dashCase pkg}}.ts`),
+  ];
+}
+
+function resolveTemplate(pkgDir: string, file: string): string {
+  const override = join(REPO_ROOT, 'templates', pkgDir, file);
+  return existsSync(override)
+    ? override
+    : join(REPO_ROOT, 'templates', 'function', file);
+}
+
+function sortByExportName(line: string): string {
+  const match = /export\s*(?:type\s+)?\{\s*([^,}\s]+)/u.exec(line);
+  return (match?.[1] ?? line).toLowerCase();
+}
+
 function sortKeys(
   obj: Readonly<Record<string, string>>,
 ): Record<string, string> {
   return Object.fromEntries(
     Object.entries(obj).sort(([a], [b]) => a.localeCompare(b)),
+  );
+}
+
+function sourceTemplateUsesInputType(pkgDir: string): boolean {
+  // A package is "typed" — and so asked for its function's input type — only
+  // when its source override actually interpolates {{inputType}} (as predicate
+  // does). A package with a source override that ignores it (node) is not typed,
+  // so the input-type prompt is skipped.
+  const override = join(REPO_ROOT, 'templates', pkgDir, 'source.ts.hbs');
+  return (
+    existsSync(override) &&
+    readFileSync(override, 'utf8').includes('{{inputType}}')
   );
 }
 
@@ -173,8 +231,8 @@ function wireUmbrella(pkg: string): string {
 
   const typedocPath = join(REPO_ROOT, 'typedoc.json');
   const typedoc = JSON.parse(readFileSync(typedocPath, 'utf8')) as {
-    entryPoints: string[];
     [key: string]: unknown;
+    entryPoints: string[];
   };
   const entryPoint = `packages/${pkg}`;
   if (!typedoc.entryPoints.includes(entryPoint)) {
@@ -188,70 +246,12 @@ function wireUmbrella(pkg: string): string {
   return `wired ${depName} into the umbrella and TypeDoc`;
 }
 
-function functionFileActions(
-  pkg: string,
-  opts: Readonly<{ notes: boolean; bench: boolean }>,
-): ActionType[] {
-  const base = `packages/${pkg}/src/{{dashCase name}}`;
-  const add = (file: string, target: string): AddActionConfig => ({
-    type: 'add',
-    path: target,
-    templateFile: resolveTemplate(pkg, file),
-  });
-
-  const actions: ActionType[] = [
-    add('source.ts.hbs', `${base}.ts`),
-    add('test.ts.hbs', `${base}.test.ts`),
-  ];
-
-  if (opts.notes) {
-    actions.push(add('notes.md.hbs', `${base}.md`));
-  }
-
-  if (opts.bench) {
-    actions.push(
-      {
-        type: 'add',
-        path: `packages/${pkg}/src/{{dashCase pkg}}.fixtures.ts`,
-        templateFile: resolveTemplate(pkg, 'fixtures.ts.hbs'),
-        skipIfExists: true,
-      },
-      add('alternatives.ts.hbs', `${base}.alternatives.ts`),
-      add('alternatives.test.ts.hbs', `${base}.alternatives.test.ts`),
-      add('bench.ts.hbs', `${base}.bench.ts`),
-    );
-  }
-
-  return actions;
-}
-
-function packageFileActions(): ActionType[] {
-  const dir = `packages/{{dashCase pkg}}`;
-  const add = (file: string, target: string): AddActionConfig => ({
-    type: 'add',
-    path: target,
-    templateFile: join(REPO_ROOT, 'templates', 'package', file),
-  });
-
-  return [
-    add('package.json.hbs', `${dir}/package.json`),
-    add('tsconfig.json.hbs', `${dir}/tsconfig.json`),
-    add('tsdown.config.ts.hbs', `${dir}/tsdown.config.ts`),
-    add('typedoc.json.hbs', `${dir}/typedoc.json`),
-    add('README.md.hbs', `${dir}/README.md`),
-    add('LICENSE.hbs', `${dir}/LICENSE`),
-    add('index.ts.hbs', `${dir}/src/index.ts`),
-    add('index.test.ts.hbs', `${dir}/src/index.test.ts`),
-    add('umbrella-subpath.ts.hbs', `packages/utils/src/{{dashCase pkg}}.ts`),
-  ];
-}
-
 export default function (plop: NodePlopAPI): void {
   const dashCase = plop.getHelper('dashCase') as (text: string) => string;
   const properCase = plop.getHelper('properCase') as (text: string) => string;
 
   const addBarrel: CustomActionFunction = (answers) => {
-    const { pkg, name } = answers as FunctionAnswers;
+    const { name, pkg } = answers as FunctionAnswers;
     insertExportLine(
       join(PACKAGES_DIR, pkg, 'src', 'index.ts'),
       `export { ${name} } from './${dashCase(name)}';`,
@@ -274,63 +274,78 @@ export default function (plop: NodePlopAPI): void {
   ): boolean => (answers as unknown as PackageAnswers).addFunction;
 
   const functionName = {
-    type: 'input' as const,
-    name: 'name',
+    filter: (input: string) => input.trim(),
     message: 'Function name (camelCase, e.g. snakeCase):',
+    name: 'name',
+    type: 'input' as const,
     validate: (input: string) =>
       /^[a-z][a-zA-Z0-9]*$/u.test(input.trim()) ||
       'Use a camelCase identifier, e.g. snakeCase',
-    filter: (input: string) => input.trim(),
   };
   const inputType = {
-    type: 'input' as const,
-    name: 'inputType',
-    message: 'Input type the function takes (e.g. string, number, unknown):',
     default: 'string',
     filter: (input: string) => input.trim(),
+    message: 'Input type the function takes (e.g. string, number, unknown):',
+    name: 'inputType',
+    type: 'input' as const,
   };
   const addNotes = {
-    type: 'confirm' as const,
-    name: 'notes',
-    message: 'Add an implementation-notes .md?',
     default: true,
+    message: 'Add an implementation-notes .md?',
+    name: 'notes',
+    type: 'confirm' as const,
   };
   const addBench = {
-    type: 'confirm' as const,
-    name: 'bench',
+    default: false,
     message:
       'Scaffold the benchmark harness (alternatives + parity test + bench + fixtures)?',
-    default: false,
+    name: 'bench',
+    type: 'confirm' as const,
   };
 
   plop.setGenerator('function', {
+    actions: (data) => {
+      const { bench, notes, pkg } = data as FunctionAnswers;
+      return [...functionFileActions(pkg, { bench, notes }), addBarrel];
+    },
     description: 'Add a utility function to an existing leaf package',
     prompts: [
       {
-        type: 'list',
-        name: 'pkg',
-        message: 'Which package?',
         choices: discoverLeafPackages(),
+        message: 'Which package?',
+        name: 'pkg',
+        type: 'list',
       },
       functionName,
       { ...inputType, when: isTypedPackage },
       addNotes,
       addBench,
     ],
-    actions: (data) => {
-      const { pkg, notes, bench } = data as FunctionAnswers;
-      return [...functionFileActions(pkg, { notes, bench }), addBarrel];
-    },
   });
 
   plop.setGenerator('package', {
+    actions: (data) => {
+      const answers = data as PackageAnswers;
+      const actions: ActionType[] = [...packageFileActions(), wire];
+      if (answers.addFunction) {
+        actions.push(
+          ...functionFileActions(answers.pkg, {
+            bench: answers.bench ?? false,
+            notes: answers.notes ?? true,
+          }),
+          addBarrel,
+        );
+      }
+      return actions;
+    },
     description:
       'Scaffold a new leaf package, optionally with a first function',
     prompts: [
       {
-        type: 'input',
-        name: 'pkg',
+        filter: (input: string) => input.trim(),
         message: 'Package area name (lowercase, e.g. predicate):',
+        name: 'pkg',
+        type: 'input',
         validate: (input: string) => {
           const value = input.trim();
           if (!/^[a-z][a-z0-9-]*$/u.test(value)) {
@@ -340,20 +355,19 @@ export default function (plop: NodePlopAPI): void {
             ? `packages/${value} already exists`
             : true;
         },
-        filter: (input: string) => input.trim(),
       },
       {
-        type: 'input',
-        name: 'description',
-        message: 'package.json description:',
         default: (answers: PackageAnswers) =>
           `${properCase(answers.pkg)} utilities — part of the @goodnight-dev utility suite.`,
+        message: 'package.json description:',
+        name: 'description',
+        type: 'input',
       },
       {
-        type: 'confirm',
-        name: 'addFunction',
-        message: 'Add a first function now?',
         default: true,
+        message: 'Add a first function now?',
+        name: 'addFunction',
+        type: 'confirm',
       },
       { ...functionName, when: whenAddingFunction },
       {
@@ -364,19 +378,5 @@ export default function (plop: NodePlopAPI): void {
       { ...addNotes, when: whenAddingFunction },
       { ...addBench, when: whenAddingFunction },
     ],
-    actions: (data) => {
-      const answers = data as PackageAnswers;
-      const actions: ActionType[] = [...packageFileActions(), wire];
-      if (answers.addFunction) {
-        actions.push(
-          ...functionFileActions(answers.pkg, {
-            notes: answers.notes ?? true,
-            bench: answers.bench ?? false,
-          }),
-          addBarrel,
-        );
-      }
-      return actions;
-    },
   });
 }

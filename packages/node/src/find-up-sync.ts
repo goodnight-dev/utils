@@ -1,7 +1,25 @@
+import type { Stats } from 'node:fs';
+
 import { statSync } from 'node:fs';
 import { dirname, join, parse, resolve } from 'node:path';
 
-import type { Stats } from 'node:fs';
+/** Options for {@link findUpSync}. */
+export interface FindUpOptions {
+  /**
+   * Directory to start the upward walk from, resolved against the process
+   * working directory. Defaults to `process.cwd()`.
+   */
+  readonly cwd?: string;
+  /**
+   * Directory at which to stop, inclusive: once it has been checked without a
+   * match the walk gives up and returns `undefined` rather than climbing past
+   * it. Resolved against the process working directory. Defaults to the
+   * filesystem root.
+   */
+  readonly stopAt?: string;
+  /** Which kind of entry counts as a match. Defaults to `'any'`. */
+  readonly type?: FindUpType;
+}
 
 /**
  * Which kind of entry counts as a match for {@link findUpSync}:
@@ -11,24 +29,6 @@ import type { Stats } from 'node:fs';
  * - `'file'` — only a regular file.
  */
 export type FindUpType = 'any' | 'dir' | 'file';
-
-/** Options for {@link findUpSync}. */
-export interface FindUpOptions {
-  /**
-   * Directory to start the upward walk from, resolved against the process
-   * working directory. Defaults to `process.cwd()`.
-   */
-  readonly cwd?: string;
-  /** Which kind of entry counts as a match. Defaults to `'any'`. */
-  readonly type?: FindUpType;
-  /**
-   * Directory at which to stop, inclusive: once it has been checked without a
-   * match the walk gives up and returns `undefined` rather than climbing past
-   * it. Resolved against the process working directory. Defaults to the
-   * filesystem root.
-   */
-  readonly stopAt?: string;
-}
 
 /**
  * Walk upward from a starting directory to the nearest ancestor that contains
@@ -75,7 +75,7 @@ export interface FindUpOptions {
  * ```
  */
 export function findUpSync(
-  name: string | readonly string[],
+  name: readonly string[] | string,
   options: FindUpOptions = {},
 ): string | undefined {
   const names = typeof name === 'string' ? [name] : name;
@@ -109,16 +109,6 @@ export function findUpSync(
   }
 }
 
-function statOrUndefined(path: string): Stats | undefined {
-  try {
-    return statSync(path, { throwIfNoEntry: false });
-  } catch {
-    // An entry we cannot stat (a permission error, a symlink loop) is not a
-    // usable match; treat it as absent and keep climbing.
-    return undefined;
-  }
-}
-
 function matchesType(stats: Stats, type: FindUpType): boolean {
   if (type === 'any') {
     return true;
@@ -127,4 +117,14 @@ function matchesType(stats: Stats, type: FindUpType): boolean {
     return stats.isDirectory();
   }
   return stats.isFile();
+}
+
+function statOrUndefined(path: string): Stats | undefined {
+  try {
+    return statSync(path, { throwIfNoEntry: false });
+  } catch {
+    // An entry we cannot stat (a permission error, a symlink loop) is not a
+    // usable match; treat it as absent and keep climbing.
+    return undefined;
+  }
 }

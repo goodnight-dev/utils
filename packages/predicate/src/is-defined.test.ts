@@ -28,14 +28,14 @@ describe('isDefined', () => {
   });
 
   it('narrows the value to NonNullable<T> when it returns true', () => {
-    const value = 'hello' as string | null | undefined;
+    const value = 'hello' as null | string | undefined;
     if (isDefined(value)) {
       expectTypeOf(value).toEqualTypeOf<string>();
     }
   });
 
   it('narrows an array of optional values when used as a filter', () => {
-    const values: (number | null | undefined)[] = [0, undefined, 1, null];
+    const values: (null | number | undefined)[] = [0, undefined, 1, null];
     const defined = values.filter(isDefined);
     expect(defined).toStrictEqual([0, 1]);
     expectTypeOf(defined).toEqualTypeOf<number[]>();

@@ -21,6 +21,44 @@ import {
 const UNICODE_ALPHANUMERIC_REGEX = /\p{L}|\p{N}/u;
 
 /**
+ * Alternative §4 from the notes: ASCII-only with bitwise case conversion and
+ * no Unicode handling at all. The fastest variant, and deliberately
+ * **incorrect** — it treats every non-ASCII byte as a delimiter (dropping
+ * accented letters, CJK, non-ASCII digits) and can split surrogate pairs. Kept
+ * only to demonstrate that speed does not override correctness; the parity test
+ * asserts it diverges.
+ */
+export function camelCaseAsciiBitwise(value: string): string {
+  let output = '';
+  let capitalizeNext = false;
+  let started = false;
+
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    const isUpper =
+      code >= LATIN_CAPITAL_LETTER_A && code <= LATIN_CAPITAL_LETTER_Z;
+    const isLower =
+      code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z;
+    const isDigit = code >= DIGIT_ZERO && code <= DIGIT_NINE;
+
+    if (isUpper || isLower || isDigit) {
+      if (capitalizeNext && isLower) {
+        code -= ASCII_CASE_OFFSET; // to upper
+      } else if (!capitalizeNext && isUpper) {
+        code += ASCII_CASE_OFFSET; // to lower
+      }
+      output += String.fromCharCode(code);
+      capitalizeNext = false;
+      started = true;
+    } else {
+      capitalizeNext = started;
+    }
+  }
+
+  return output;
+}
+
+/**
  * Alternative §2 from the notes: iterate by code point with `for...of`.
  * Correct (handles surrogate pairs natively), but cannot pre-size the output
  * array, so it falls back to `push`.
@@ -103,42 +141,4 @@ export function camelCasePush(value: string): string {
   }
 
   return output.join('');
-}
-
-/**
- * Alternative §4 from the notes: ASCII-only with bitwise case conversion and
- * no Unicode handling at all. The fastest variant, and deliberately
- * **incorrect** — it treats every non-ASCII byte as a delimiter (dropping
- * accented letters, CJK, non-ASCII digits) and can split surrogate pairs. Kept
- * only to demonstrate that speed does not override correctness; the parity test
- * asserts it diverges.
- */
-export function camelCaseAsciiBitwise(value: string): string {
-  let output = '';
-  let capitalizeNext = false;
-  let started = false;
-
-  for (let i = 0; i < value.length; i++) {
-    let code = value.charCodeAt(i);
-    const isUpper =
-      code >= LATIN_CAPITAL_LETTER_A && code <= LATIN_CAPITAL_LETTER_Z;
-    const isLower =
-      code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z;
-    const isDigit = code >= DIGIT_ZERO && code <= DIGIT_NINE;
-
-    if (isUpper || isLower || isDigit) {
-      if (capitalizeNext && isLower) {
-        code -= ASCII_CASE_OFFSET; // to upper
-      } else if (!capitalizeNext && isUpper) {
-        code += ASCII_CASE_OFFSET; // to lower
-      }
-      output += String.fromCharCode(code);
-      capitalizeNext = false;
-      started = true;
-    } else {
-      capitalizeNext = started;
-    }
-  }
-
-  return output;
 }

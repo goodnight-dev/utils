@@ -8,9 +8,9 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
-import { collectEntries } from './fingerprint-dir-sync';
-
 import type { FingerprintOptions } from './fingerprint-dir-sync';
+
+import { collectEntries } from './fingerprint-dir-sync';
 
 /**
  * Correct, and byte-for-byte identical in output to `fingerprintDirSync`: it

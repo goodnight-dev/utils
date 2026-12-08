@@ -1,9 +1,8 @@
 import { rmSync } from 'node:fs';
-
 import { test } from 'vitest';
 
-import { fingerprintDirBuildString } from './fingerprint-dir-sync.alternatives';
 import { fingerprintDirSync } from './fingerprint-dir-sync';
+import { fingerprintDirBuildString } from './fingerprint-dir-sync.alternatives';
 import { createFingerprintTree } from './node.fixtures';
 
 // Evidence for the claim in fingerprint-dir-sync.md: streaming the manifest into
@@ -25,6 +24,6 @@ test('fingerprintDirSync (content)', async ({ bench }) => {
       }),
     );
   } finally {
-    rmSync(tree, { recursive: true, force: true });
+    rmSync(tree, { force: true, recursive: true });
   }
 });

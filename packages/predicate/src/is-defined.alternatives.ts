@@ -20,6 +20,17 @@ export function isDefinedLooseEquality(value: unknown): boolean {
 }
 
 /**
+ * A truthiness check, the behavior of the common `array.filter(Boolean)`.
+ * Disqualified: it drops every falsy value that is still defined — `0`, `-0`,
+ * `NaN`, `0n`, `''`, and `false` — so it answers "is this truthy?", not "is
+ * this defined?". `is-defined.alternatives.test.ts` proves the divergence on
+ * `0`. Kept as a cautionary example, never a candidate.
+ */
+export function isDefinedTruthy(value: unknown): boolean {
+  return Boolean(value);
+}
+
+/**
  * The `typeof` form, from when the global `undefined` was writable (before
  * ES5) and comparing against it was unsafe. Agrees with the chosen
  * implementation across the corpus. Rejected: the hazard it guards against is
@@ -29,15 +40,4 @@ export function isDefinedLooseEquality(value: unknown): boolean {
  */
 export function isDefinedTypeof(value: unknown): boolean {
   return typeof value !== 'undefined' && value !== null;
-}
-
-/**
- * A truthiness check, the behavior of the common `array.filter(Boolean)`.
- * Disqualified: it drops every falsy value that is still defined — `0`, `-0`,
- * `NaN`, `0n`, `''`, and `false` — so it answers "is this truthy?", not "is
- * this defined?". `is-defined.alternatives.test.ts` proves the divergence on
- * `0`. Kept as a cautionary example, never a candidate.
- */
-export function isDefinedTruthy(value: unknown): boolean {
-  return Boolean(value);
 }

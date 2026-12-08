@@ -1,6 +1,6 @@
-import { spawn } from 'node:child_process';
-
 import type { ChildProcess } from 'node:child_process';
+
+import { spawn } from 'node:child_process';
 
 /** Options for {@link runProcess}. */
 export interface RunOptions {
@@ -28,18 +28,18 @@ export interface RunOutcome {
    * The child's exit code, or `null` when it was killed by a signal (including
    * a timeout) or never started.
    */
-  readonly code: number | null;
-  /** Everything the child wrote to stdout, captured byte-exact. */
-  readonly stdout: Buffer;
-  /** Everything the child wrote to stderr, captured byte-exact. */
-  readonly stderr: Buffer;
-  /** `true` when the child was killed because it exceeded `timeoutMs`. */
-  readonly timedOut: boolean;
+  readonly code: null | number;
   /**
    * The message from a failed spawn (the command was not found, not executable,
    * …). Absent when the child started, whatever exit code it then returned.
    */
   readonly spawnError?: string;
+  /** Everything the child wrote to stderr, captured byte-exact. */
+  readonly stderr: Buffer;
+  /** Everything the child wrote to stdout, captured byte-exact. */
+  readonly stdout: Buffer;
+  /** `true` when the child was killed because it exceeded `timeoutMs`. */
+  readonly timedOut: boolean;
 }
 
 /**
@@ -112,10 +112,10 @@ export async function runProcess(
       // report it rather than reject.
       settle({
         code: null,
-        stdout: Buffer.alloc(0),
-        stderr: Buffer.alloc(0),
-        timedOut: false,
         spawnError: error instanceof Error ? error.message : String(error),
+        stderr: Buffer.alloc(0),
+        stdout: Buffer.alloc(0),
+        timedOut: false,
       });
     }
 
@@ -132,18 +132,18 @@ export async function runProcess(
       activeChild.on('error', (error: Readonly<Error>) => {
         settle({
           code: null,
-          stdout: Buffer.concat(stdout),
-          stderr: Buffer.concat(stderr),
-          timedOut,
           spawnError: error.message,
+          stderr: Buffer.concat(stderr),
+          stdout: Buffer.concat(stdout),
+          timedOut,
         });
       });
 
-      activeChild.on('close', (code: number | null) => {
+      activeChild.on('close', (code: null | number) => {
         settle({
           code,
-          stdout: Buffer.concat(stdout),
           stderr: Buffer.concat(stderr),
+          stdout: Buffer.concat(stdout),
           timedOut,
         });
       });

@@ -1,6 +1,6 @@
-import { whichSync } from './which-sync';
-
 import type { WhichOptions } from './which-sync';
+
+import { whichSync } from './which-sync';
 
 /**
  * Pick the command to actually run from a preference list: return the first of

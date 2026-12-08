@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import { capitalize } from './capitalize';
 import {
   capitalizeCharAt,
   capitalizeCodePointAt,
   capitalizeSegmenter,
   capitalizeSurrogateMask,
 } from './capitalize.alternatives';
-import { capitalize } from './capitalize';
 import { STRING_INPUTS } from './string.fixtures';
 
 // Correctness is the gate, speed is the table. The chosen implementation is the

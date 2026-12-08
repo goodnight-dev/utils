@@ -15,7 +15,7 @@
 // See docs/adr/0002-oidc-trusted-publishing.md.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -64,12 +64,12 @@ for (const dir of readdirSync(PACKAGES_DIR)) {
     continue;
   }
   packages.set(manifest.name, {
-    name: manifest.name,
-    version: manifest.version,
-    dir,
     deps: Object.keys(manifest.dependencies ?? {}).filter((dep) =>
       dep.startsWith(SCOPE),
     ),
+    dir,
+    name: manifest.name,
+    version: manifest.version,
   });
 }
 
@@ -109,7 +109,7 @@ const tmp = mkdtempSync(join(tmpdir(), 'release-'));
 const published = [];
 
 for (const name of ordered) {
-  const { version, dir } = packages.get(name);
+  const { dir, version } = packages.get(name);
   if (isPublished(name, version)) {
     console.log(`${name}@${version} already on npm — skipping`);
     continue;
@@ -138,7 +138,7 @@ for (const name of ordered) {
 
   run('git', ['tag', `${name}@${version}`]);
   console.log(`published and tagged ${name}@${version}`);
-  published.push({ name, version, dir });
+  published.push({ dir, name, version });
 }
 
 if (published.length === 0) {
@@ -149,7 +149,7 @@ if (published.length === 0) {
   // Mirror each published version as a GitHub Release. Non-fatal: the package is
   // already on npm, so a Release-page failure must not fail the run. `--latest`
   // is off because no single package version is "the latest" of the monorepo.
-  for (const { name, version, dir } of published) {
+  for (const { dir, name, version } of published) {
     const tag = `${name}@${version}`;
     try {
       run('gh', [

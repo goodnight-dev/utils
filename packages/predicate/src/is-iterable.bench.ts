@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 
-import { isIterableObjectCoerce } from './is-iterable.alternatives';
 import { isIterable } from './is-iterable';
+import { isIterableObjectCoerce } from './is-iterable.alternatives';
 import { ITERABLE_INPUTS } from './predicate.fixtures';
 
 // Evidence for the claim in is-iterable.md. Run with `pnpm bench`. Not a CI

@@ -1,11 +1,11 @@
 import { test } from 'vitest';
 
+import { kebabCase } from './kebab-case';
 import {
   kebabCaseAsciiOnly,
   kebabCaseRegex,
   kebabCaseViaSnake,
 } from './kebab-case.alternatives';
-import { kebabCase } from './kebab-case';
 import { STRING_INPUTS } from './string.fixtures';
 
 // Evidence for the claims in kebab-case.md. Run with `pnpm bench`. These numbers

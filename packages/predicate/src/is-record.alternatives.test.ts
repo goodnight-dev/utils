@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { isRecord } from './is-record';
 import {
   isRecordNonArrayObject,
   isRecordToStringTag,
   isRecordWalkProto,
 } from './is-record.alternatives';
-import { isRecord } from './is-record';
 import { RECORD_INPUTS } from './predicate.fixtures';
 
 // Correctness is the gate, speed is the table. The chosen implementation is the

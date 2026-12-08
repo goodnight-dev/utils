@@ -1,10 +1,15 @@
+import type { Stats } from 'node:fs';
+
 import { accessSync, constants, statSync } from 'node:fs';
 import { delimiter, join, resolve } from 'node:path';
 
-import type { Stats } from 'node:fs';
-
 /** Options for {@link whichSync}. */
 export interface WhichOptions {
+  /**
+   * Directory that a command containing a path separator is resolved against.
+   * Defaults to `process.cwd()`.
+   */
+  readonly cwd?: string;
   /**
    * The `PATH` to search, as the OS-delimited string. Defaults to
    * `process.env.PATH`.
@@ -16,11 +21,6 @@ export interface WhichOptions {
    * if that is unset). Ignored off Windows.
    */
   readonly pathExt?: string;
-  /**
-   * Directory that a command containing a path separator is resolved against.
-   * Defaults to `process.cwd()`.
-   */
-  readonly cwd?: string;
 }
 
 const WINDOWS = process.platform === 'win32';
@@ -82,10 +82,6 @@ export function whichSync(
   return undefined;
 }
 
-function hasPathSeparator(command: string): boolean {
-  return command.includes('/') || (WINDOWS && command.includes('\\'));
-}
-
 function executableExtensions(options: WhichOptions): readonly string[] {
   if (!WINDOWS) {
     return [''];
@@ -107,6 +103,10 @@ function firstExecutable(
     }
   }
   return undefined;
+}
+
+function hasPathSeparator(command: string): boolean {
+  return command.includes('/') || (WINDOWS && command.includes('\\'));
 }
 
 function isExecutableFile(candidate: string): boolean {

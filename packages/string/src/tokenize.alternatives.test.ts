@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import { TOKENIZE_INPUTS } from './string.fixtures';
+import { tokenize } from './tokenize';
 import {
   tokenizeNaiveSpace,
   tokenizeSplitFilter,
   tokenizeTrimSplit,
 } from './tokenize.alternatives';
-import { tokenize } from './tokenize';
-import { TOKENIZE_INPUTS } from './string.fixtures';
 
 // Correctness is the gate, speed is the table. The chosen implementation is the
 // oracle: an alternative only earns a place in the benchmark if it produces

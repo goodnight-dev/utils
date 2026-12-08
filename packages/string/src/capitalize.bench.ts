@@ -1,12 +1,12 @@
 import { test } from 'vitest';
 
+import { capitalize } from './capitalize';
 import {
   capitalizeCharAt,
   capitalizeCodePointAt,
   capitalizeSegmenter,
   capitalizeSurrogateMask,
 } from './capitalize.alternatives';
-import { capitalize } from './capitalize';
 import { STRING_INPUTS } from './string.fixtures';
 
 // Evidence for the claims in capitalize.md. Run with `pnpm bench`. These

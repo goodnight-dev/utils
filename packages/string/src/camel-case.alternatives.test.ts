@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { camelCase } from './camel-case';
 import {
   camelCaseAsciiBitwise,
   camelCaseForOf,
   camelCasePush,
 } from './camel-case.alternatives';
-import { camelCase } from './camel-case';
 import { STRING_INPUTS } from './string.fixtures';
 
 // Correctness is the gate, speed is the table. The chosen implementation is the

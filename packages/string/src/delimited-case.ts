@@ -25,24 +25,6 @@ import {
 // cold-path classification for non-ASCII code points; ASCII is handled inline
 const UNICODE_ALPHANUMERIC_REGEX = /\p{L}|\p{N}/u;
 
-// lookahead for the acronym-tail boundary (the `R` in `HTTPResponse`) — the
-// only place the algorithm needs to peek past the current character
-function isLowercaseAt(value: string, index: number): boolean {
-  if (index >= value.length) {
-    return false;
-  }
-  const code = value.charCodeAt(index);
-  if (code <= MAX_ASCII_CODE_POINT) {
-    return code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z;
-  }
-  const codePoint = value.codePointAt(index);
-  if (codePoint === undefined) {
-    return false;
-  }
-  const character = String.fromCodePoint(codePoint);
-  return character.toUpperCase() !== character;
-}
-
 /**
  * Lowercase every word in `value` and join the words with `separator`. A word
  * boundary is any of: a run of non-alphanumeric characters (dropped), a
@@ -129,4 +111,22 @@ export function toDelimitedCase(value: string, separator: string): string {
   }
 
   return output.join('');
+}
+
+// lookahead for the acronym-tail boundary (the `R` in `HTTPResponse`) — the
+// only place the algorithm needs to peek past the current character
+function isLowercaseAt(value: string, index: number): boolean {
+  if (index >= value.length) {
+    return false;
+  }
+  const code = value.charCodeAt(index);
+  if (code <= MAX_ASCII_CODE_POINT) {
+    return code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z;
+  }
+  const codePoint = value.codePointAt(index);
+  if (codePoint === undefined) {
+    return false;
+  }
+  const character = String.fromCodePoint(codePoint);
+  return character.toUpperCase() !== character;
 }

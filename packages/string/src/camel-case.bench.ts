@@ -1,11 +1,11 @@
 import { test } from 'vitest';
 
+import { camelCase } from './camel-case';
 import {
   camelCaseAsciiBitwise,
   camelCaseForOf,
   camelCasePush,
 } from './camel-case.alternatives';
-import { camelCase } from './camel-case';
 import { STRING_INPUTS } from './string.fixtures';
 
 // Evidence for the claims in camel-case.md. Run with `pnpm bench`. These

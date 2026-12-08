@@ -1,10 +1,10 @@
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 import eslint from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
-import tseslint from 'typescript-eslint';
-import perfectionist from 'eslint-plugin-perfectionist';
 import prettier from 'eslint-config-prettier';
+import perfectionist from 'eslint-plugin-perfectionist';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
@@ -38,25 +38,19 @@ export default tseslint.config(
   },
   eslint.configs.recommended,
   {
-    files: ['**/*.ts'],
     extends: [
       tseslint.configs.strictTypeChecked,
       tseslint.configs.stylisticTypeChecked,
     ],
-    plugins: { perfectionist },
+    files: ['**/*.ts'],
     languageOptions: {
       parserOptions: {
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
     },
+    plugins: { perfectionist },
     rules: {
-      // Keep the barrels (`src/index.ts`) and any named exports alphabetized, so
-      // a re-export lands in a deterministic place whether it is added by hand
-      // or by the `pnpm new` scaffold. Both are autofixable (`eslint --fix`).
-      'perfectionist/sort-exports': 'error',
-      'perfectionist/sort-named-exports': 'error',
-
       // Type-aware rules beyond the strict and stylistic presets. Each makes a
       // class of mistake unrepresentable rather than merely discouraged: a
       // `switch` that silently misses a union member, a `.sort()` that compares
@@ -65,6 +59,7 @@ export default tseslint.config(
       // behind under `verbatimModuleSyntax`.
       '@typescript-eslint/consistent-return': 'error',
       '@typescript-eslint/consistent-type-exports': 'error',
+
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/default-param-last': 'error',
       '@typescript-eslint/method-signature-style': 'error',
@@ -87,12 +82,12 @@ export default tseslint.config(
       '@typescript-eslint/prefer-readonly-parameter-types': [
         'error',
         {
-          ignoreInferredTypes: true,
           allow: [
-            { from: 'package', package: 'buffer', name: 'Buffer' },
-            { from: 'package', package: 'node:fs', name: 'Stats' },
-            { from: 'package', package: 'node-plop', name: 'NodePlopAPI' },
+            { from: 'package', name: 'Buffer', package: 'buffer' },
+            { from: 'package', name: 'Stats', package: 'node:fs' },
+            { from: 'package', name: 'NodePlopAPI', package: 'node-plop' },
           ],
+          ignoreInferredTypes: true,
         },
       ],
       '@typescript-eslint/promise-function-async': 'error',
@@ -102,9 +97,9 @@ export default tseslint.config(
       '@typescript-eslint/strict-boolean-expressions': [
         'error',
         {
-          allowString: false,
-          allowNumber: false,
           allowNullableObject: false,
+          allowNumber: false,
+          allowString: false,
         },
       ],
       '@typescript-eslint/strict-void-return': 'error',
@@ -112,11 +107,16 @@ export default tseslint.config(
         'error',
         { requireDefaultForNonUnion: true },
       ],
+      // Keep the barrels (`src/index.ts`) and any named exports alphabetized, so
+      // a re-export lands in a deterministic place whether it is added by hand
+      // or by the `pnpm new` scaffold. Both are autofixable (`eslint --fix`).
+      'perfectionist/sort-exports': 'error',
+      'perfectionist/sort-named-exports': 'error',
     },
   },
   {
-    files: ['**/*.{js,cjs,mjs}'],
     extends: [tseslint.configs.disableTypeChecked],
+    files: ['**/*.{js,cjs,mjs}'],
     languageOptions: { globals: globals.node },
     rules: {
       // The core form of the TypeScript rule above, for the scripts.
@@ -190,7 +190,7 @@ export default tseslint.config(
     rules: {
       'no-warning-comments': [
         'error',
-        { terms: ['todo', 'fixme'], location: 'anywhere' },
+        { location: 'anywhere', terms: ['todo', 'fixme'] },
       ],
     },
   },
@@ -205,15 +205,15 @@ export default tseslint.config(
     },
   },
   {
+    extends: [vitest.configs.recommended],
     // The test suites. Benchmarks (`*.bench.ts`) are not tests: they call
     // Vitest's `test` for its `bench` fixture and assert nothing.
     files: ['**/*.test.ts'],
-    extends: [vitest.configs.recommended],
     rules: {
-      // A skipped test passes as quietly as a working one, and a focused test
-      // quietly skips every other test in its file.
-      'vitest/no-disabled-tests': 'error',
-      'vitest/no-focused-tests': 'error',
+      'vitest/consistent-test-it': [
+        'error',
+        { fn: 'it', withinDescribe: 'it' },
+      ],
       // Every test asserts something. `expectTypeOf` counts: each package's
       // tsconfig includes its tests, so `pnpm typecheck` fails a type-level
       // assertion that does not hold.
@@ -221,10 +221,10 @@ export default tseslint.config(
         'error',
         { assertFunctionNames: ['assert', 'expect', 'expectTypeOf'] },
       ],
-      'vitest/consistent-test-it': [
-        'error',
-        { fn: 'it', withinDescribe: 'it' },
-      ],
+      // A skipped test passes as quietly as a working one, and a focused test
+      // quietly skips every other test in its file.
+      'vitest/no-disabled-tests': 'error',
+      'vitest/no-focused-tests': 'error',
       // Allows the second argument of `expect(value, message)`, which names
       // the failing input when one assertion runs over a whole corpus.
       'vitest/valid-expect': ['error', { maxArgs: 2 }],

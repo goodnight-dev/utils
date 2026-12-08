@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { kebabCase } from './kebab-case';
 import {
   kebabCaseAsciiOnly,
   kebabCaseRegex,
   kebabCaseViaSnake,
 } from './kebab-case.alternatives';
-import { kebabCase } from './kebab-case';
 import { STRING_INPUTS } from './string.fixtures';
 
 // Correctness is the gate, speed is the table. The chosen implementation is the
@@ -13,7 +13,7 @@ import { STRING_INPUTS } from './string.fixtures';
 // identical output across the whole corpus. This also keeps the checked-in
 // alternatives from silently bit-rotting.
 describe('kebabCase alternatives', () => {
-  const correct = { kebabCaseViaSnake, kebabCaseRegex };
+  const correct = { kebabCaseRegex, kebabCaseViaSnake };
 
   for (const [name, fn] of Object.entries(correct)) {
     it(`${name} matches kebabCase across the corpus`, () => {

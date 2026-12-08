@@ -9,6 +9,16 @@
 const WHITESPACE_RUN = /\s+/u;
 
 /**
+ * Split on the space character alone. Tempting for space-separated input and the
+ * fastest of these, but **incorrect**: it ignores tabs, line breaks, and Unicode
+ * spaces, so it fails parity. Kept only to show that speed does not override
+ * correctness; the parity test asserts it diverges.
+ */
+export function tokenizeNaiveSpace(value: string): string[] {
+  return value.split(' ').filter((token) => token !== '');
+}
+
+/**
  * Split on a run of whitespace, then drop the empty tokens that leading and
  * trailing whitespace produce. Correct and compact; the regex is ReDoS-safe (one
  * character class, one quantifier — linear, no backtracking). Rejected only on
@@ -26,14 +36,4 @@ export function tokenizeSplitFilter(value: string): string[] {
 export function tokenizeTrimSplit(value: string): string[] {
   const trimmed = value.trim();
   return trimmed === '' ? [] : trimmed.split(WHITESPACE_RUN);
-}
-
-/**
- * Split on the space character alone. Tempting for space-separated input and the
- * fastest of these, but **incorrect**: it ignores tabs, line breaks, and Unicode
- * spaces, so it fails parity. Kept only to show that speed does not override
- * correctness; the parity test asserts it diverges.
- */
-export function tokenizeNaiveSpace(value: string): string[] {
-  return value.split(' ').filter((token) => token !== '');
 }

@@ -7,7 +7,6 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
-
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { EXECUTABLE_MODE, NON_EXECUTABLE_MODE } from './node.fixtures';
@@ -23,7 +22,7 @@ describe('whichSync', () => {
   });
 
   afterEach(() => {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, { force: true, recursive: true });
   });
 
   function writeExecutable(name: string): string {
@@ -64,7 +63,7 @@ describe('whichSync', () => {
         first,
       );
     } finally {
-      rmSync(dir2, { recursive: true, force: true });
+      rmSync(dir2, { force: true, recursive: true });
     }
   });
 

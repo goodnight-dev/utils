@@ -1,10 +1,10 @@
 import { test } from 'vitest';
 
+import { isDefined } from './is-defined';
 import {
   isDefinedLooseEquality,
   isDefinedTypeof,
 } from './is-defined.alternatives';
-import { isDefined } from './is-defined';
 import { DEFINED_INPUTS } from './predicate.fixtures';
 
 // Evidence for the claims in is-defined.md. Run with `pnpm bench`. Not a CI

@@ -22,6 +22,26 @@ const BYTES_PER_KIB = 1024;
 const BLOB_KIB = 512;
 const BLOB_FILL_BYTE = 0x07;
 
+/** Two independently-rooted trees for {@link createCollisionPair}. */
+export interface CollisionPair {
+  readonly left: string;
+  readonly right: string;
+}
+
+/**
+ * Two *different* trees that a naive, un-delimited manifest fingerprints the
+ * same: `{ 'ab' -> 'c' }` and `{ 'a' -> 'bc' }` both flatten to the bytes
+ * `"abc"` when a path and its content are concatenated without a separator. A
+ * correct scheme keeps them distinct. The caller removes both returned roots.
+ */
+export function createCollisionPair(): CollisionPair {
+  const left = mkdtempSync(join(tmpdir(), 'node-collide-l-'));
+  const right = mkdtempSync(join(tmpdir(), 'node-collide-r-'));
+  writeFileSync(join(left, 'ab'), 'c');
+  writeFileSync(join(right, 'a'), 'bc');
+  return { left, right };
+}
+
 /**
  * A deterministic tree with enough bytes that `key: 'content'` spends its time
  * hashing file contents — so a benchmark over it measures that work, not fixed
@@ -45,24 +65,4 @@ export function createFingerprintTree(): string {
     Buffer.alloc(BLOB_KIB * BYTES_PER_KIB, BLOB_FILL_BYTE),
   );
   return root;
-}
-
-/** Two independently-rooted trees for {@link createCollisionPair}. */
-export interface CollisionPair {
-  readonly left: string;
-  readonly right: string;
-}
-
-/**
- * Two *different* trees that a naive, un-delimited manifest fingerprints the
- * same: `{ 'ab' -> 'c' }` and `{ 'a' -> 'bc' }` both flatten to the bytes
- * `"abc"` when a path and its content are concatenated without a separator. A
- * correct scheme keeps them distinct. The caller removes both returned roots.
- */
-export function createCollisionPair(): CollisionPair {
-  const left = mkdtempSync(join(tmpdir(), 'node-collide-l-'));
-  const right = mkdtempSync(join(tmpdir(), 'node-collide-r-'));
-  writeFileSync(join(left, 'ab'), 'c');
-  writeFileSync(join(right, 'a'), 'bc');
-  return { left, right };
 }

@@ -1,12 +1,12 @@
 import { test } from 'vitest';
 
+import { TOKENIZE_INPUTS } from './string.fixtures';
+import { tokenize } from './tokenize';
 import {
   tokenizeNaiveSpace,
   tokenizeSplitFilter,
   tokenizeTrimSplit,
 } from './tokenize.alternatives';
-import { tokenize } from './tokenize';
-import { TOKENIZE_INPUTS } from './string.fixtures';
 
 // Evidence for the claims in tokenize.md. Run with `pnpm bench`. These numbers
 // are not a CI gate — microbenchmarks are too noisy to fail a build on — they
