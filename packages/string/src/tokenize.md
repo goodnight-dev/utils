@@ -168,7 +168,7 @@ value.split(' ').filter((token) => token !== '');
   every Unicode space separator are swallowed into tokens. The parity
   test asserts it diverges (`tokenize('a\tb')` is `['a', 'b']`; this
   yields `['a\tb']`).
-- Its speed edge is slight: on the corpus it benchmarks about 6%
+- Its speed edge is slight: on the corpus it benchmarks about 3%
   faster than the chosen scan — a sliver next to the 3× that
   `camelCase`'s ASCII-bitwise variant buys with its incorrectness —
   and wrong at any speed (CONTRIBUTING §1). Kept only as the
@@ -249,28 +249,28 @@ only implementations that match the chosen one across the corpus are
 eligible.
 
 Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64),
-2026-12-05, modules loaded natively (no Vite module runner), over the
+2026-12-08, modules loaded natively (no Vite module runner), over the
 `TOKENIZE_INPUTS` corpus in
 [`string.fixtures.ts`](./string.fixtures.ts). Higher `hz` (operations
 per second over the corpus) is better.
 
 | Implementation                                  | hz (ops/s) |    RME | vs. chosen                  |
 | ----------------------------------------------- | ---------: | -----: | --------------------------- |
-| **chosen** (hand-rolled scan, no regex)         |    381,632 | ±0.24% | —                           |
-| `trim()` + `split(/\s+/)`                       |    378,240 | ±0.29% | tie (within noise)          |
-| `split(/\s+/)` + filter                         |    352,853 | ±0.27% | chosen 1.08× faster         |
-| single-space split (**not** whitespace-correct) |    404,182 | ±0.27% | 1.06× faster — disqualified |
+| **chosen** (hand-rolled scan, no regex)         |    382,845 | ±0.24% | —                           |
+| `trim()` + `split(/\s+/)`                       |    380,747 | ±0.28% | tie (within noise)          |
+| `split(/\s+/)` + filter                         |    352,134 | ±0.28% | chosen 1.09× faster         |
+| single-space split (**not** whitespace-correct) |    395,731 | ±0.24% | 1.03× faster — disqualified |
 
 Reading the table:
 
-- The chosen scan is ~8% faster than `split(/\s+/)` + filter — a real
+- The chosen scan is ~9% faster than `split(/\s+/)` + filter — a real
   gap given the tight relative-margin-of-error on both — and a
   statistical tie with the `trim` + split idiom. So among correct
   implementations it is never slower, and it is the only one with no
   regex at all; that combination is why it wins.
 - The single-space split is in the table only to make the correctness
   floor concrete: it is **not** Unicode-whitespace-correct (it fails
-  parity on the tab/newline/Unicode-space inputs). It is about 6%
+  parity on the tab/newline/Unicode-space inputs). It is about 3%
   faster on this corpus — a sliver next to the real 3× that
   `camelCase`'s ASCII-bitwise variant buys with its incorrectness —
   and disqualified all the same.
