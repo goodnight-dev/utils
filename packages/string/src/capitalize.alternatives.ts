@@ -18,22 +18,14 @@ import {
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
 /**
- * Detect the surrogate pair by hand: the first unit must be a high surrogate
- * (`0xD800`–`0xDBFF`) and the second a low one (`0xDC00`–`0xDFFF`). Same
- * semantics as `codePointAt`, checked with two `charCodeAt` reads and bit masks
- * instead. `NaN & SURROGATE_MASK` is `0`, so an empty or one-unit string falls through
- * without a guard.
+ * The previous shipped implementation: `charAt(0)` takes one UTF-16 code unit.
+ * Fastest, and **incorrect** — for a first letter outside the Basic
+ * Multilingual Plane it uppercases half a surrogate pair, which is a no-op, so
+ * the letter is never capitalized. Kept only to show what the fix costs; the
+ * parity test asserts it diverges.
  */
-export function capitalizeSurrogateMask(value: string): string {
-  const firstLength =
-    (value.charCodeAt(0) & SURROGATE_MASK) === HIGH_SURROGATE_START &&
-    (value.charCodeAt(1) & SURROGATE_MASK) === LOW_SURROGATE_START
-      ? SURROGATE_PAIR_LENGTH
-      : 1;
-  return (
-    value.slice(0, firstLength).toUpperCase() +
-    value.slice(firstLength).toLowerCase()
-  );
+export function capitalizeCharAt(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
 }
 
 /**
@@ -69,12 +61,20 @@ export function capitalizeSegmenter(value: string): string {
 }
 
 /**
- * The previous shipped implementation: `charAt(0)` takes one UTF-16 code unit.
- * Fastest, and **incorrect** — for a first letter outside the Basic
- * Multilingual Plane it uppercases half a surrogate pair, which is a no-op, so
- * the letter is never capitalized. Kept only to show what the fix costs; the
- * parity test asserts it diverges.
+ * Detect the surrogate pair by hand: the first unit must be a high surrogate
+ * (`0xD800`–`0xDBFF`) and the second a low one (`0xDC00`–`0xDFFF`). Same
+ * semantics as `codePointAt`, checked with two `charCodeAt` reads and bit masks
+ * instead. `NaN & SURROGATE_MASK` is `0`, so an empty or one-unit string falls through
+ * without a guard.
  */
-export function capitalizeCharAt(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+export function capitalizeSurrogateMask(value: string): string {
+  const firstLength =
+    (value.charCodeAt(0) & SURROGATE_MASK) === HIGH_SURROGATE_START &&
+    (value.charCodeAt(1) & SURROGATE_MASK) === LOW_SURROGATE_START
+      ? SURROGATE_PAIR_LENGTH
+      : 1;
+  return (
+    value.slice(0, firstLength).toUpperCase() +
+    value.slice(firstLength).toLowerCase()
+  );
 }

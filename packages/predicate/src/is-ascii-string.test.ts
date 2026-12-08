@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import type { AsciiString } from './is-ascii-string';
+
 import { MAX_ASCII_CODE_POINT } from './code-points';
 import { isAsciiString } from './is-ascii-string';
 import { ANY_NUMBER } from './predicate.fixtures';
@@ -66,9 +67,9 @@ describe('isAsciiString', () => {
   it('keeps string in the type when it returns false', () => {
     // A non-ASCII string is still a string, so the false branch must not
     // remove `string`. This is what the brand buys over `value is string`.
-    const value = 'café' as string | number;
+    const value = 'café' as number | string;
     if (!isAsciiString(value)) {
-      expectTypeOf(value).toEqualTypeOf<string | number>();
+      expectTypeOf(value).toEqualTypeOf<number | string>();
     }
   });
 

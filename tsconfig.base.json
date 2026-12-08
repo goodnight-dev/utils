@@ -4,6 +4,10 @@
     /* Language & environment */
     "target": "ES2022",
     "lib": ["ES2023"],
+    /* TypeScript's own lib files, never a `@typescript/lib-*` package in
+       node_modules that would stand in for them. TypeScript 6 already
+       defaults to this; stating it keeps it from changing with the default. */
+    "libReplacement": false,
     "module": "preserve",
     "moduleDetection": "force",
 

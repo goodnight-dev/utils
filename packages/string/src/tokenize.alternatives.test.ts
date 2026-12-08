@@ -1,19 +1,28 @@
 import { describe, expect, it } from 'vitest';
 
+import { TOKENIZE_INPUTS } from './string.fixtures';
+import { tokenize } from './tokenize';
 import {
   tokenizeNaiveSpace,
+  tokenizeNonAsciiHelper,
+  tokenizeNonAsciiSet,
   tokenizeSplitFilter,
   tokenizeTrimSplit,
+  tokenizeWhitespaceHelper,
 } from './tokenize.alternatives';
-import { tokenize } from './tokenize';
-import { TOKENIZE_INPUTS } from './string.fixtures';
 
 // Correctness is the gate, speed is the table. The chosen implementation is the
 // oracle: an alternative only earns a place in the benchmark if it produces
 // identical output across the whole corpus. This also keeps the checked-in
 // alternatives from silently bit-rotting.
 describe('tokenize alternatives', () => {
-  const correct = { tokenizeSplitFilter, tokenizeTrimSplit };
+  const correct = {
+    tokenizeNonAsciiHelper,
+    tokenizeNonAsciiSet,
+    tokenizeSplitFilter,
+    tokenizeTrimSplit,
+    tokenizeWhitespaceHelper,
+  };
 
   for (const [name, fn] of Object.entries(correct)) {
     it(`${name} matches tokenize across the corpus`, () => {

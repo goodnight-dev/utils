@@ -80,6 +80,7 @@ export function tokenize(value: string, options?: TokenizeOptions): string[] {
  * character class with one quantifier is linear and cannot backtrack — but the
  * scan wins on speed, so there is no reason to keep even a safe regex.
  */
+// eslint-disable-next-line complexity -- splitting this hot scan under the cap measured slower; see tokenize.bench.ts
 function tokenizeWhitespace(value: string): string[] {
   const tokens: string[] = [];
   const length = value.length;

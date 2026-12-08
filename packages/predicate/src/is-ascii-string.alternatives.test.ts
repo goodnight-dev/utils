@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
+import { isAsciiString } from './is-ascii-string';
 import {
   isAsciiStringCoercing,
   isAsciiStringEvery,
   isAsciiStringForLoop,
   isAsciiStringWhileCachedLength,
 } from './is-ascii-string.alternatives';
-import { isAsciiString } from './is-ascii-string';
 import { ASCII_INPUTS } from './predicate.fixtures';
 
 describe('isAsciiString alternatives', () => {
   const correct = {
+    isAsciiStringEvery,
     isAsciiStringForLoop,
     isAsciiStringWhileCachedLength,
-    isAsciiStringEvery,
   };
 
   for (const [name, fn] of Object.entries(correct)) {

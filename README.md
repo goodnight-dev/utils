@@ -1,15 +1,16 @@
 # @goodnight-dev/utils
 
-A small, strict, modern TypeScript utility suite — the everyday helpers you end
-up rewriting in every project, packaged the right way.
+A small, strict, modern TypeScript utility suite — the everyday
+helpers you end up rewriting in every project, packaged the right way.
 
 [![npm](https://img.shields.io/npm/v/@goodnight-dev/utils)](https://www.npmjs.com/package/@goodnight-dev/utils)
 [![CI](https://github.com/goodnight-dev/utils/actions/workflows/ci.yml/badge.svg)](https://github.com/goodnight-dev/utils/actions/workflows/ci.yml)
 [![docs](https://img.shields.io/badge/docs-online-blue)](https://goodnight-dev.github.io/utils/)
 
-> **Status:** published on npm — the packaging, CI, docs, and release pipeline
-> are in place; the utility surface is still small and growing. As much a
-> showcase of npm packaging best practices as a utility library.
+> **Status:** published on npm — the packaging, CI, docs, and release
+> pipeline are in place; the utility surface is still small and
+> growing. As much a showcase of npm packaging best practices as a
+> utility library.
 
 ## Install
 
@@ -61,13 +62,15 @@ All three are fully typed, ESM-only, and tree-shakable.
 This repo is opinionated about _how_ the code is written. See
 [CONTRIBUTING.md](./CONTRIBUTING.md) for the full rationale; in short:
 
-- **Performance over prettiness.** Functions are implemented in the safest and
-  most performant way the platform allows — not for readability or functional
-  style. Regex is avoided where a faster, equally-correct approach exists.
-- **Zero third-party runtime dependencies.** Installing a package adds nothing
-  to your `node_modules` but our own code.
-- **Per-function notes.** Many functions carry a sibling `*.md` (repo-only,
-  academic) explaining alternative implementations and why we chose ours — e.g.
+- **Performance over prettiness.** Functions are implemented in the
+  safest and most performant way the platform allows — not for
+  readability or functional style. Regex is avoided where a faster,
+  equally-correct approach exists.
+- **Zero third-party runtime dependencies.** Installing a package adds
+  nothing to your `node_modules` but our own code.
+- **Per-function notes.** Many functions carry a sibling `*.md`
+  (repo-only, academic) explaining alternative implementations and why
+  we chose ours — e.g.
   [`capitalize.md`](./packages/string/src/capitalize.md).
 
 ## Development
@@ -87,10 +90,10 @@ pnpm docs:build     # generate the API docs site (TypeDoc)
 
 ## Documentation
 
-- **[API reference](https://goodnight-dev.github.io/utils/)** — generated from
-  TSDoc comments.
-- **[`docs/`](./docs/)** — recipes (adding a function, adding a package, cutting
-  a release) and architecture decision records.
+- **[API reference](https://goodnight-dev.github.io/utils/)** —
+  generated from TSDoc comments.
+- **[`docs/`](./docs/)** — recipes (adding a function, adding a
+  package, cutting a release) and architecture decision records.
 
 ## License
 

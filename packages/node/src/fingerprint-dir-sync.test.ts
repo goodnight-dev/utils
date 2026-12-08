@@ -8,7 +8,6 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { fingerprintDirSync } from './fingerprint-dir-sync';
@@ -24,7 +23,7 @@ describe('fingerprintDirSync', () => {
   });
 
   afterEach(() => {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, { force: true, recursive: true });
   });
 
   // Plant the same two-file tree under a fresh root each time it is called.
@@ -98,8 +97,8 @@ describe('fingerprintDirSync', () => {
     build(t);
     const sha256 = fingerprintDirSync(t, { key: 'content' });
     const sha512 = fingerprintDirSync(t, {
-      key: 'content',
       algorithm: 'sha512',
+      key: 'content',
     });
     expect(sha512).not.toBe(sha256);
     expect(sha512.length).toBeGreaterThan(sha256.length); // 128 vs 64 hex chars

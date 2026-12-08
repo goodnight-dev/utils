@@ -1,6 +1,7 @@
 # @goodnight-dev/utils
 
-The complete [`@goodnight-dev`](https://github.com/goodnight-dev/utils) utility
+The complete
+[`@goodnight-dev`](https://github.com/goodnight-dev/utils) utility
 suite — import everything, or by subpath.
 
 Strict, modern, ESM-only TypeScript. Fully typed and tree-shakable.
@@ -21,8 +22,8 @@ import { capitalize } from '@goodnight-dev/utils';
 import { capitalize } from '@goodnight-dev/utils/string';
 ```
 
-Want the smallest possible dependency surface? Install the area packages
-directly (e.g.
+Want the smallest possible dependency surface? Install the area
+packages directly (e.g.
 [`@goodnight-dev/string`](https://www.npmjs.com/package/@goodnight-dev/string))
 — they're versioned independently and re-exported here.
 

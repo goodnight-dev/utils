@@ -1,12 +1,11 @@
 import { rmSync } from 'node:fs';
-
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { fingerprintDirSync } from './fingerprint-dir-sync';
 import {
   fingerprintDirBuildString,
   fingerprintDirNaive,
 } from './fingerprint-dir-sync.alternatives';
-import { fingerprintDirSync } from './fingerprint-dir-sync';
 import { createCollisionPair, createFingerprintTree } from './node.fixtures';
 
 // Correctness is the gate, speed is the table. The chosen implementation is the
@@ -21,14 +20,14 @@ describe('fingerprintDirSync alternatives', () => {
   });
 
   afterEach(() => {
-    rmSync(tree, { recursive: true, force: true });
+    rmSync(tree, { force: true, recursive: true });
   });
 
   it('fingerprintDirBuildString matches fingerprintDirSync across the corpus', () => {
     for (const key of ['mtime', 'content'] as const) {
       for (const algorithm of ['sha256', 'sha512']) {
-        expect(fingerprintDirBuildString(tree, { key, algorithm })).toBe(
-          fingerprintDirSync(tree, { key, algorithm }),
+        expect(fingerprintDirBuildString(tree, { algorithm, key })).toBe(
+          fingerprintDirSync(tree, { algorithm, key }),
         );
       }
     }
@@ -44,8 +43,8 @@ describe('fingerprintDirSync alternatives', () => {
       // ...where the un-delimited naive scheme hashes them identically.
       expect(fingerprintDirNaive(left)).toBe(fingerprintDirNaive(right));
     } finally {
-      rmSync(left, { recursive: true, force: true });
-      rmSync(right, { recursive: true, force: true });
+      rmSync(left, { force: true, recursive: true });
+      rmSync(right, { force: true, recursive: true });
     }
   });
 });

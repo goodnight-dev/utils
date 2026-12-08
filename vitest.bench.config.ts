@@ -1,7 +1,7 @@
+import type { ViteUserConfig } from 'vitest/config';
+
 import { fileURLToPath } from 'node:url';
 import { defineConfig, mergeConfig } from 'vitest/config';
-
-import type { ViteUserConfig } from 'vitest/config';
 
 import baseConfig from './vitest.config';
 

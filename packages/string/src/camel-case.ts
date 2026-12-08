@@ -31,6 +31,7 @@ const UNICODE_ALPHANUMERIC_REGEX = /\p{L}|\p{N}/u;
  * camelCase('héllo wörld') // => 'hélloWörld'
  * ```
  */
+// eslint-disable-next-line complexity -- splitting this hot loop under the cap measured slower; see camel-case.bench.ts
 export function camelCase(value: string): string {
   const length = value.length;
   const output = new Array<string>(length);

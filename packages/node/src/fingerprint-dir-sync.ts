@@ -1,3 +1,5 @@
+import type { Stats } from 'node:fs';
+
 import { createHash } from 'node:crypto';
 import {
   lstatSync,
@@ -8,7 +10,17 @@ import {
 } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 
-import type { Stats } from 'node:fs';
+/**
+ * One file or symlink reduced to the fields the fingerprint hashes: its
+ * tree-relative POSIX path, its kind, and a NUL-free value (a decimal `mtimeMs`,
+ * a hex content digest, or a symlink target). Internal — collected here and
+ * reused by the repo-only benchmark; not re-exported from the barrel.
+ */
+export interface Entry {
+  readonly kind: 'file' | 'link';
+  readonly path: string;
+  readonly value: string;
+}
 
 /** How {@link fingerprintDirSync} summarizes each file. */
 export type FingerprintKey = 'content' | 'mtime';
@@ -28,19 +40,76 @@ export interface FingerprintOptions {
   readonly key?: FingerprintKey;
 }
 
-/**
- * One file or symlink reduced to the fields the fingerprint hashes: its
- * tree-relative POSIX path, its kind, and a NUL-free value (a decimal `mtimeMs`,
- * a hex content digest, or a symlink target). Internal — collected here and
- * reused by the repo-only benchmark; not re-exported from the barrel.
- */
-export interface Entry {
-  readonly path: string;
-  readonly kind: 'file' | 'link';
-  readonly value: string;
-}
-
 const NUL = '\0';
+
+/**
+ * Walk `dir` and return its files and symlinks as sorted {@link Entry} records,
+ * or `undefined` if `dir` does not exist; throws if `dir` is not a directory.
+ * Internal: shared with the repo-only benchmark so it fingerprints the exact
+ * same entries. Not re-exported from the barrel.
+ */
+export function collectEntries(
+  dir: string,
+  key: FingerprintKey,
+  algorithm: string,
+): Entry[] | undefined {
+  const root = resolve(dir);
+  let rootStats: Stats | undefined;
+  try {
+    rootStats = statSync(root, { throwIfNoEntry: false });
+  } catch {
+    return undefined;
+  }
+  if (rootStats === undefined) {
+    return undefined;
+  }
+  if (!rootStats.isDirectory()) {
+    throw new Error(`fingerprintDirSync: not a directory: ${root}`);
+  }
+
+  // The walk appends to `entries` through this closure instead of receiving it
+  // as an output parameter, so no function mutates an argument it was given.
+  const entries: Entry[] = [];
+  function walk(directory: string): void {
+    for (const name of readdirSync(directory)) {
+      const absolute = join(directory, name);
+      let stats: Stats;
+      try {
+        // lstat classifies the entry without following links (so symlinked
+        // directories are recorded, never descended — no loops, no escape).
+        stats = lstatSync(absolute);
+      } catch {
+        continue; // the entry vanished mid-walk; skip it
+      }
+
+      if (stats.isDirectory()) {
+        walk(absolute);
+      } else if (stats.isSymbolicLink()) {
+        entries.push({
+          kind: 'link',
+          path: toPosix(relative(root, absolute)),
+          value:
+            key === 'mtime' ? String(stats.mtimeMs) : readlinkSync(absolute),
+        });
+      } else if (stats.isFile()) {
+        entries.push({
+          kind: 'file',
+          path: toPosix(relative(root, absolute)),
+          value:
+            key === 'mtime'
+              ? String(stats.mtimeMs)
+              : createHash(algorithm)
+                  .update(readFileSync(absolute))
+                  .digest('hex'),
+        });
+      }
+      // Sockets, FIFOs, and devices are skipped — no reproducible content.
+    }
+  }
+  walk(root);
+  entries.sort(compareByPath);
+  return entries;
+}
 
 /**
  * Produce a stable, order-independent fingerprint (a hex digest) of a directory
@@ -99,75 +168,6 @@ export function fingerprintDirSync(
     hash.update(NUL);
   }
   return hash.digest('hex');
-}
-
-/**
- * Walk `dir` and return its files and symlinks as sorted {@link Entry} records,
- * or `undefined` if `dir` does not exist; throws if `dir` is not a directory.
- * Internal: shared with the repo-only benchmark so it fingerprints the exact
- * same entries. Not re-exported from the barrel.
- */
-export function collectEntries(
-  dir: string,
-  key: FingerprintKey,
-  algorithm: string,
-): Entry[] | undefined {
-  const root = resolve(dir);
-  let rootStats: Stats | undefined;
-  try {
-    rootStats = statSync(root, { throwIfNoEntry: false });
-  } catch {
-    return undefined;
-  }
-  if (rootStats === undefined) {
-    return undefined;
-  }
-  if (!rootStats.isDirectory()) {
-    throw new Error(`fingerprintDirSync: not a directory: ${root}`);
-  }
-
-  // The walk appends to `entries` through this closure instead of receiving it
-  // as an output parameter, so no function mutates an argument it was given.
-  const entries: Entry[] = [];
-  function walk(directory: string): void {
-    for (const name of readdirSync(directory)) {
-      const absolute = join(directory, name);
-      let stats: Stats;
-      try {
-        // lstat classifies the entry without following links (so symlinked
-        // directories are recorded, never descended — no loops, no escape).
-        stats = lstatSync(absolute);
-      } catch {
-        continue; // the entry vanished mid-walk; skip it
-      }
-
-      if (stats.isDirectory()) {
-        walk(absolute);
-      } else if (stats.isSymbolicLink()) {
-        entries.push({
-          path: toPosix(relative(root, absolute)),
-          kind: 'link',
-          value:
-            key === 'mtime' ? String(stats.mtimeMs) : readlinkSync(absolute),
-        });
-      } else if (stats.isFile()) {
-        entries.push({
-          path: toPosix(relative(root, absolute)),
-          kind: 'file',
-          value:
-            key === 'mtime'
-              ? String(stats.mtimeMs)
-              : createHash(algorithm)
-                  .update(readFileSync(absolute))
-                  .digest('hex'),
-        });
-      }
-      // Sockets, FIFOs, and devices are skipped — no reproducible content.
-    }
-  }
-  walk(root);
-  entries.sort(compareByPath);
-  return entries;
 }
 
 // Code-unit order rather than `localeCompare`, so the fingerprint does not

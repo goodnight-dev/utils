@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 
-import { snakeCaseAsciiOnly, snakeCaseRegex } from './snake-case.alternatives';
 import { snakeCase } from './snake-case';
+import { snakeCaseAsciiOnly, snakeCaseRegex } from './snake-case.alternatives';
 import { STRING_INPUTS } from './string.fixtures';
 
 // Evidence for the claims in snake-case.md. Run with `pnpm bench`. These

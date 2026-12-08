@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
+import { camelCase } from './camel-case';
 import {
+  camelCaseAlphanumericHelper,
   camelCaseAsciiBitwise,
+  camelCaseAsciiFirstHelper,
   camelCaseForOf,
   camelCasePush,
 } from './camel-case.alternatives';
-import { camelCase } from './camel-case';
 import { STRING_INPUTS } from './string.fixtures';
 
 // Correctness is the gate, speed is the table. The chosen implementation is the
@@ -13,7 +15,12 @@ import { STRING_INPUTS } from './string.fixtures';
 // identical output across the whole corpus. This also keeps the checked-in
 // alternatives from silently bit-rotting.
 describe('camelCase alternatives', () => {
-  const correct = { camelCaseForOf, camelCasePush };
+  const correct = {
+    camelCaseAlphanumericHelper,
+    camelCaseAsciiFirstHelper,
+    camelCaseForOf,
+    camelCasePush,
+  };
 
   for (const [name, fn] of Object.entries(correct)) {
     it(`${name} matches camelCase across the corpus`, () => {

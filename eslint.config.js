@@ -1,10 +1,11 @@
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 import eslint from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
-import tseslint from 'typescript-eslint';
-import perfectionist from 'eslint-plugin-perfectionist';
 import prettier from 'eslint-config-prettier';
+import perfectionist from 'eslint-plugin-perfectionist';
+import regexp from 'eslint-plugin-regexp';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
@@ -37,13 +38,36 @@ export default tseslint.config(
     },
   },
   eslint.configs.recommended,
+  // Sorted code, in natural order (`item2` before `item10`): imports,
+  // exports, object keys, interface and union members, and top-level
+  // declarations. The rules autofix (`eslint --fix`), so an import, key, or
+  // re-export added by hand or by the `pnpm new` scaffold lands in one
+  // deterministic place. Where an order carries meaning (the conditions of a
+  // package.json `exports` entry), a directive at that site keeps it.
+  perfectionist.configs['recommended-natural'],
   {
-    files: ['**/*.ts'],
+    // Regular expressions, for every file: a pattern that cannot match, that
+    // can backtrack super-linearly, or that says more than it means. The
+    // preset turns off three core rules (`no-invalid-regexp`,
+    // `no-useless-backreference`, `no-empty-character-class`) in favor of its
+    // own versions of them, and it ships six rules as warnings, which are
+    // errors here like every other rule.
+    extends: [regexp.configs['flat/recommended']],
+    rules: {
+      'regexp/confusing-quantifier': 'error',
+      'regexp/no-empty-alternative': 'error',
+      'regexp/no-lazy-ends': 'error',
+      'regexp/no-potentially-useless-backreference': 'error',
+      'regexp/no-useless-flag': 'error',
+      'regexp/optimal-lookaround-quantifier': 'error',
+    },
+  },
+  {
     extends: [
       tseslint.configs.strictTypeChecked,
       tseslint.configs.stylisticTypeChecked,
     ],
-    plugins: { perfectionist },
+    files: ['**/*.ts'],
     languageOptions: {
       parserOptions: {
         projectService: true,
@@ -51,12 +75,6 @@ export default tseslint.config(
       },
     },
     rules: {
-      // Keep the barrels (`src/index.ts`) and any named exports alphabetized, so
-      // a re-export lands in a deterministic place whether it is added by hand
-      // or by the `pnpm new` scaffold. Both are autofixable (`eslint --fix`).
-      'perfectionist/sort-exports': 'error',
-      'perfectionist/sort-named-exports': 'error',
-
       // Type-aware rules beyond the strict and stylistic presets. Each makes a
       // class of mistake unrepresentable rather than merely discouraged: a
       // `switch` that silently misses a union member, a `.sort()` that compares
@@ -67,8 +85,13 @@ export default tseslint.config(
       '@typescript-eslint/consistent-type-exports': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/default-param-last': 'error',
+      // Every function an export exposes, down to one inside an exported
+      // array, declares its return type.
+      '@typescript-eslint/explicit-module-boundary-types': 'error',
       '@typescript-eslint/method-signature-style': 'error',
       '@typescript-eslint/no-import-type-side-effects': 'error',
+      // A closure made in a loop does not capture a binding the loop changes.
+      '@typescript-eslint/no-loop-func': 'error',
       // A number gets a name: a `const`, or the key of an object literal. Only
       // -1, 0, 1, and 0n go without (`.at(-1)` is the last element). Tests
       // too: a sample value is named for what it stands in for. See
@@ -78,6 +101,7 @@ export default tseslint.config(
         { enforceConst: true, ignore: [-1, 0, 1, '0n'] },
       ],
       '@typescript-eslint/no-shadow': 'error',
+      '@typescript-eslint/no-unnecessary-qualifier': 'error',
       '@typescript-eslint/no-useless-empty-export': 'error',
       '@typescript-eslint/prefer-readonly': 'error',
       // Parameters are read-only by contract, checked deeply. Inferred types
@@ -87,12 +111,12 @@ export default tseslint.config(
       '@typescript-eslint/prefer-readonly-parameter-types': [
         'error',
         {
-          ignoreInferredTypes: true,
           allow: [
-            { from: 'package', package: 'buffer', name: 'Buffer' },
-            { from: 'package', package: 'node:fs', name: 'Stats' },
-            { from: 'package', package: 'node-plop', name: 'NodePlopAPI' },
+            { from: 'package', name: 'Buffer', package: 'buffer' },
+            { from: 'package', name: 'Stats', package: 'node:fs' },
+            { from: 'package', name: 'NodePlopAPI', package: 'node-plop' },
           ],
+          ignoreInferredTypes: true,
         },
       ],
       '@typescript-eslint/promise-function-async': 'error',
@@ -102,24 +126,34 @@ export default tseslint.config(
       '@typescript-eslint/strict-boolean-expressions': [
         'error',
         {
-          allowString: false,
-          allowNumber: false,
           allowNullableObject: false,
+          allowNumber: false,
+          allowString: false,
         },
       ],
       '@typescript-eslint/strict-void-return': 'error',
+      // A `switch` over a union names every member and has no `default`, so a
+      // new member fails each `switch` until it is handled there. A `switch`
+      // over any other type needs its `default`.
       '@typescript-eslint/switch-exhaustiveness-check': [
         'error',
-        { requireDefaultForNonUnion: true },
+        {
+          allowDefaultCaseForExhaustiveSwitch: false,
+          considerDefaultExhaustiveForUnions: false,
+          requireDefaultForNonUnion: true,
+        },
       ],
+      // The TypeScript extension above replaces the core rule.
+      'no-loop-func': 'off',
     },
   },
   {
-    files: ['**/*.{js,cjs,mjs}'],
     extends: [tseslint.configs.disableTypeChecked],
+    files: ['**/*.{js,cjs,mjs}'],
     languageOptions: { globals: globals.node },
     rules: {
-      // The core form of the TypeScript rule above, for the scripts.
+      // The core forms of the TypeScript rules above, for the scripts.
+      'no-loop-func': 'error',
       'no-magic-numbers': [
         'error',
         { enforceConst: true, ignore: [-1, 0, 1, '0n'] },
@@ -142,8 +176,20 @@ export default tseslint.config(
     // assignment in a return), legacy hazards (`__proto__`, wrapper objects,
     // extending built-ins), and dead or redundant code.
     rules: {
+      // At most 10 paths through a function (cyclomatic complexity, classic
+      // variant), so each can be tested path by path. A function over the cap
+      // is split. A hot path whose split measures slower stays whole, and so
+      // does a rejected alternative kept as it was benchmarked: each carries an
+      // `eslint-disable-next-line complexity` directive whose reason cites its
+      // `<name>.bench.ts` (CONTRIBUTING.md §1, "Breaking a lint rule").
+      complexity: ['error', { max: 10, variant: 'classic' }],
       'default-case-last': 'error',
-      'logical-assignment-operators': 'error',
+      // `a ||= b`, not `a = a || b` or an `if` that means the same.
+      'logical-assignment-operators': [
+        'error',
+        'always',
+        { enforceForIfStatements: true },
+      ],
       'no-await-in-loop': 'error',
       'no-caller': 'error',
       'no-constructor-return': 'error',
@@ -190,7 +236,7 @@ export default tseslint.config(
     rules: {
       'no-warning-comments': [
         'error',
-        { terms: ['todo', 'fixme'], location: 'anywhere' },
+        { location: 'anywhere', terms: ['todo', 'fixme'] },
       ],
     },
   },
@@ -205,15 +251,15 @@ export default tseslint.config(
     },
   },
   {
+    extends: [vitest.configs.recommended],
     // The test suites. Benchmarks (`*.bench.ts`) are not tests: they call
     // Vitest's `test` for its `bench` fixture and assert nothing.
     files: ['**/*.test.ts'],
-    extends: [vitest.configs.recommended],
     rules: {
-      // A skipped test passes as quietly as a working one, and a focused test
-      // quietly skips every other test in its file.
-      'vitest/no-disabled-tests': 'error',
-      'vitest/no-focused-tests': 'error',
+      'vitest/consistent-test-it': [
+        'error',
+        { fn: 'it', withinDescribe: 'it' },
+      ],
       // Every test asserts something. `expectTypeOf` counts: each package's
       // tsconfig includes its tests, so `pnpm typecheck` fails a type-level
       // assertion that does not hold.
@@ -221,10 +267,10 @@ export default tseslint.config(
         'error',
         { assertFunctionNames: ['assert', 'expect', 'expectTypeOf'] },
       ],
-      'vitest/consistent-test-it': [
-        'error',
-        { fn: 'it', withinDescribe: 'it' },
-      ],
+      // A skipped test passes as quietly as a working one, and a focused test
+      // quietly skips every other test in its file.
+      'vitest/no-disabled-tests': 'error',
+      'vitest/no-focused-tests': 'error',
       // Allows the second argument of `expect(value, message)`, which names
       // the failing input when one assertion runs over a whole corpus.
       'vitest/valid-expect': ['error', { maxArgs: 2 }],

@@ -19,20 +19,20 @@ async function bundleNamedImport(
   name: string,
 ): Promise<string> {
   const result = await build({
-    stdin: {
-      contents: `import { ${name} } from '${specifier}';\nglobalThis.__keep = ${name};`,
-      resolveDir: 'packages/utils', // resolves the leaf (dependency) and the umbrella (self-reference)
-      loader: 'js',
-    },
     bundle: true,
-    write: false,
     format: 'esm',
+    logLevel: 'silent',
     // The umbrella barrel re-exports @goodnight-dev/node, whose functions import
     // `node:` builtins; bundle for Node so esbuild externalizes them instead of
     // failing to resolve them while loading the barrel to tree-shake it.
     platform: 'node',
+    stdin: {
+      contents: `import { ${name} } from '${specifier}';\nglobalThis.__keep = ${name};`,
+      loader: 'js',
+      resolveDir: 'packages/utils', // resolves the leaf (dependency) and the umbrella (self-reference)
+    },
     treeShaking: true,
-    logLevel: 'silent',
+    write: false,
   }).catch((cause: unknown) => {
     throw new Error(
       `Failed to bundle '${specifier}'. Build the packages first (pnpm build); this fixture bundles the published dist.`,

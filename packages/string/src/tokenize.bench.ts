@@ -1,12 +1,15 @@
 import { test } from 'vitest';
 
+import { TOKENIZE_INPUTS } from './string.fixtures';
+import { tokenize } from './tokenize';
 import {
   tokenizeNaiveSpace,
+  tokenizeNonAsciiHelper,
+  tokenizeNonAsciiSet,
   tokenizeSplitFilter,
   tokenizeTrimSplit,
+  tokenizeWhitespaceHelper,
 } from './tokenize.alternatives';
-import { tokenize } from './tokenize';
-import { TOKENIZE_INPUTS } from './string.fixtures';
 
 // Evidence for the claims in tokenize.md. Run with `pnpm bench`. These numbers
 // are not a CI gate — microbenchmarks are too noisy to fail a build on — they
@@ -39,4 +42,24 @@ test('tokenize — reference only (fails parity, never shipped)', async ({
   await bench('split(space) + filter (not whitespace-correct)', () => {
     run(tokenizeNaiveSpace);
   }).run();
+});
+
+// The scan split so that no function passes ESLint's complexity cap of 10,
+// against the one-function scan that ships with a `complexity` override. See
+// "Split under the complexity cap" in tokenize.md.
+test('tokenize — split under the complexity cap', async ({ bench }) => {
+  await bench.compare(
+    bench('tokenize (chosen: the scan in one function)', () => {
+      run(tokenize);
+    }),
+    bench('non-ASCII test as a Set lookup', () => {
+      run(tokenizeNonAsciiSet);
+    }),
+    bench('non-ASCII test in a helper', () => {
+      run(tokenizeNonAsciiHelper);
+    }),
+    bench('whole whitespace test in a helper', () => {
+      run(tokenizeWhitespaceHelper);
+    }),
+  );
 });

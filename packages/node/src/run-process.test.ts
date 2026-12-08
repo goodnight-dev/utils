@@ -1,7 +1,6 @@
 import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-
 import { describe, expect, it } from 'vitest';
 
 import { runProcess } from './run-process';
@@ -93,7 +92,7 @@ describe('runProcess', () => {
       );
       expect(outcome.stdout.toString()).toBe(dir);
     } finally {
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { force: true, recursive: true });
     }
   });
 

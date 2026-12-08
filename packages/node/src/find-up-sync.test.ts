@@ -7,7 +7,6 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { findUpSync } from './find-up-sync';
@@ -25,7 +24,7 @@ describe('findUpSync', () => {
   });
 
   afterEach(() => {
-    rmSync(root, { recursive: true, force: true });
+    rmSync(root, { force: true, recursive: true });
   });
 
   it('returns the absolute path to a matching entry in an ancestor', () => {
@@ -62,7 +61,7 @@ describe('findUpSync', () => {
       join(root, 'a', 'config'),
     );
     expect(
-      findUpSync('marker.txt', { cwd: start, type: 'dir', stopAt: root }),
+      findUpSync('marker.txt', { cwd: start, stopAt: root, type: 'dir' }),
     ).toBeUndefined();
   });
 
@@ -72,7 +71,7 @@ describe('findUpSync', () => {
       join(root, 'marker.txt'),
     );
     expect(
-      findUpSync('config', { cwd: start, type: 'file', stopAt: root }),
+      findUpSync('config', { cwd: start, stopAt: root, type: 'file' }),
     ).toBeUndefined();
   });
 

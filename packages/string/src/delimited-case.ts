@@ -18,30 +18,11 @@ import {
   LATIN_SMALL_LETTER_A,
   LATIN_SMALL_LETTER_Z,
   MAX_ASCII_CODE_POINT,
-  MAX_BMP_CODE_POINT,
-  SURROGATE_PAIR_LENGTH,
 } from './code-points';
 
-// cold-path classification for non-ASCII code points; ASCII is handled inline
+// cold-path classification for non-ASCII code points; ASCII is classified with
+// numeric comparisons
 const UNICODE_ALPHANUMERIC_REGEX = /\p{L}|\p{N}/u;
-
-// lookahead for the acronym-tail boundary (the `R` in `HTTPResponse`) — the
-// only place the algorithm needs to peek past the current character
-function isLowercaseAt(value: string, index: number): boolean {
-  if (index >= value.length) {
-    return false;
-  }
-  const code = value.charCodeAt(index);
-  if (code <= MAX_ASCII_CODE_POINT) {
-    return code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z;
-  }
-  const codePoint = value.codePointAt(index);
-  if (codePoint === undefined) {
-    return false;
-  }
-  const character = String.fromCodePoint(codePoint);
-  return character.toUpperCase() !== character;
-}
 
 /**
  * Lowercase every word in `value` and join the words with `separator`. A word
@@ -79,21 +60,15 @@ export function toDelimitedCase(value: string, separator: string): string {
     let step: number;
 
     if (code <= MAX_ASCII_CODE_POINT) {
-      const upper =
-        code >= LATIN_CAPITAL_LETTER_A && code <= LATIN_CAPITAL_LETTER_Z;
-      if (!(
-        upper ||
-        (code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z) ||
-        (code >= DIGIT_ZERO && code <= DIGIT_NINE)
-      )) {
+      isUpper = isAsciiUppercase(code);
+      if (!isUpper && !isAsciiLowercaseOrDigit(code)) {
         pendingSeparator = started;
         i++;
         continue;
       }
-      character = upper
+      character = isUpper
         ? String.fromCharCode(code + ASCII_CASE_OFFSET)
         : value.charAt(i);
-      isUpper = upper;
       step = 1;
     } else {
       const codePoint = value.codePointAt(i);
@@ -101,7 +76,7 @@ export function toDelimitedCase(value: string, separator: string): string {
         break; // unreachable given i < length; an honest guard, not a `!`
       }
       const raw = String.fromCodePoint(codePoint);
-      step = codePoint > MAX_BMP_CODE_POINT ? SURROGATE_PAIR_LENGTH : 1;
+      step = raw.length; // a surrogate pair is two code units, the rest one
       if (!UNICODE_ALPHANUMERIC_REGEX.test(raw)) {
         pendingSeparator = started;
         i += step;
@@ -111,14 +86,13 @@ export function toDelimitedCase(value: string, separator: string): string {
       isUpper = character !== raw; // a distinct lowercase form means it was upper
     }
 
-    if (started) {
-      if (pendingSeparator) {
-        output.push(separator);
-      } else if (isUpper && (!prevWasUpper || isLowercaseAt(value, i + step))) {
-        // a new word starts at this uppercase letter: either after a
-        // lower/digit/caseless run, or at the tail of an acronym
-        output.push(separator);
-      }
+    // a pending separator implies output has begun: it is only ever set to
+    // `started`
+    if (
+      pendingSeparator ||
+      startsWord(value, i + step, started, isUpper, prevWasUpper)
+    ) {
+      output.push(separator);
     }
 
     pendingSeparator = false;
@@ -129,4 +103,46 @@ export function toDelimitedCase(value: string, separator: string): string {
   }
 
   return output.join('');
+}
+
+function isAsciiLowercaseOrDigit(code: number): boolean {
+  return (
+    (code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z) ||
+    (code >= DIGIT_ZERO && code <= DIGIT_NINE)
+  );
+}
+
+function isAsciiUppercase(code: number): boolean {
+  return code >= LATIN_CAPITAL_LETTER_A && code <= LATIN_CAPITAL_LETTER_Z;
+}
+
+// lookahead for the acronym-tail boundary (the `R` in `HTTPResponse`) — the
+// only place the algorithm needs to peek past the current character
+function isLowercaseAt(value: string, index: number): boolean {
+  if (index >= value.length) {
+    return false;
+  }
+  const code = value.charCodeAt(index);
+  if (code <= MAX_ASCII_CODE_POINT) {
+    return code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z;
+  }
+  const codePoint = value.codePointAt(index);
+  if (codePoint === undefined) {
+    return false;
+  }
+  const character = String.fromCodePoint(codePoint);
+  return character.toUpperCase() !== character;
+}
+
+// a new word starts at an uppercase letter once output has begun: after a
+// lower/digit/caseless run, or at the tail of an acronym; `&&` keeps the
+// lookahead for that last case only
+function startsWord(
+  value: string,
+  next: number,
+  started: boolean,
+  isUpper: boolean,
+  prevWasUpper: boolean,
+): boolean {
+  return started && isUpper && (!prevWasUpper || isLowercaseAt(value, next));
 }

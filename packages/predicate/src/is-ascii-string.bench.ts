@@ -1,11 +1,11 @@
 import { test } from 'vitest';
 
+import { isAsciiString } from './is-ascii-string';
 import {
   isAsciiStringEvery,
   isAsciiStringForLoop,
   isAsciiStringWhileCachedLength,
 } from './is-ascii-string.alternatives';
-import { isAsciiString } from './is-ascii-string';
 import { ASCII_INPUTS } from './predicate.fixtures';
 
 function run(fn: (value: unknown) => boolean): void {

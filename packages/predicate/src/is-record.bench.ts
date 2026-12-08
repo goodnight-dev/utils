@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 
-import { isRecordWalkProto } from './is-record.alternatives';
 import { isRecord } from './is-record';
+import { isRecordWalkProto } from './is-record.alternatives';
 import { RECORD_INPUTS } from './predicate.fixtures';
 
 // Evidence for the claim in is-record.md. Run with `pnpm bench`. Not a CI gate —

@@ -41,21 +41,6 @@ const isTypeScriptFile = (url) =>
   url !== undefined && new URL(url).pathname.endsWith('.ts');
 
 registerHooks({
-  resolve(specifier, context, nextResolve) {
-    try {
-      return nextResolve(specifier, context);
-    } catch (error) {
-      if (
-        error?.code === 'ERR_MODULE_NOT_FOUND' &&
-        isTypeScriptFile(context.parentURL) &&
-        RELATIVE.test(specifier) &&
-        !HAS_EXTENSION.test(specifier)
-      ) {
-        return nextResolve(`${specifier}.ts`, context);
-      }
-      throw error;
-    }
-  },
   load(url, context, nextLoad) {
     const result = nextLoad(url, context);
     if (!isTypeScriptFile(url)) {
@@ -85,5 +70,20 @@ registerHooks({
       }
     }
     return { ...result, source: inlined };
+  },
+  resolve(specifier, context, nextResolve) {
+    try {
+      return nextResolve(specifier, context);
+    } catch (error) {
+      if (
+        error?.code === 'ERR_MODULE_NOT_FOUND' &&
+        isTypeScriptFile(context.parentURL) &&
+        RELATIVE.test(specifier) &&
+        !HAS_EXTENSION.test(specifier)
+      ) {
+        return nextResolve(`${specifier}.ts`, context);
+      }
+      throw error;
+    }
   },
 });

@@ -43,7 +43,7 @@ export const ASCII_INPUTS: readonly unknown[] = [
   Symbol('id'), // symbol — `RegExp#test` would throw on it
   {}, // object — `'[object Object]'`
   ['abc'], // array — `'abc'`
-  () => undefined, // function — its source text
+  (): undefined => undefined, // function — its source text
 ];
 
 // Mixed-type corpus for `isIterable`, which takes `unknown` rather than a
@@ -61,13 +61,13 @@ export const ITERABLE_INPUTS: readonly unknown[] = [
     /* no-op */
   })(), // generator object — iterable (and its own iterator)
   {
-    *[Symbol.iterator]() {
+    *[Symbol.iterator](): Generator<never, void, unknown> {
       /* no-op */
     },
   }, // custom iterable
   {}, // plain object — not iterable
   new Date(), // object without Symbol.iterator — not iterable
-  () => undefined, // function — not iterable
+  (): undefined => undefined, // function — not iterable
   ANY_NUMBER, // number — not iterable
   true, // boolean — not iterable
   null, // not iterable
@@ -94,7 +94,7 @@ export const RECORD_INPUTS: readonly unknown[] = [
   new Set(), // Set — not a record
   new Date(), // Date — not a record
   [], // array — not a record
-  () => undefined, // function — not a record
+  (): undefined => undefined, // function — not a record
   'hello', // string primitive — not a record
   ANY_NUMBER, // number primitive — not a record
   true, // boolean primitive — not a record
@@ -122,5 +122,5 @@ export const DEFINED_INPUTS: readonly unknown[] = [
   Symbol('id'), // symbol — defined
   {}, // object — defined
   [], // array — defined
-  () => undefined, // function — defined
+  (): undefined => undefined, // function — defined
 ];

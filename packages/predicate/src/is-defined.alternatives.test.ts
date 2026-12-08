@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { isDefined } from './is-defined';
 import {
   isDefinedLooseEquality,
   isDefinedTruthy,
   isDefinedTypeof,
 } from './is-defined.alternatives';
-import { isDefined } from './is-defined';
 import { DEFINED_INPUTS } from './predicate.fixtures';
 
 // Correctness is the gate, speed is the table. The chosen implementation is the

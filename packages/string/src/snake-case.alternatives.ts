@@ -15,28 +15,13 @@ import {
 } from './code-points';
 
 /**
- * The readable approach: insert boundaries with two regex passes, then split
- * on delimiters, lowercase, and join. Correct, but pays the regex engine on the
- * whole string for every call rather than classifying inline with an ASCII fast
- * path.
- */
-export function snakeCaseRegex(value: string): string {
-  return value
-    .replace(/([\p{Ll}\p{Lo}\p{N}])(\p{Lu})/gu, '$1_$2') // word|Word
-    .replace(/(\p{Lu}+)(\p{Lu}\p{Ll})/gu, '$1_$2') // acroNymTail
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean)
-    .map((word) => word.toLowerCase())
-    .join('_');
-}
-
-/**
  * ASCII-only with bitwise case conversion and no Unicode handling. The fastest
  * variant, and deliberately **incorrect** — every non-ASCII byte is treated as
  * a delimiter (dropping accented letters, CJK, non-ASCII digits) and surrogate
  * pairs can be split. Kept only to show that speed does not override
  * correctness; the parity test asserts it diverges.
  */
+// eslint-disable-next-line complexity -- a rejected alternative, kept as benchmarked; see snake-case.bench.ts
 export function snakeCaseAsciiOnly(value: string): string {
   let output = '';
   let pendingSeparator = false;
@@ -79,4 +64,20 @@ export function snakeCaseAsciiOnly(value: string): string {
   }
 
   return output;
+}
+
+/**
+ * The readable approach: insert boundaries with two regex passes, then split
+ * on delimiters, lowercase, and join. Correct, but pays the regex engine on the
+ * whole string for every call rather than classifying inline with an ASCII fast
+ * path.
+ */
+export function snakeCaseRegex(value: string): string {
+  return value
+    .replace(/([\p{Ll}\p{Lo}\p{N}])(\p{Lu})/gu, '$1_$2') // word|Word
+    .replace(/(\p{Lu}+)(\p{Lu}\p{Ll})/gu, '$1_$2') // acroNymTail
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+    .map((word) => word.toLowerCase())
+    .join('_');
 }

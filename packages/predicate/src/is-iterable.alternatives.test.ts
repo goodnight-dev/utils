@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { isIterable } from './is-iterable';
 import {
   isIterableObjectCoerce,
   isIterableTypeofObject,
 } from './is-iterable.alternatives';
-import { isIterable } from './is-iterable';
 import { ITERABLE_INPUTS } from './predicate.fixtures';
 
 // Correctness is the gate, speed is the table. The chosen implementation is the
