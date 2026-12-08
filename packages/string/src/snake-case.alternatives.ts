@@ -21,6 +21,7 @@ import {
  * pairs can be split. Kept only to show that speed does not override
  * correctness; the parity test asserts it diverges.
  */
+// eslint-disable-next-line complexity -- a rejected alternative, kept as benchmarked; see snake-case.bench.ts
 export function snakeCaseAsciiOnly(value: string): string {
   let output = '';
   let pendingSeparator = false;

@@ -22,6 +22,7 @@ import { snakeCase } from './snake-case';
  * pairs can be split. Kept only to show that speed does not override
  * correctness; the parity test asserts it diverges.
  */
+// eslint-disable-next-line complexity -- a rejected alternative, kept as benchmarked; see kebab-case.bench.ts
 export function kebabCaseAsciiOnly(value: string): string {
   let output = '';
   let pendingSeparator = false;

@@ -142,6 +142,13 @@ export default tseslint.config(
     // assignment in a return), legacy hazards (`__proto__`, wrapper objects,
     // extending built-ins), and dead or redundant code.
     rules: {
+      // At most 10 paths through a function (cyclomatic complexity, classic
+      // variant), so each can be tested path by path. A function over the cap
+      // is split. A hot path whose split measures slower stays whole, and so
+      // does a rejected alternative kept as it was benchmarked: each carries an
+      // `eslint-disable-next-line complexity` directive whose reason cites its
+      // `<name>.bench.ts` (CONTRIBUTING.md §1, "Breaking a lint rule").
+      complexity: ['error', { max: 10, variant: 'classic' }],
       'default-case-last': 'error',
       'logical-assignment-operators': 'error',
       'no-await-in-loop': 'error',

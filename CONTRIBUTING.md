@@ -57,6 +57,12 @@ results its notes record (§3). A performance claim needs that evidence
 // eslint-disable-next-line <rule> -- <what following it costs here>; see <name>.bench.ts
 ```
 
+The complexity cap is where this comes up most. A function with more than 10
+paths through it is split into helpers, unless the split measures slower on a
+hot path: then the function stays whole, and its notes record the split forms it
+was measured against, as `camelCase` and `tokenize` do. A rejected alternative
+over the cap stays as it was benchmarked, with the same kind of directive.
+
 ### 2. Zero third-party runtime dependencies
 
 A published package must add **nothing** to a consumer's `node_modules` except

@@ -88,6 +88,7 @@ export function camelCaseAlphanumericHelper(value: string): string {
  * only to demonstrate that speed does not override correctness; the parity test
  * asserts it diverges.
  */
+// eslint-disable-next-line complexity -- a rejected alternative, kept as benchmarked; see camel-case.bench.ts
 export function camelCaseAsciiBitwise(value: string): string {
   let output = '';
   let capitalizeNext = false;
@@ -205,6 +206,7 @@ export function camelCaseForOf(value: string): string {
  * Isolates the contribution of the pre-sized-array optimization: same logic,
  * same correctness, different allocation strategy.
  */
+// eslint-disable-next-line complexity -- a rejected alternative, kept as benchmarked; see camel-case.bench.ts
 export function camelCasePush(value: string): string {
   const length = value.length;
   const output: string[] = [];
