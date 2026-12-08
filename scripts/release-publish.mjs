@@ -17,33 +17,35 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 const PACKAGES_DIR = 'packages';
 const SCOPE = '@goodnight-dev/';
 
-const run = (command, args, options = {}) =>
-  execFileSync(command, args, { encoding: 'utf8', ...options });
+const run = (command, commandArguments, options = {}) =>
+  execFileSync(command, commandArguments, { encoding: 'utf8', ...options });
 
-const readManifest = (dir) =>
-  JSON.parse(readFileSync(join(PACKAGES_DIR, dir, 'package.json'), 'utf8'));
+const readManifest = (directory) =>
+  JSON.parse(
+    readFileSync(path.join(PACKAGES_DIR, directory, 'package.json'), 'utf8'),
+  );
 
 // Pull the changelog section for a version (everything under `## <version>` up
 // to the next `## ` heading), to use as GitHub Release notes.
-const changelogNotes = (dir, version) => {
-  const path = join(PACKAGES_DIR, dir, 'CHANGELOG.md');
-  if (!existsSync(path)) {
+const changelogNotes = (directory, version) => {
+  const changelogPath = path.join(PACKAGES_DIR, directory, 'CHANGELOG.md');
+  if (!existsSync(changelogPath)) {
     return '';
   }
-  const lines = readFileSync(path, 'utf8').split('\n');
+  const lines = readFileSync(changelogPath, 'utf8').split('\n');
   const start = lines.findIndex((line) => line.trim() === `## ${version}`);
   if (start === -1) {
     return '';
   }
   let end = lines.length;
-  for (let i = start + 1; i < lines.length; i++) {
-    if (lines[i].startsWith('## ')) {
-      end = i;
+  for (let index = start + 1; index < lines.length; index++) {
+    if (lines[index].startsWith('## ')) {
+      end = index;
       break;
     }
   }
@@ -55,19 +57,19 @@ const changelogNotes = (dir, version) => {
 
 // Collect non-private workspace packages and their internal (@scope) deps.
 const packages = new Map();
-for (const dir of readdirSync(PACKAGES_DIR)) {
-  if (!existsSync(join(PACKAGES_DIR, dir, 'package.json'))) {
+for (const directory of readdirSync(PACKAGES_DIR)) {
+  if (!existsSync(path.join(PACKAGES_DIR, directory, 'package.json'))) {
     continue;
   }
-  const manifest = readManifest(dir);
+  const manifest = readManifest(directory);
   if (manifest.private) {
     continue;
   }
   packages.set(manifest.name, {
-    deps: Object.keys(manifest.dependencies ?? {}).filter((dep) =>
-      dep.startsWith(SCOPE),
+    deps: Object.keys(manifest.dependencies ?? {}).filter((dependency) =>
+      dependency.startsWith(SCOPE),
     ),
-    dir,
+    directory,
     name: manifest.name,
     version: manifest.version,
   });
@@ -84,9 +86,9 @@ const visit = (name, stack = new Set()) => {
     throw new Error(`Dependency cycle involving ${name}`);
   }
   stack.add(name);
-  for (const dep of packages.get(name).deps) {
-    if (packages.has(dep)) {
-      visit(dep, stack);
+  for (const dependency of packages.get(name).deps) {
+    if (packages.has(dependency)) {
+      visit(dependency, stack);
     }
   }
   resolved.add(name);
@@ -105,11 +107,11 @@ const isPublished = (name, version) => {
   }
 };
 
-const tmp = mkdtempSync(join(tmpdir(), 'release-'));
+const temporaryDirectory = mkdtempSync(path.join(tmpdir(), 'release-'));
 const published = [];
 
 for (const name of ordered) {
-  const { dir, version } = packages.get(name);
+  const { directory, version } = packages.get(name);
   if (isPublished(name, version)) {
     console.log(`${name}@${version} already on npm — skipping`);
     continue;
@@ -121,7 +123,7 @@ for (const name of ordered) {
     name,
     'pack',
     '--pack-destination',
-    tmp,
+    temporaryDirectory,
   ]);
   const tarball = packOutput
     .split('\n')
@@ -138,7 +140,7 @@ for (const name of ordered) {
 
   run('git', ['tag', `${name}@${version}`]);
   console.log(`published and tagged ${name}@${version}`);
-  published.push({ dir, name, version });
+  published.push({ directory, name, version });
 }
 
 if (published.length === 0) {
@@ -149,7 +151,7 @@ if (published.length === 0) {
   // Mirror each published version as a GitHub Release. Non-fatal: the package is
   // already on npm, so a Release-page failure must not fail the run. `--latest`
   // is off because no single package version is "the latest" of the monorepo.
-  for (const { dir, name, version } of published) {
+  for (const { directory, name, version } of published) {
     const tag = `${name}@${version}`;
     try {
       run('gh', [
@@ -159,7 +161,7 @@ if (published.length === 0) {
         '--title',
         tag,
         '--notes',
-        changelogNotes(dir, version) || tag,
+        changelogNotes(directory, version) || tag,
         '--latest=false',
       ]);
       console.log(`created GitHub release ${tag}`);

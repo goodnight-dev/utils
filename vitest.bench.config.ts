@@ -15,16 +15,16 @@ import baseConfig from './vitest.config';
 // Native `import` measures what a consumer's bundle runs. The resolve hook lets
 // Node load this repo's extensionless relative imports. See
 // docs/adr/0003-substantiating-performance-claims.md.
+// The module hooks every benchmark runs with; see the script for why.
+const BENCH_RESOLVE_HOOK = fileURLToPath(
+  new URL('scripts/bench-resolve-hook.mjs', import.meta.url),
+);
+
 const config: ViteUserConfig = mergeConfig(
   baseConfig,
   defineConfig({
     test: {
-      execArgv: [
-        '--import',
-        fileURLToPath(
-          new URL('./scripts/bench-resolve-hook.mjs', import.meta.url),
-        ),
-      ],
+      execArgv: ['--import', BENCH_RESOLVE_HOOK],
       experimental: { viteModuleRunner: false },
     },
   }),
