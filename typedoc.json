@@ -10,5 +10,10 @@
   "excludeInternal": true,
   "navigationLinks": {
     "GitHub": "https://github.com/goodnight-dev/utils"
-  }
+  },
+  "packageOptions": {
+    "validation": true
+  },
+  "treatWarningsAsErrors": true,
+  "validation": true
 }

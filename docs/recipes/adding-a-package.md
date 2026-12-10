@@ -24,7 +24,7 @@ first function. Then finish with:
 
 ```sh
 pnpm install        # link the new workspace package
-pnpm check          # format, lint, build, typecheck, coverage, package exports
+pnpm check          # format, lint, build, typecheck, docs, coverage, package exports
 pnpm changeset      # select the new package
 ```
 
@@ -191,7 +191,7 @@ Follow [Adding a function](./adding-a-function.md).
 
 ```sh
 pnpm install      # links the new workspace package
-pnpm check        # format, lint, build, typecheck, coverage, package exports
+pnpm check        # format, lint, build, typecheck, docs, coverage, package exports
 pnpm changeset    # select the new package; the umbrella is bumped automatically
 ```
 

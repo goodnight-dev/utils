@@ -20,7 +20,10 @@ declare const asciiBrand: unique symbol;
  *
  * The brand is type-only: at runtime an `AsciiString` is an ordinary string.
  */
-export type AsciiString = string & { readonly [asciiBrand]: true };
+export type AsciiString = string & {
+  /** The brand. No value has this key; it exists only in the type system. */
+  readonly [asciiBrand]: true;
+};
 
 /**
  * Test whether a value is a string made up entirely of ASCII characters — every

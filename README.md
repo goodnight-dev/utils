@@ -85,16 +85,17 @@ pnpm test:coverage  # the suite, held to the coverage thresholds
 pnpm typecheck      # tsc --noEmit across packages
 pnpm lint           # eslint
 pnpm format         # prettier --check
-pnpm check          # everything: format, lint, build, typecheck, coverage, exports
+pnpm check          # everything: format, lint, build, typecheck, docs, coverage, exports
 pnpm docs:build     # generate the API docs site (TypeDoc)
+pnpm docs:check     # check the API docs without writing them
 ```
 
 ## Documentation
 
 - **[API reference](https://goodnight-dev.github.io/utils/)** —
   generated from TSDoc comments.
-- **[`docs/`](./docs/)** — recipes (adding a function, adding a
-  package, cutting a release) and architecture decision records.
+- **[`docs/`](./docs/README.md)** — recipes (adding a function, adding
+  a package, cutting a release) and architecture decision records.
 
 ## License
 

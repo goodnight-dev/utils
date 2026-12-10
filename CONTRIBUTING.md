@@ -180,6 +180,7 @@ pnpm build          # build every package (tsdown)
 pnpm test           # run the test suite (vitest)
 pnpm test:coverage  # the suite, held to the coverage thresholds
 pnpm typecheck      # tsc --noEmit across packages
+pnpm docs:check     # check the API docs (TypeDoc) without writing them
 pnpm lint           # eslint (strictTypeChecked)
 pnpm format         # prettier --check
 pnpm check:exports  # publint + are-the-types-wrong
@@ -201,6 +202,10 @@ warning while it runs, and the failure lists the output
 coverage falls below its thresholds in `vitest.config.ts`. When the
 tests improve, raise the thresholds to the new numbers, rounded down;
 never lower one.
+
+`pnpm check` also checks the API docs without writing them, and fails
+on any TypeDoc warning: an export without a doc comment, a broken
+`{@link}`, or a relative link TypeDoc cannot follow.
 
 ## Adding a function
 
