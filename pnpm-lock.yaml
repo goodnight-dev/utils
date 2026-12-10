@@ -264,6 +264,15 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
+  packages/async:
+    devDependencies:
+      tsdown:
+        specifier: ^0.23.8
+        version: 0.23.8(@arethetypeswrong/core@0.18.5)(publint@0.3.25)(typescript@6.0.3)(unrun@0.3.1)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+
   packages/node:
     devDependencies:
       '@types/node':
