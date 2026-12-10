@@ -1,6 +1,6 @@
 {
   "name": "@goodnight-dev/async",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Async utilities (ordered, one-at-a-time iteration) — part of the @goodnight-dev utility suite.",
   "keywords": [
     "utils",
