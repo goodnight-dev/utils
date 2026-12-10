@@ -178,14 +178,34 @@ pnpm install        # install + link workspace packages
 pnpm new            # scaffold a new function (plop); see "Adding a function"
 pnpm build          # build every package (tsdown)
 pnpm test           # run the test suite (vitest)
+pnpm test:coverage  # the suite, held to the coverage thresholds
 pnpm typecheck      # tsc --noEmit across packages
+pnpm docs:check     # check the API docs (TypeDoc) without writing them
 pnpm lint           # eslint (strictTypeChecked)
 pnpm format         # prettier --check
-pnpm check:exports  # publint + are-the-types-wrong
+pnpm check:exports  # publint (warnings fail) + are-the-types-wrong
 pnpm check          # everything above, in order
 ```
 
 Run `pnpm check` before opening a pull request.
+
+Tests run in a random order, the files and the tests in each file, and
+every spy, stubbed global, and stubbed environment variable is reset
+before each test, so no test can lean on another. A run prints its
+seed; `pnpm test --sequence.seed=<seed>` replays a failing order.
+
+A test fails if it writes to the console, or if Node emits a process
+warning while it runs, and the failure lists the output
+(`vitest.setup.ts`).
+
+`pnpm check` runs the suite with coverage, and fails when a package's
+coverage falls below its thresholds in `vitest.config.ts`. When the
+tests improve, raise the thresholds to the new numbers, rounded down;
+never lower one.
+
+`pnpm check` also checks the API docs without writing them, and fails
+on any TypeDoc warning: an export without a doc comment, a broken
+`{@link}`, or a relative link TypeDoc cannot follow.
 
 ## Adding a function
 

@@ -14,6 +14,7 @@ import {
   ZERO_WIDTH_NO_BREAK_SPACE,
 } from './code-points';
 
+/** Options for {@link tokenize}. */
 export interface TokenizeOptions {
   /**
    * What to split on. Matched **literally** — never compiled as a pattern — so a

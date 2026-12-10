@@ -167,7 +167,7 @@ export is invisible to consumers browsing npm until you add it here.
 ## 7. Verify and changeset
 
 ```sh
-pnpm check        # format, lint, build, typecheck, test, package exports
+pnpm check        # format, lint, build, typecheck, docs, coverage, package exports
 pnpm changeset    # select the package; a new function is a `minor` bump
 ```
 
