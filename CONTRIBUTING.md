@@ -178,6 +178,7 @@ pnpm install        # install + link workspace packages
 pnpm new            # scaffold a new function (plop); see "Adding a function"
 pnpm build          # build every package (tsdown)
 pnpm test           # run the test suite (vitest)
+pnpm test:coverage  # the suite, held to the coverage thresholds
 pnpm typecheck      # tsc --noEmit across packages
 pnpm lint           # eslint (strictTypeChecked)
 pnpm format         # prettier --check
@@ -195,6 +196,11 @@ seed; `pnpm test --sequence.seed=<seed>` replays a failing order.
 A test fails if it writes to the console, or if Node emits a process
 warning while it runs, and the failure lists the output
 (`vitest.setup.ts`).
+
+`pnpm check` runs the suite with coverage, and fails when a package's
+coverage falls below its thresholds in `vitest.config.ts`. When the
+tests improve, raise the thresholds to the new numbers, rounded down;
+never lower one.
 
 ## Adding a function
 

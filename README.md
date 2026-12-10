@@ -81,10 +81,11 @@ This is a [pnpm](https://pnpm.io) workspace. Requires Node `>=22`.
 pnpm install        # install + link workspace packages
 pnpm build          # build every package (tsdown)
 pnpm test           # run the test suite (vitest)
+pnpm test:coverage  # the suite, held to the coverage thresholds
 pnpm typecheck      # tsc --noEmit across packages
 pnpm lint           # eslint
 pnpm format         # prettier --check
-pnpm check          # everything: format, lint, build, typecheck, test, exports
+pnpm check          # everything: format, lint, build, typecheck, coverage, exports
 pnpm docs:build     # generate the API docs site (TypeDoc)
 ```
 

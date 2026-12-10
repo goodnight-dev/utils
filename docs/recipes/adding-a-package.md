@@ -24,9 +24,12 @@ first function. Then finish with:
 
 ```sh
 pnpm install        # link the new workspace package
-pnpm check          # format, lint, build, typecheck, test, package exports
+pnpm check          # format, lint, build, typecheck, coverage, package exports
 pnpm changeset      # select the new package
 ```
+
+The generator does not give the package coverage thresholds of its
+own; step 6 says how.
 
 The numbered sections below are the manual reference for what the
 generator produces — follow them by hand only when not using
@@ -188,9 +191,15 @@ Follow [Adding a function](./adding-a-function.md).
 
 ```sh
 pnpm install      # links the new workspace package
-pnpm check        # format, lint, build, typecheck, test, package exports
+pnpm check        # format, lint, build, typecheck, coverage, package exports
 pnpm changeset    # select the new package; the umbrella is bumped automatically
 ```
+
+A new package has no coverage thresholds of its own, so only the
+thresholds for all the packages together hold it. Give it its own
+under `coverage.thresholds` in `vitest.config.ts`, at what
+`pnpm test:coverage` reports for it, rounded down, as the other
+packages have.
 
 Then commit (`feat(array): add the array package`) and open a PR.
 
