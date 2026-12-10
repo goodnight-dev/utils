@@ -1,0 +1,52 @@
+{
+  "name": "@goodnight-dev/async",
+  "version": "0.0.0",
+  "description": "Async utilities (ordered, one-at-a-time iteration) — part of the @goodnight-dev utility suite.",
+  "keywords": [
+    "utils",
+    "async",
+    "sequence",
+    "iterable",
+    "async-iterable",
+    "no-await-in-loop",
+    "typescript",
+    "esm",
+    "tree-shakable"
+  ],
+  "license": "MIT",
+  "author": "Ian Goodnight",
+  "homepage": "https://github.com/goodnight-dev/utils/tree/main/packages/async#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/goodnight-dev/utils.git",
+    "directory": "packages/async"
+  },
+  "bugs": {
+    "url": "https://github.com/goodnight-dev/utils/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown"
+  },
+  "devDependencies": {
+    "tsdown": "^0.23.8",
+    "typescript": "^6.0.3"
+  }
+}

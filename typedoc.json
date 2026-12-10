@@ -1,7 +1,12 @@
 {
   "$schema": "https://typedoc.org/schema.json",
   "entryPointStrategy": "packages",
-  "entryPoints": ["packages/node", "packages/predicate", "packages/string"],
+  "entryPoints": [
+    "packages/async",
+    "packages/node",
+    "packages/predicate",
+    "packages/string"
+  ],
   "out": "docs/api",
   "name": "@goodnight-dev/utils",
   "includeVersion": false,

@@ -39,11 +39,12 @@ All three are fully typed, ESM-only, and tree-shakable.
 
 ## Packages
 
-| Package                    | Description                       |
-| -------------------------- | --------------------------------- |
-| `@goodnight-dev/utils`     | Umbrella package                  |
-| `@goodnight-dev/predicate` | Type and value predicates (`is*`) |
-| `@goodnight-dev/string`    | String utilities                  |
+| Package                    | Description                                             |
+| -------------------------- | ------------------------------------------------------- |
+| `@goodnight-dev/utils`     | Umbrella package                                        |
+| `@goodnight-dev/async`     | Async steps run one at a time (not yet in the umbrella) |
+| `@goodnight-dev/predicate` | Type and value predicates (`is*`)                       |
+| `@goodnight-dev/string`    | String utilities                                        |
 
 ## Project goals
 

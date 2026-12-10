@@ -28,6 +28,12 @@ const config: ViteUserConfig = defineConfig({
         branches: 88,
         functions: 95,
         lines: 93,
+        'packages/async/**': {
+          branches: 100,
+          functions: 100,
+          lines: 100,
+          statements: 100,
+        },
         'packages/node/**': {
           branches: 82,
           functions: 92,
