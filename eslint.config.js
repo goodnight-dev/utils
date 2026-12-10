@@ -205,9 +205,15 @@ export default tseslint.config(
   {
     // Core rules beyond `eslint:recommended`, for every file. They target
     // implicit behavior (coercion, parameter mutation, comma sequences,
-    // assignment in a return), legacy hazards (`__proto__`, wrapper objects,
-    // extending built-ins), and dead or redundant code.
+    // assignment in a return or a chain, a callback that forgets to return),
+    // legacy hazards (`__proto__`, `eval`, labels, wrapper objects, extending
+    // built-ins), and dead or redundant code.
     rules: {
+      // A setter has its getter, in type declarations too. A getter alone is
+      // a read-only property, so `getWithoutSet` stays off.
+      'accessor-pairs': ['error', { enforceForTSTypes: true }],
+      // `forEach` included: a value returned from its callback is discarded.
+      'array-callback-return': ['error', { checkForEach: true }],
       // At most 10 paths through a function (cyclomatic complexity, classic
       // variant), so each can be tested path by path. A function over the cap
       // is split. A hot path whose split measures slower stays whole, and so
@@ -216,31 +222,64 @@ export default tseslint.config(
       // `<name>.bench.ts` (CONTRIBUTING.md §1, "Breaking a lint rule").
       complexity: ['error', { max: 10, variant: 'classic' }],
       'default-case-last': 'error',
+      'grouped-accessor-pairs': ['error', 'getBeforeSet'],
+      'guard-for-in': 'error',
+      'max-classes-per-file': ['error', 1],
+      // Nesting, which the complexity cap does not measure: blocks at most
+      // three deep and callbacks at most four, so a deeper branch moves into a
+      // named function. Broken only as the cap is, at one site with a reason.
+      'max-depth': ['error', { max: 3 }],
+      'max-nested-callbacks': ['error', { max: 4 }],
+      'no-alert': 'error',
       'no-await-in-loop': 'error',
       'no-caller': 'error',
       'no-constructor-return': 'error',
+      // One import and one re-export statement per module. A type-only import
+      // stays a statement of its own, as `consistent-type-imports` writes it.
+      'no-duplicate-imports': [
+        'error',
+        { allowSeparateTypeImports: true, includeExports: true },
+      ],
       'no-else-return': ['error', { allowElseIf: false }],
+      'no-eval': 'error',
       'no-extend-native': 'error',
+      'no-extra-bind': 'error',
       'no-implicit-coercion': 'error',
+      'no-iterator': 'error',
+      'no-labels': 'error',
+      'no-lone-blocks': 'error',
       'no-lonely-if': 'error',
+      'no-multi-assign': 'error',
+      'no-multi-str': 'error',
       'no-nested-ternary': 'error',
+      'no-new': 'error',
       'no-new-wrappers': 'error',
+      'no-object-constructor': 'error',
+      'no-octal-escape': 'error',
       'no-param-reassign': ['error', { props: true }],
       'no-promise-executor-return': 'error',
       'no-proto': 'error',
       'no-return-assign': ['error', 'always'],
+      'no-script-url': 'error',
       'no-self-compare': 'error',
       'no-sequences': 'error',
       'no-template-curly-in-string': 'error',
+      'no-undef-init': 'error',
       'no-unmodified-loop-condition': 'error',
       'no-unneeded-ternary': ['error', { defaultAssignment: false }],
       'no-unreachable-loop': 'error',
+      'no-useless-call': 'error',
       'no-useless-computed-key': 'error',
       'no-useless-concat': 'error',
       'no-useless-rename': 'error',
       'no-useless-return': 'error',
       'object-shorthand': 'error',
+      'operator-assignment': ['error', 'always'],
+      // A function expression that uses `this` is reported too, so `this` in
+      // a callback is always the enclosing one.
+      'prefer-arrow-callback': ['error', { allowUnboundThis: false }],
       'prefer-exponentiation-operator': 'error',
+      'prefer-numeric-literals': 'error',
       'prefer-object-has-own': 'error',
       'prefer-object-spread': 'error',
       'prefer-regex-literals': ['error', { disallowRedundantWrapping: true }],
@@ -250,6 +289,8 @@ export default tseslint.config(
       // unknown escape is an error, not a literal) and code-point semantics.
       'require-unicode-regexp': 'error',
       'symbol-description': 'error',
+      'unicode-bom': ['error', 'never'],
+      yoda: ['error', 'never'],
     },
   },
   {
