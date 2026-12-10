@@ -1,4 +1,10 @@
 {
   "extends": "./tsconfig.base.json",
-  "include": ["vitest.config.ts", "vitest.bench.config.ts", "plopfile.ts"]
+  "include": [
+    "vitest.config.ts",
+    "vitest.bench.config.ts",
+    "vitest.setup.ts",
+    "vitest.setup.test.ts",
+    "plopfile.ts"
+  ]
 }

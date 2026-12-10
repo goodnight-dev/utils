@@ -192,6 +192,10 @@ every spy, stubbed global, and stubbed environment variable is reset
 before each test, so no test can lean on another. A run prints its
 seed; `pnpm test --sequence.seed=<seed>` replays a failing order.
 
+A test fails if it writes to the console, or if Node emits a process
+warning while it runs, and the failure lists the output
+(`vitest.setup.ts`).
+
 ## Adding a function
 
 Run `pnpm new` to scaffold the files below from templates; it also
