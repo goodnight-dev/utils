@@ -183,7 +183,7 @@ pnpm typecheck      # tsc --noEmit across packages
 pnpm docs:check     # check the API docs (TypeDoc) without writing them
 pnpm lint           # eslint (strictTypeChecked)
 pnpm format         # prettier --check
-pnpm check:exports  # publint + are-the-types-wrong
+pnpm check:exports  # publint (warnings fail) + are-the-types-wrong
 pnpm check          # everything above, in order
 ```
 
