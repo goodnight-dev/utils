@@ -120,7 +120,7 @@ function isExecutableFile(candidate: string): boolean {
   } catch {
     return false;
   }
-  if (stats?.isFile() !== true) {
+  if (!(stats?.isFile() ?? false)) {
     return false;
   }
   if (IS_WINDOWS) {

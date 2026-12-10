@@ -8,6 +8,19 @@ import unicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+// Unused bindings, for `no-unused-vars` in its TypeScript and core forms.
+// Every parameter counts, so one held only for its position starts with `_`,
+// and a `_` name that is used after all is reported. A caught error is used or
+// left unbound (`catch {}`).
+const UNUSED_VARIABLES = {
+  args: 'all',
+  argsIgnorePattern: '^_',
+  caughtErrors: 'all',
+  ignoreRestSiblings: false,
+  reportUsedIgnorePattern: true,
+  vars: 'all',
+};
+
 export default tseslint.config(
   {
     ignores: [
@@ -113,14 +126,43 @@ export default tseslint.config(
       // numbers as strings, a shadowed binding, a function that returns a value
       // on only some paths, or a type import that leaves a side-effect import
       // behind under `verbatimModuleSyntax`.
+      // A method that reads no `this` is a function, not a method.
+      '@typescript-eslint/class-methods-use-this': 'error',
       '@typescript-eslint/consistent-return': 'error',
+      // `as` never shapes an object or array literal: a literal is annotated
+      // or checked with `satisfies`, so a missing or misspelled property is an
+      // error rather than an assertion.
+      '@typescript-eslint/consistent-type-assertions': [
+        'error',
+        {
+          arrayLiteralTypeAssertions: 'never',
+          assertionStyle: 'as',
+          objectLiteralTypeAssertions: 'never',
+        },
+      ],
       '@typescript-eslint/consistent-type-exports': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/default-param-last': 'error',
       // Every function an export exposes, down to one inside an exported
-      // array, declares its return type.
-      '@typescript-eslint/explicit-module-boundary-types': 'error',
+      // array, declares its return type. None of the rule's allowances apply:
+      // a typed variable, an enclosing function's return type, or an
+      // `as const` body does not stand in for it.
+      '@typescript-eslint/explicit-module-boundary-types': [
+        'error',
+        {
+          allowArgumentsExplicitlyTypedAsAny: false,
+          allowDirectConstAssertionInArrowFunctions: false,
+          allowHigherOrderFunctions: false,
+          allowOverloadFunctions: false,
+          allowTypedFunctionExpressions: false,
+        },
+      ],
       '@typescript-eslint/method-signature-style': 'error',
+      // A thenable that is not a `Promise` is handled like one.
+      '@typescript-eslint/no-floating-promises': [
+        'error',
+        { checkThenables: true },
+      ],
       '@typescript-eslint/no-import-type-side-effects': 'error',
       // A closure made in a loop does not capture a binding the loop changes.
       '@typescript-eslint/no-loop-func': 'error',
@@ -133,8 +175,41 @@ export default tseslint.config(
         { enforceConst: true, ignore: [-1, 0, 1, '0n'] },
       ],
       '@typescript-eslint/no-shadow': 'error',
+      // A boolean is never compared with `true` or `false`, a nullable one
+      // included. With `strict-boolean-expressions` below, a nullable boolean
+      // resolves through `??` (`!(stats?.isFile() ?? false)`). The autofix
+      // leaves the bare nullable boolean, which that rule rejects, so such a
+      // site is fixed by hand.
+      '@typescript-eslint/no-unnecessary-boolean-literal-compare': [
+        'error',
+        {
+          allowComparingNullableBooleansToFalse: false,
+          allowComparingNullableBooleansToTrue: false,
+        },
+      ],
       '@typescript-eslint/no-unnecessary-qualifier': 'error',
+      // `as const` on a literal that already has its literal type is noise.
+      '@typescript-eslint/no-unnecessary-type-assertion': [
+        'error',
+        { checkLiteralConstAssertions: true },
+      ],
+      '@typescript-eslint/no-unused-vars': ['error', UNUSED_VARIABLES],
       '@typescript-eslint/no-useless-empty-export': 'error',
+      // Only an `Error` is thrown, never a value typed `any` or `unknown`. A
+      // caught error may still be rethrown as it is.
+      '@typescript-eslint/only-throw-error': [
+        'error',
+        {
+          allowRethrowing: true,
+          allowThrowingAny: false,
+          allowThrowingUnknown: false,
+        },
+      ],
+      // `??` for a fallback, in a condition too.
+      '@typescript-eslint/prefer-nullish-coalescing': [
+        'error',
+        { ignoreConditionalTests: false },
+      ],
       '@typescript-eslint/prefer-readonly': 'error',
       // Parameters are read-only by contract, checked deeply. Inferred types
       // (callback parameters typed by a library) are exempt because their
@@ -175,7 +250,8 @@ export default tseslint.config(
           requireDefaultForNonUnion: true,
         },
       ],
-      // The TypeScript extension above replaces the core rule.
+      // The TypeScript extensions above replace the core rules.
+      'class-methods-use-this': 'off',
       'no-loop-func': 'off',
     },
   },
@@ -185,11 +261,13 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
     rules: {
       // The core forms of the TypeScript rules above, for the scripts.
+      'class-methods-use-this': 'error',
       'no-loop-func': 'error',
       'no-magic-numbers': [
         'error',
         { enforceConst: true, ignore: [-1, 0, 1, '0n'] },
       ],
+      'no-unused-vars': ['error', UNUSED_VARIABLES],
     },
   },
   {
