@@ -65,15 +65,34 @@ export default tseslint.config(
     // preset turns off three core rules (`no-invalid-regexp`,
     // `no-useless-backreference`, `no-empty-character-class`) in favor of its
     // own versions of them, and it ships six rules as warnings, which are
-    // errors here like every other rule.
+    // errors here like every other rule. Beyond the preset, the rules of the
+    // plugin's `all` config that the code already meets: each escape in one
+    // form (hexadecimal, `\u{…}`, Unicode property names), no octal escape,
+    // control character, or stray backslash, a quantifier for a repeat, a
+    // named group read by its name, and `exec` or `test` where `match` would
+    // do the same.
     extends: [regexp.configs['flat/recommended']],
     rules: {
       'regexp/confusing-quantifier': 'error',
+      'regexp/grapheme-string-literal': 'error',
+      'regexp/hexadecimal-escape': 'error',
+      'regexp/no-control-character': 'error',
       'regexp/no-empty-alternative': 'error',
       'regexp/no-lazy-ends': 'error',
+      'regexp/no-octal': 'error',
       'regexp/no-potentially-useless-backreference': 'error',
+      'regexp/no-standalone-backslash': 'error',
       'regexp/no-useless-flag': 'error',
       'regexp/optimal-lookaround-quantifier': 'error',
+      'regexp/prefer-escape-replacement-dollar-char': 'error',
+      'regexp/prefer-named-backreference': 'error',
+      'regexp/prefer-named-replacement': 'error',
+      'regexp/prefer-quantifier': 'error',
+      'regexp/prefer-regexp-exec': 'error',
+      'regexp/prefer-regexp-test': 'error',
+      'regexp/prefer-result-array-groups': 'error',
+      'regexp/unicode-escape': 'error',
+      'regexp/unicode-property': 'error',
     },
   },
   {
@@ -82,18 +101,45 @@ export default tseslint.config(
     // of them (`logical-assignment-operators`, `no-negated-condition`,
     // `no-process-exit`, `no-nested-ternary`). The core rules block below
     // turns `no-nested-ternary` back on, since eslint-config-prettier turns
-    // unicorn's version off.
+    // unicorn's version off. Beyond the preset, the rules of the plugin's
+    // `all` config that the code already meets.
     extends: [unicorn.configs.recommended],
     rules: {
+      'unicorn/consistent-destructuring': 'error',
+      // Each kind of function in one form: an exported function is a
+      // declaration, and a callback, a function stored in a variable, and any
+      // other function expression is an arrow function. Named functions and
+      // object-literal methods take either form for now; both forms appear.
+      'unicorn/consistent-function-style': [
+        'error',
+        {
+          callbacks: 'arrow-function',
+          default: 'arrow-function',
+          defaultExport: 'declaration',
+          namedExports: 'declaration',
+          namedFunctions: 'ignore',
+          objectProperties: 'ignore',
+          reassignedVariables: 'arrow-function',
+          typedVariables: 'arrow-function',
+        },
+      ],
+      'unicorn/iteration-fallback-style': 'error',
       // `a ||= b`, not `a = a || b` or an `if` that means the same.
       'unicorn/logical-assignment-operators': [
         'error',
         'always',
         { enforceForIfStatements: true },
       ],
+      'unicorn/no-array-front-mutation': 'error',
       // Doc comments keep the TSDoc form used here, with ` * ` on each line of
       // a multi-line comment; a one-line comment stays on one line.
       'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
+      'unicorn/no-async-promise-finally': 'error',
+      'unicorn/no-invalid-file-input-accept': 'error',
+      'unicorn/no-missing-local-resource': 'error',
+      'unicorn/no-repeated-call-wrappers': 'error',
+      'unicorn/no-unnecessary-default-arguments': 'error',
+      'unicorn/no-unused-properties': 'error',
       // Decimal numbers of four or more digits group in threes (`1_024`).
       // Hexadecimal groups in fours, so a code point keeps its U+ form
       // (`0xd800`) and only a longer value takes a separator (`0x10_ffff`).
@@ -104,7 +150,12 @@ export default tseslint.config(
           number: { groupLength: 3, minimumDigits: 4 },
         },
       ],
+      'unicorn/prefer-json-import': 'error',
+      'unicorn/require-post-message-target-origin': 'error',
       'unicorn/single-line-block-comment-style': ['error', 'single-line'],
+      // Checks nothing until it is given patterns; on, so that patterns added
+      // here apply at once.
+      'unicorn/string-content': 'error',
     },
   },
   {
