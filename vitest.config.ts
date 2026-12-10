@@ -22,6 +22,18 @@ const config: ViteUserConfig = defineConfig({
       reporter: ['text', 'html', 'lcov'],
     },
     include: ['packages/*/src/**/*.test.ts'],
+    // Every spy is reset, and every `vi.spyOn` restored, before each test, so
+    // no test sees calls or an implementation an earlier test left behind.
+    mockReset: true,
+    restoreMocks: true,
+    // Files, and the tests in each file, run in a random order, so no test
+    // can depend on running after another. A run prints its seed, and
+    // `pnpm test --sequence.seed=<seed>` replays that order.
+    sequence: { shuffle: { files: true, tests: true } },
+    // A global or environment variable stubbed with `vi.stubGlobal` or
+    // `vi.stubEnv` is put back before each test.
+    unstubEnvs: true,
+    unstubGlobals: true,
   },
 });
 

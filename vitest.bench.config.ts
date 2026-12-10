@@ -26,6 +26,11 @@ const config: ViteUserConfig = mergeConfig(
     test: {
       execArgv: ['--import', BENCH_RESOLVE_HOOK],
       experimental: { viteModuleRunner: false },
+      // Benchmarks run in the order they are written, files and blocks alike,
+      // where tests run shuffled: order shifts the results (the first task in
+      // a comparison gains 1–3%), and the notes record runs made in a chosen
+      // order.
+      sequence: { shuffle: false },
     },
   }),
 );

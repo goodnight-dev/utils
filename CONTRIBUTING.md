@@ -187,6 +187,11 @@ pnpm check          # everything above, in order
 
 Run `pnpm check` before opening a pull request.
 
+Tests run in a random order, the files and the tests in each file, and
+every spy, stubbed global, and stubbed environment variable is reset
+before each test, so no test can lean on another. A run prints its
+seed; `pnpm test --sequence.seed=<seed>` replays a failing order.
+
 ## Adding a function
 
 Run `pnpm new` to scaffold the files below from templates; it also
