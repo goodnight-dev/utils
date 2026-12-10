@@ -22,6 +22,12 @@ const BYTES_PER_KIB = 1_024;
 const BLOB_KIB = 512;
 const BLOB_FILL_BYTE = 0x07;
 
+// The many-files tree's shape: about a thousand files of a few hundred bytes,
+// like a source tree, so the per-file system calls outweigh the hashing.
+const MANY_FILES_DIRECTORIES = 20;
+const MANY_FILES_PER_DIRECTORY = 50;
+const MANY_FILES_LINES = 10;
+
 /** Two independently-rooted trees for {@link createCollisionPair}. */
 export interface CollisionPair {
   readonly left: string;
@@ -64,5 +70,35 @@ export function createFingerprintTree(): string {
     path.join(root, 'assets', 'blob.bin'),
     Buffer.alloc(BLOB_KIB * BYTES_PER_KIB, BLOB_FILL_BYTE),
   );
+  return root;
+}
+
+/**
+ * A deterministic tree of many small files (1,000 in 20 directories), where
+ * `key: 'content'` spends its time on the work done once per file (classifying,
+ * opening, and reading it) rather than on hashing bytes, so a benchmark over it
+ * measures that per-file work. The caller is responsible for removing the
+ * returned root.
+ */
+export function createManyFilesTree(): string {
+  const root = mkdtempSync(path.join(tmpdir(), 'node-many-files-'));
+  for (
+    let directoryIndex = 0;
+    directoryIndex < MANY_FILES_DIRECTORIES;
+    directoryIndex += 1
+  ) {
+    const directory = path.join(root, `module-${String(directoryIndex)}`);
+    mkdirSync(directory);
+    for (
+      let fileIndex = 0;
+      fileIndex < MANY_FILES_PER_DIRECTORY;
+      fileIndex += 1
+    ) {
+      writeFileSync(
+        path.join(directory, `file-${String(fileIndex)}.ts`),
+        `export const value = ${String(fileIndex)};\n`.repeat(MANY_FILES_LINES),
+      );
+    }
+  }
   return root;
 }
