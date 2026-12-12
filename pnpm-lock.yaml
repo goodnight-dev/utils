@@ -305,9 +305,6 @@ importers:
 
   packages/utils:
     dependencies:
-      '@goodnight-dev/node':
-        specifier: workspace:*
-        version: link:../node
       '@goodnight-dev/predicate':
         specifier: workspace:*
         version: link:../predicate

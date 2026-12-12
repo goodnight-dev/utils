@@ -11,6 +11,12 @@ import { describe, expect, it } from 'vitest';
 // longer be separated: one calling another, a shared top-level value, a
 // side-effecting barrel, or a build that stops tree-shaking.
 //
+// Every bundle targets the browser, so it also guards the umbrella's other
+// promise: it runs in any JavaScript runtime. esbuild resolves a module's
+// imports before it tree-shakes, so a `node:` import anywhere in the graph
+// fails the build for the browser, even under a named import that does not
+// use it.
+//
 // It bundles the published `dist`, so the packages must be built first. `pnpm
 // check` builds before it runs tests; if you run this in isolation, `pnpm
 // build` once beforehand. `resolveDir` is relative to the repo root, which is
@@ -20,18 +26,25 @@ async function bundleNamedImport(
   specifier: string,
   name: string,
 ): Promise<string> {
+  return bundleSource(
+    specifier,
+    `import { ${name} } from '${specifier}';\nglobalThis.__keep = ${name};`,
+  );
+}
+
+async function bundleSource(
+  specifier: string,
+  source: string,
+): Promise<string> {
   let result: BuildResult<{ write: false }>;
   try {
     result = await build({
       bundle: true,
       format: 'esm',
       logLevel: 'silent',
-      // The umbrella barrel re-exports @goodnight-dev/node, whose functions import
-      // `node:` builtins; bundle for Node so esbuild externalizes them instead of
-      // failing to resolve them while loading the barrel to tree-shake it.
-      platform: 'node',
+      platform: 'browser',
       stdin: {
-        contents: `import { ${name} } from '${specifier}';\nglobalThis.__keep = ${name};`,
+        contents: source,
         loader: 'js',
         resolveDir: 'packages/utils', // resolves the leaf (dependency) and the umbrella (self-reference)
       },
@@ -40,7 +53,7 @@ async function bundleNamedImport(
     });
   } catch (error) {
     throw new Error(
-      `Failed to bundle '${specifier}'. Build the packages first (pnpm build); this fixture bundles the published dist.`,
+      `Failed to bundle '${specifier}' for the browser. Build the packages first (pnpm build), as this fixture bundles the published dist; otherwise see the cause, such as a node: import.`,
       { cause: error },
     );
   }
@@ -57,7 +70,8 @@ async function bundleNamedImport(
 const CAPITALIZE_FN = /\bcapitalize\b/u;
 const CAMEL_CASE_FN = /\bcamelCase\b/u;
 const ASCII_STRING_PREDICATE_FN = /\bisAsciiString\b/u;
-const FIND_UP_SYNC_FN = /\bfindUpSync\b/u;
+// A module specifier for a Node builtin, quoted as an import or a require.
+const NODE_BUILTIN_SPECIFIER = /["']node:/u;
 // Internal sentinels unique to one function, as a second, independent check.
 const CAPITALIZE_INTERNAL = 'slice(first.length)';
 const CAMEL_CASE_INTERNAL = 'UNICODE_ALPHANUMERIC_REGEX';
@@ -131,15 +145,21 @@ describe('tree-shaking across packages', () => {
     expect(bundle).toMatch(CAMEL_CASE_FN);
     expect(bundle).not.toMatch(ASCII_STRING_PREDICATE_FN);
   });
+});
 
-  it('umbrella barrel: importing findUpSync excludes the string and predicate packages', async () => {
-    const bundle = await bundleNamedImport(
+// The umbrella re-exports only packages that run in any JavaScript runtime;
+// `@goodnight-dev/node` stands outside it. Keeping the whole namespace leaves
+// tree-shaking nothing to drop, so every module the suite ships is in this
+// bundle, and none of them may import a Node builtin.
+describe('runtime neutrality', () => {
+  it('umbrella barrel: the whole suite bundles for the browser with no node: import', async () => {
+    const bundle = await bundleSource(
       '@goodnight-dev/utils',
-      'findUpSync',
+      "import * as suite from '@goodnight-dev/utils';\nglobalThis.__keep = suite;",
     );
 
-    expect(bundle).toMatch(FIND_UP_SYNC_FN);
-    expect(bundle).not.toMatch(CAMEL_CASE_FN);
-    expect(bundle).not.toMatch(ASCII_STRING_PREDICATE_FN);
+    expect(bundle).toMatch(CAMEL_CASE_FN);
+    expect(bundle).toMatch(ASCII_STRING_PREDICATE_FN);
+    expect(bundle).not.toMatch(NODE_BUILTIN_SPECIFIER);
   });
 });
