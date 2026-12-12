@@ -35,9 +35,11 @@ required checks too.
 
 3. Read the ruleset, rewrite the `check (node …)` contexts, and write
    it back in one pipeline. Going through the live ruleset preserves
-   every other rule plus its conditions and bypass actors. Each check
-   names `integration_id` 15368, GitHub Actions, so no other source
-   can report it:
+   every other rule plus its conditions and bypass actors, and the
+   filter replaces only the `check (node …)` contexts, so every other
+   required check, such as `workflows`, stays. Each check names
+   `integration_id` 15368, GitHub Actions, so no other source can
+   report it:
 
    ```sh
    gh api repos/goodnight-dev/utils/rulesets/"$RULESET_ID" \
@@ -45,11 +47,13 @@ required checks too.
          name, target, enforcement, conditions, bypass_actors,
          rules: (.rules | map(
            if .type == "required_status_checks"
-           then .parameters.required_status_checks = [
-             {context: "check (node 22)", integration_id: 15368},
-             {context: "check (node 24)", integration_id: 15368},
-             {context: "check (node 26)", integration_id: 15368}
-           ]
+           then .parameters.required_status_checks |= (
+             map(select(.context | startswith("check (node ") | not)) + [
+               {context: "check (node 22)", integration_id: 15368},
+               {context: "check (node 24)", integration_id: 15368},
+               {context: "check (node 26)", integration_id: 15368}
+             ]
+           )
            else . end
          ))
        }' \
@@ -57,7 +61,8 @@ required checks too.
        --input -
    ```
 
-4. Confirm the required set matches the matrix:
+4. Confirm the required set has one `check (node …)` context for each
+   version in the matrix, beside the other required checks:
 
    ```sh
    gh api repos/goodnight-dev/utils/rulesets/"$RULESET_ID" \
