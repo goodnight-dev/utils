@@ -193,14 +193,18 @@ describe('digestFile', () => {
   it.skipIf(IS_WINDOWS)(
     'skips a FIFO put in its place, without reading it',
     () => {
-      const classified = lstatSync(file);
-      rmSync(file);
-      execFileSync('mkfifo', [file]);
-      // While this test holds the FIFO open for writing, no open of it waits
-      // for a writer, so a regression fails here rather than hanging the run.
-      // The flag that keeps the open from waiting is checked below.
-      const writer = openSync(file, constants.O_RDWR);
+      // The FIFO is made under a name of its own and held open for writing
+      // before the lstat. While this test holds it, no open of it waits for
+      // a writer, so a regression fails here rather than hanging the run;
+      // the flag that keeps the open from waiting is checked below. Opening
+      // it before the lstat also keeps the test from opening a path it has
+      // checked, the pattern CodeQL's js/file-system-race reports.
+      const fifo = path.join(directory, 'fifo');
+      execFileSync('mkfifo', [fifo]);
+      const writer = openSync(fifo, constants.O_RDWR);
       try {
+        const classified = lstatSync(file);
+        renameSync(fifo, file);
         expect(digestFile(file, classified, 'sha256')).toBeUndefined();
       } finally {
         closeSync(writer);
