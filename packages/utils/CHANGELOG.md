@@ -1,5 +1,12 @@
 # @goodnight-dev/utils
 
+## 0.5.5
+
+### Patch Changes
+
+- Updated dependencies [6150bd9]
+  - @goodnight-dev/node@0.1.1
+
 ## 0.5.4
 
 ### Patch Changes
