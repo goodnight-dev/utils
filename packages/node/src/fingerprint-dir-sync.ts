@@ -3,7 +3,11 @@ import type { Stats } from 'node:fs';
 
 import { createHash } from 'node:crypto';
 import {
+  closeSync,
+  constants,
+  fstatSync,
   lstatSync,
+  openSync,
   readdirSync,
   readFileSync,
   readlinkSync,
@@ -44,6 +48,17 @@ export interface FingerprintOptions {
 const NUL = '\0';
 
 /**
+ * The flags {@link digestFile} opens a file with. `O_NOFOLLOW` makes the open
+ * fail on a symlink instead of following it, `O_NONBLOCK` makes it return at
+ * once on a FIFO instead of waiting for a writer, and `O_NOCTTY` keeps a
+ * terminal device from becoming the process's controlling terminal. Windows
+ * has none of the three, so there the identity check in `digestFile` guards
+ * alone. Internal: exported so a test can check the flags, which the FIFO test
+ * cannot do without risking a hang. Not re-exported from the barrel.
+ */
+export const READ_FLAGS: number = /* @__PURE__ */ readFlags();
+
+/**
  * Walk `directory` and return its files and symlinks as sorted {@link Entry}
  * records, or `undefined` if `directory` does not exist; throws if `directory`
  * is not a directory.
@@ -69,9 +84,24 @@ export function collectEntries(
     throw new Error(`fingerprintDirSync: not a directory: ${root}`);
   }
 
-  // The walk appends to `entries` through this closure instead of receiving it
-  // as an output parameter, so no function mutates an argument it was given.
+  // The walk appends to `entries` through these closures instead of receiving
+  // it as an output parameter, so no function mutates an argument it was given.
   const entries: Entry[] = [];
+  // An `undefined` value is an entry replaced or removed between its lstat and
+  // its read: it is skipped, as one that vanished before its lstat is.
+  function record(
+    kind: Entry['kind'],
+    absolute: string,
+    value: string | undefined,
+  ): void {
+    if (value !== undefined) {
+      entries.push({
+        kind,
+        path: toPosix(path.relative(root, absolute)),
+        value,
+      });
+    }
+  }
   function walk(currentDirectory: string): void {
     for (const name of readdirSync(currentDirectory)) {
       const absolute = path.join(currentDirectory, name);
@@ -87,23 +117,19 @@ export function collectEntries(
       if (stats.isDirectory()) {
         walk(absolute);
       } else if (stats.isSymbolicLink()) {
-        entries.push({
-          kind: 'link',
-          path: toPosix(path.relative(root, absolute)),
-          value:
-            key === 'mtime' ? String(stats.mtimeMs) : readlinkSync(absolute),
-        });
+        record(
+          'link',
+          absolute,
+          key === 'mtime' ? String(stats.mtimeMs) : readLinkTarget(absolute),
+        );
       } else if (stats.isFile()) {
-        entries.push({
-          kind: 'file',
-          path: toPosix(path.relative(root, absolute)),
-          value:
-            key === 'mtime'
-              ? String(stats.mtimeMs)
-              : createHash(algorithm)
-                  .update(readFileSync(absolute))
-                  .digest('hex'),
-        });
+        record(
+          'file',
+          absolute,
+          key === 'mtime'
+            ? String(stats.mtimeMs)
+            : digestFile(absolute, stats, algorithm),
+        );
       }
       // Sockets, FIFOs, and devices are skipped — no reproducible content.
     }
@@ -111,6 +137,45 @@ export function collectEntries(
   walk(root);
   entries.sort(compareByPath);
   return entries;
+}
+
+/**
+ * Hash the regular file the walk classified at `absolute`, read through a
+ * descriptor so the bytes hashed are that file's and no other's: the open
+ * refuses a symlink and does not wait on a FIFO ({@link READ_FLAGS}), and the
+ * descriptor must be a regular file with the device and inode of `classified`,
+ * the walk's lstat of the path. Returns `undefined` when the path no longer
+ * names that file, because it was replaced or removed after the lstat, and
+ * throws when it still does but cannot be read.
+ * Internal: exported so the tests can replace the path between the lstat and
+ * the read. Not re-exported from the barrel.
+ */
+export function digestFile(
+  absolute: string,
+  classified: Stats,
+  algorithm: string,
+): string | undefined {
+  let descriptor: number;
+  try {
+    descriptor = openSync(absolute, READ_FLAGS);
+  } catch (error) {
+    // The error a replaced entry raises depends on the platform and on what
+    // replaced it (ELOOP for a symlink, but EMLINK on FreeBSD; ENXIO for a
+    // socket on Linux, an error libuv has no name for on macOS), so look again
+    // rather than match error codes.
+    const current = lstatOrUndefined(absolute);
+    if (current !== undefined && isSameFile(current, classified)) {
+      throw error;
+    }
+    return undefined;
+  }
+  try {
+    return isSameFile(fstatSync(descriptor), classified)
+      ? createHash(algorithm).update(readFileSync(descriptor)).digest('hex')
+      : undefined;
+  } finally {
+    closeSync(descriptor);
+  }
 }
 
 /**
@@ -123,8 +188,16 @@ export function collectEntries(
  * — fast, reads no bytes, ideal as a build cache key) or by a hash of its
  * contents (`key: 'content'` — robust against a filesystem whose timestamps are
  * coarse or get reset). Symlinks are recorded by their target (or mtime), never
- * followed, so the walk cannot loop or escape the tree. Empty directories do not
- * affect the result.
+ * followed, so the walk of a tree that is not changing cannot loop or escape
+ * it. Empty directories do not affect the result.
+ *
+ * A tree that changes during the walk is fingerprinted as the walk finds it. A
+ * file is read through a descriptor that refuses a symlink and does not wait on
+ * a FIFO, and only if it is still the file the walk classified; an entry
+ * replaced or removed in between is skipped. A directory replaced by a symlink
+ * mid-walk can still lead the walk out of the tree, since Node has no way to
+ * walk a tree by descriptor, so do not fingerprint a tree that someone less
+ * trusted than the caller can change while the walk runs.
  *
  * Synchronous. Returns `''` for a directory that does not exist — so a missing
  * tree is falsy and distinct from a real but empty one, which hashes to a stable
@@ -173,6 +246,26 @@ export function fingerprintDirSync(
   return hash.digest('hex');
 }
 
+/**
+ * The target of the symlink the walk classified at `absolute`, or `undefined`
+ * when the path no longer names a symlink, because it was replaced or removed
+ * after the lstat. The target is only a string, so a different symlink put in
+ * its place is read like the original.
+ * Internal: exported so the tests can replace the path between the lstat and
+ * the read. Not re-exported from the barrel.
+ */
+export function readLinkTarget(absolute: string): string | undefined {
+  try {
+    return readlinkSync(absolute);
+  } catch {
+    // readlink needs nothing the walk's lstat did not, so after that lstat
+    // succeeded it fails only when the path no longer names a symlink (EINVAL,
+    // ENOENT, ENOTDIR) or the disk fails (EIO, and the walk skips an entry
+    // whose lstat fails that way too). Either way the entry is skipped.
+    return undefined;
+  }
+}
+
 // Code-unit order rather than `localeCompare`, so the fingerprint does not
 // depend on the runtime's locale or ICU data.
 function compareByPath(a: Entry, b: Entry): number {
@@ -183,6 +276,35 @@ function compareByPath(a: Entry, b: Entry): number {
     return 1;
   }
   return 0;
+}
+
+// A file put in place of another has its own inode. Comparing the type as well
+// covers a filesystem that hands a removed file's inode number to whatever is
+// created next.
+function isSameFile(current: Stats, classified: Stats): boolean {
+  return (
+    current.isFile() &&
+    current.dev === classified.dev &&
+    current.ino === classified.ino
+  );
+}
+
+function lstatOrUndefined(absolute: string): Stats | undefined {
+  try {
+    return lstatSync(absolute);
+  } catch {
+    return undefined;
+  }
+}
+
+function readFlags(): number {
+  // Node's types declare every open flag on every platform, but Windows lacks
+  // these three; the zeros stand in for them there.
+  const available: Partial<typeof constants> = constants;
+  const flags = { O_NOCTTY: 0, O_NOFOLLOW: 0, O_NONBLOCK: 0, ...available };
+  return (
+    constants.O_RDONLY | flags.O_NOCTTY | flags.O_NOFOLLOW | flags.O_NONBLOCK
+  );
 }
 
 function toPosix(relativePath: string): string {
