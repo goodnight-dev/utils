@@ -207,6 +207,27 @@ never lower one.
 on any TypeDoc warning: an export without a doc comment, a broken
 `{@link}`, or a relative link TypeDoc cannot follow.
 
+CI's `workflows` job checks the GitHub Actions workflows and
+Dependabot's config with two tools, and fails on anything either
+reports: actionlint checks syntax, expressions, and the scripts in
+`run` steps (through shellcheck), and zizmor looks for security
+problems at its strictest persona, `auditor`. Neither is part of
+`pnpm check`. To run them by hand from the repository root, with
+Docker, uv, and the GitHub CLI installed:
+
+```sh
+docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+GH_TOKEN="$(gh auth token)" uvx zizmor@1.33.1 --persona auditor --strict-collection .
+```
+
+zizmor reads `.github/zizmor.yml` on its own. Without a token it runs
+offline and skips its online audits, such as the one that checks each
+action's pinned commit against the version in its comment; only a
+warning at the top of its output says so. A zizmor finding that is
+wrong for its line is ignored on that line, with the reason in the
+same comment (`# zizmor: ignore[artipacked] <why>`), never in
+`.github/zizmor.yml`, which would hide the reason from the line.
+
 ## Adding a function
 
 Run `pnpm new` to scaffold the files below from templates; it also
