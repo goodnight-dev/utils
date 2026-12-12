@@ -1,5 +1,13 @@
 # @goodnight-dev/node
 
+## 0.1.2
+
+### Patch Changes
+
+- a98deff: The README no longer points to `@goodnight-dev/utils`, which stops
+  re-exporting this package in `utils` 0.6.0: depend on
+  `@goodnight-dev/node` directly.
+
 ## 0.1.1
 
 ### Patch Changes
