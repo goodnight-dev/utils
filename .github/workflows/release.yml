@@ -9,6 +9,7 @@ on:
 # what it needs.
 permissions: {}
 
+# One release at a time; a release in progress is never cancelled.
 concurrency:
   group: release
   cancel-in-progress: false
@@ -18,13 +19,16 @@ env:
 
 jobs:
   release:
+    name: release
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write # to push the version branch and release tags, and create GitHub Releases
       pull-requests: write # to open and update the "Version Packages" PR
       id-token: write # to publish to npm over OIDC, with provenance
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: true # zizmor: ignore[artipacked] release-publish.mjs pushes the release tags with git
 

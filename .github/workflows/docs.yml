@@ -28,11 +28,14 @@ env:
 
 jobs:
   build:
+    name: build
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read # to check out the repository
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -57,8 +60,10 @@ jobs:
           path: docs/api
 
   deploy:
+    name: deploy
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       pages: write # to deploy the site to GitHub Pages
       id-token: write # to prove to GitHub Pages where the deployment comes from
