@@ -5,11 +5,9 @@ on:
     branches: [main]
 
 # changesets/action opens the "Version Packages" PR and, on merge, publishes.
-# `id-token: write` is required for npm OIDC trusted publishing + provenance.
-permissions:
-  contents: write
-  pull-requests: write
-  id-token: write
+# Least privilege: nothing for the workflow as a whole; the release job asks for
+# what it needs.
+permissions: {}
 
 concurrency:
   group: release
@@ -21,6 +19,10 @@ env:
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # to push the version branch and release tags, and create GitHub Releases
+      pull-requests: write # to open and update the "Version Packages" PR
+      id-token: write # to publish to npm over OIDC, with provenance
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

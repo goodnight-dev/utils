@@ -10,9 +10,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# Least privilege: CI only needs to read the repo.
-permissions:
-  contents: read
+# Least privilege: nothing for the workflow as a whole; each job asks for what
+# it needs.
+permissions: {}
 
 env:
   # Don't install git hooks in CI (the `prepare` script runs `lefthook install`).
@@ -22,6 +22,8 @@ jobs:
   check:
     name: check (node ${{ matrix.node }})
     runs-on: ubuntu-latest
+    permissions:
+      contents: read # to check out the repository
     strategy:
       fail-fast: false
       matrix:

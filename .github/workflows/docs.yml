@@ -14,11 +14,9 @@ on:
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 
-# Grant the token what it needs to publish to GitHub Pages.
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# Least privilege: nothing for the workflow as a whole; each job asks for what
+# it needs.
+permissions: {}
 
 # One deployment at a time; don't cancel an in-progress one.
 concurrency:
@@ -31,6 +29,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read # to check out the repository
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -57,6 +57,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write # to deploy the site to GitHub Pages
+      id-token: write # to prove to GitHub Pages where the deployment comes from
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
