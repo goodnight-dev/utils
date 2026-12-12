@@ -15,7 +15,7 @@ helpers you end up rewriting in every project, packaged the right way.
 ## Install
 
 ```sh
-# the whole suite
+# the umbrella: every package that runs in any JavaScript runtime
 pnpm add @goodnight-dev/utils
 
 # or just the area you need (independently versioned)
@@ -35,16 +35,19 @@ import { capitalize } from '@goodnight-dev/utils/string';
 import { capitalize } from '@goodnight-dev/utils';
 ```
 
-All three are fully typed, ESM-only, and tree-shakable.
+All three are fully typed, ESM-only, and tree-shakable. The umbrella
+carries only packages that run in any JavaScript runtime, so the
+Node-platform utilities come from `@goodnight-dev/node` alone.
 
 ## Packages
 
-| Package                    | Description                                             |
-| -------------------------- | ------------------------------------------------------- |
-| `@goodnight-dev/utils`     | Umbrella package                                        |
-| `@goodnight-dev/async`     | Async steps run one at a time (not yet in the umbrella) |
-| `@goodnight-dev/predicate` | Type and value predicates (`is*`)                       |
-| `@goodnight-dev/string`    | String utilities                                        |
+| Package                    | Description                                                          |
+| -------------------------- | -------------------------------------------------------------------- |
+| `@goodnight-dev/utils`     | Umbrella package                                                     |
+| `@goodnight-dev/async`     | Async steps run one at a time (not yet in the umbrella)              |
+| `@goodnight-dev/node`      | Filesystem, process, and PATH helpers for Node (not in the umbrella) |
+| `@goodnight-dev/predicate` | Type and value predicates (`is*`)                                    |
+| `@goodnight-dev/string`    | String utilities                                                     |
 
 ## Project goals
 

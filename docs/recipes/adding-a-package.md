@@ -125,6 +125,11 @@ pnpm --filter @goodnight-dev/array add -D tsdown typescript
 
 ## 3. Wire it into the umbrella
 
+Skip this step for a package tied to one runtime, such as one that
+imports Node builtins (`node:`): the umbrella re-exports only packages
+that run in any JavaScript runtime, and `@goodnight-dev/node` stands
+outside it. If `pnpm new` wired such a package in, undo that.
+
 So `import { ... } from '@goodnight-dev/utils/array'` and the
 whole-suite barrel both work:
 
