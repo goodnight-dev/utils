@@ -1,22 +1,50 @@
 // eslint-disable-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync)
-import { rmSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createHash } from 'node:crypto';
+import {
+  lstatSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from 'vitest';
 
 /* eslint-disable unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync) */
-import { fingerprintDirSync } from './fingerprint-dir-sync';
+import { digestFile, fingerprintDirSync } from './fingerprint-dir-sync';
 import {
+  digestFileByPath,
   fingerprintDirBuildString,
+  fingerprintDirByPath,
   fingerprintDirNaive,
 } from './fingerprint-dir-sync.alternatives';
 /* eslint-enable unicorn/name-replacements -- the imports it names end here */
-import { createCollisionPair, createFingerprintTree } from './node.fixtures';
+import {
+  createCollisionPair,
+  createFingerprintTree,
+  createManyFilesTree,
+} from './node.fixtures';
 
 // Correctness is the gate, speed is the table. The chosen implementation is the
 // oracle: an alternative earns a place in the benchmark only if it reproduces
 // the chosen digest exactly across the corpus; a scheme that merely looks
 // plausible gets a disqualifying assertion instead.
 describe('fingerprintDirSync alternatives', () => {
+  let manyFiles: string;
   let tree: string;
+
+  beforeAll(() => {
+    manyFiles = createManyFilesTree();
+  });
 
   beforeEach(() => {
     tree = createFingerprintTree();
@@ -24,6 +52,10 @@ describe('fingerprintDirSync alternatives', () => {
 
   afterEach(() => {
     rmSync(tree, { force: true, recursive: true });
+  });
+
+  afterAll(() => {
+    rmSync(manyFiles, { force: true, recursive: true });
   });
 
   it('fingerprintDirBuildString matches fingerprintDirSync across the corpus', () => {
@@ -35,6 +67,41 @@ describe('fingerprintDirSync alternatives', () => {
       }
     }
   });
+
+  it('fingerprintDirByPath matches fingerprintDirSync across the corpus', () => {
+    for (const root of [tree, manyFiles]) {
+      for (const key of ['mtime', 'content'] as const) {
+        for (const algorithm of ['sha256', 'sha512']) {
+          expect(fingerprintDirByPath(root, { algorithm, key })).toBe(
+            fingerprintDirSync(root, { algorithm, key }),
+          );
+        }
+      }
+    }
+  });
+
+  it.skipIf(process.platform === 'win32')(
+    'fingerprintDirByPath is disqualified — its read follows a symlink swapped in after the lstat',
+    () => {
+      const outside = mkdtempSync(path.join(tmpdir(), 'node-outside-'));
+      try {
+        const secret = path.join(outside, 'secret.txt');
+        writeFileSync(secret, 'outside the tree');
+        const file = path.join(tree, 'README');
+        const classified = lstatSync(file); // the walk sees a regular file...
+        rmSync(file); // ...and a writer swaps in a symlink before the read
+        symlinkSync(secret, file);
+        // The chosen read refuses the symlink...
+        expect(digestFile(file, classified, 'sha256')).toBeUndefined();
+        // ...where the original read follows it out of the tree.
+        expect(digestFileByPath(file, 'sha256')).toBe(
+          createHash('sha256').update('outside the tree').digest('hex'),
+        );
+      } finally {
+        rmSync(outside, { force: true, recursive: true });
+      }
+    },
+  );
 
   it('fingerprintDirNaive is disqualified — it collides on distinct trees', () => {
     const { left, right } = createCollisionPair();
