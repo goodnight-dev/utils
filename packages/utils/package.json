@@ -1,7 +1,7 @@
 {
   "name": "@goodnight-dev/utils",
   "version": "0.5.5",
-  "description": "The complete @goodnight-dev utility suite — import everything or by subpath.",
+  "description": "The @goodnight-dev utility suite for any JavaScript runtime — import everything or by subpath.",
   "keywords": [
     "utils",
     "typescript",
@@ -26,10 +26,6 @@
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
     },
-    "./node": {
-      "types": "./dist/node.d.mts",
-      "import": "./dist/node.mjs"
-    },
     "./predicate": {
       "types": "./dist/predicate.d.mts",
       "import": "./dist/predicate.mjs"
@@ -53,7 +49,6 @@
     "build": "tsdown"
   },
   "dependencies": {
-    "@goodnight-dev/node": "workspace:*",
     "@goodnight-dev/predicate": "workspace:*",
     "@goodnight-dev/string": "workspace:*"
   },

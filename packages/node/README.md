@@ -19,13 +19,9 @@ pnpm add @goodnight-dev/node
 npm install @goodnight-dev/node
 ```
 
-The same utilities are available through the umbrella package, if
-you'd rather depend on one thing:
-
-```ts
-import {} from '@goodnight-dev/utils/node';
-import {} from '@goodnight-dev/utils';
-```
+This package is not in the `@goodnight-dev/utils` umbrella, which
+re-exports only packages that run in any JavaScript runtime: depend on
+`@goodnight-dev/node` directly.
 
 ## API
 
