@@ -170,7 +170,7 @@ The shapes, and the evidence that they cost nothing at runtime, are in
 
 ## Development
 
-This is a [pnpm](https://pnpm.io) workspace; Node `>=22` (see
+This is a [pnpm](https://pnpm.io) workspace; Node `>=24` (see
 `.nvmrc`).
 
 ```sh

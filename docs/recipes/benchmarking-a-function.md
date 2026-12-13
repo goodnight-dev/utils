@@ -95,9 +95,9 @@ loads modules natively instead of through Vite's module runner. An
 imported function or corpus therefore costs what it costs in a
 consumer's bundle, so call and read imports directly — no copying them
 into locals to dodge overhead. The flip side is that a bench file gets
-no Vite transforms (aliases, `import.meta.env`), and `pnpm bench`
-needs Node 22.18 or later. The reasoning is in the
-[ADR 0003 amendment](../adr/0003-substantiating-performance-claims.md#amendment-native-module-loading-2026-12-04).
+no Vite transforms (aliases, `import.meta.env`); the
+[ADR 0003 amendment](../adr/0003-substantiating-performance-claims.md#amendment-native-module-loading-2026-12-04)
+has the reasoning.
 
 ## 5. Snapshot the results into the notes
 

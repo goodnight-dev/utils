@@ -73,7 +73,7 @@ Create `packages/array/` with these files.
     "./package.json": "./package.json"
   },
   "files": ["dist"],
-  "engines": { "node": ">=22" },
+  "engines": { "node": ">=24" },
   "publishConfig": { "access": "public" },
   "scripts": { "build": "tsdown" }
 }
