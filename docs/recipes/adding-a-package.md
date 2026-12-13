@@ -1,12 +1,14 @@
 # Recipe: adding a package
 
-How to add a new area package (e.g. `@goodnight-dev/array`), wired
-into the umbrella and the docs site. Replace `array` with your area
-name throughout.
+How to add a new area package (e.g. `@goodnight-dev/array`) and put it
+on the docs site. Replace `array` with your area name throughout.
 
 The repo's structure: each leaf package is standalone and
-independently versioned; the umbrella `@goodnight-dev/utils`
-re-exports them so consumers can import the whole suite or by subpath.
+independently versioned. The umbrella `@goodnight-dev/utils`
+re-exports the leaves that run in any JavaScript runtime, each once it
+reaches 1.0.0, so consumers can import the whole suite or by subpath.
+A new package is published on its own, and joins the umbrella later
+(step 3).
 
 ## Scaffold with `pnpm new`
 
@@ -14,13 +16,12 @@ re-exports them so consumers can import the whole suite or by subpath.
 pnpm new            # pick "package", then answer the prompts
 ```
 
-The `package` generator does the mechanical parts of steps 1–4 below:
-it writes the leaf's files from `templates/package/`, wires the
-package into the umbrella (runtime dependency, `./<area>` export
-subpath, tsdown entry, barrel re-export) and the TypeDoc entry points,
-and — because a package is rarely useful empty — offers to roll
-straight into [Adding a function](./adding-a-function.md) for the
-first function. Then finish with:
+The `package` generator does the mechanical parts of steps 1, 2, and 4
+below: it writes the leaf's files from `templates/package/`, its build
+tools among them, adds the package to the TypeDoc entry points, and —
+because a package is rarely useful empty — offers to roll straight
+into [Adding a function](./adding-a-function.md) for the first
+function. It leaves the umbrella alone (step 3). Then finish with:
 
 ```sh
 pnpm install        # link the new workspace package
@@ -123,15 +124,20 @@ it:
 pnpm --filter @goodnight-dev/array add -D tsdown typescript
 ```
 
-## 3. Wire it into the umbrella
+## 3. Join the umbrella, after 1.0.0
 
-Skip this step for a package tied to one runtime, such as one that
-imports Node builtins (`node:`): the umbrella re-exports only packages
-that run in any JavaScript runtime, and `@goodnight-dev/node` stands
-outside it. If `pnpm new` wired such a package in, undo that.
+Skip this step for a new package. A package joins the umbrella in a
+minor release of the umbrella after its own 1.0.0, so the umbrella's
+1.0 promise never covers a package still at 0.x. It joins only if it
+runs in any JavaScript runtime: one that imports Node builtins
+(`node:`), such as `@goodnight-dev/node`, never does. Until then, its
+README tells readers to depend on it directly, as the template writes
+it.
 
-So `import { ... } from '@goodnight-dev/utils/array'` and the
-whole-suite barrel both work:
+To bring a package in, wire it in one pull request whose changeset
+bumps `@goodnight-dev/utils` by a minor, so that
+`import { ... } from '@goodnight-dev/utils/array'` and the whole-suite
+barrel both work:
 
 - Add the runtime dependency to `packages/utils/package.json`:
 
@@ -165,6 +171,11 @@ whole-suite barrel both work:
   export * from '@goodnight-dev/array';
   ```
 
+- Add a row to the `## Subpaths` table in `packages/utils/README.md`,
+  drop "(not yet in the umbrella)" from the package's row in the root
+  `README.md`, and replace the package README's note about the
+  umbrella with the umbrella's two import forms.
+
 ## 4. Add it to the API docs
 
 Add the package to `entryPoints` in the root `typedoc.json`:
@@ -182,11 +193,11 @@ And create `packages/array/typedoc.json`:
 }
 ```
 
-Finally, add a row for the package to the two hand-maintained tables:
-the `## Packages` table in the root `README.md` and the `## Subpaths`
-table in `packages/utils/README.md`. (The `pnpm new` generator does
-not touch these — like the per-package README API sections, they are
-prose the author maintains.)
+Finally, add a row for the package to the `## Packages` table in the
+root `README.md`, noting "(not yet in the umbrella)" as `async`'s row
+does, or "(not in the umbrella)" for a package tied to one runtime, as
+`node`'s does. (The `pnpm new` generator does not touch it — like the
+per-package README API sections, it is prose the author maintains.)
 
 ## 5. Add a first function
 
@@ -197,7 +208,7 @@ Follow [Adding a function](./adding-a-function.md).
 ```sh
 pnpm install      # links the new workspace package
 pnpm check        # format, lint, build, typecheck, docs, coverage, package exports
-pnpm changeset    # select the new package; the umbrella is bumped automatically
+pnpm changeset    # select the new package
 ```
 
 A new package has no coverage thresholds of its own, so only the

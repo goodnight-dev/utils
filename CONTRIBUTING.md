@@ -255,8 +255,11 @@ fully wired up. The steps:
 7. Run `pnpm check`, then add a changeset: `pnpm changeset`.
 
 To start a whole new area package, run `pnpm new` and pick the
-`package` generator: it scaffolds the leaf, wires it into the
-umbrella, and can roll straight into the first function.
+`package` generator: it scaffolds the leaf, adds it to the API docs,
+and can roll straight into the first function. It leaves the umbrella
+alone: a new package is published on its own, and joins the umbrella
+in a minor release after its own 1.0.0, if it runs in any JavaScript
+runtime.
 
 For the full walkthrough — including adding a whole new package and
 cutting a release — see the [recipes](./docs/recipes/):

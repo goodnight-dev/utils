@@ -18,13 +18,10 @@ pnpm add @goodnight-dev/{{dashCase pkg}}
 npm install @goodnight-dev/{{dashCase pkg}}
 ```
 
-The same utilities are available through the umbrella package, if you'd rather
-depend on one thing:
-
-```ts
-import {} from '@goodnight-dev/utils/{{dashCase pkg}}';
-import {} from '@goodnight-dev/utils';
-```
+This package is not in the `@goodnight-dev/utils` umbrella, so depend on
+`@goodnight-dev/{{dashCase pkg}}` directly. A package joins the umbrella in a
+minor release after its own 1.0.0, and only if it runs in any JavaScript
+runtime.
 
 ## API
 
