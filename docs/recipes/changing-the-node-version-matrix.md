@@ -22,7 +22,7 @@ required checks too.
 
    ```yaml
    matrix:
-     node: [22, 24, 26]
+     node: [24, 26]
    ```
 
 2. Resolve the ruleset id by name rather than hardcoding it (the id
@@ -49,7 +49,6 @@ required checks too.
            if .type == "required_status_checks"
            then .parameters.required_status_checks |= (
              map(select(.context | startswith("check (node ") | not)) + [
-               {context: "check (node 22)", integration_id: 15368},
                {context: "check (node 24)", integration_id: 15368},
                {context: "check (node 26)", integration_id: 15368}
              ]
