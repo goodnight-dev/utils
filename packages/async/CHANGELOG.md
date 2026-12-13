@@ -1,5 +1,13 @@
 # @goodnight-dev/async
 
+## 0.2.0
+
+### Minor Changes
+
+- 40c3b87: Require Node 24 or later: `engines.node` is now `>=24`, and CI no
+  longer tests Node 22, which reaches end of life on 2027-04-30. The
+  built code is the same as in the previous release.
+
 ## 0.1.0
 
 ### Minor Changes
