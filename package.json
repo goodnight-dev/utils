@@ -29,7 +29,8 @@
     "publint": "pnpm -r exec publint --strict",
     "attw": "pnpm -r exec attw --pack --profile esm-only .",
     "check:exports": "pnpm run publint && pnpm run attw",
-    "check": "pnpm run format && pnpm run lint && pnpm run build && pnpm run typecheck && pnpm run docs:check && pnpm run test:coverage && pnpm run check:exports",
+    "check:umbrella": "node scripts/check-umbrella.ts",
+    "check": "pnpm run format && pnpm run lint && pnpm run check:umbrella && pnpm run build && pnpm run typecheck && pnpm run docs:check && pnpm run test:coverage && pnpm run check:exports",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "pnpm run build && node scripts/release-publish.mjs"

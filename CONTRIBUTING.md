@@ -184,6 +184,7 @@ pnpm docs:check     # check the API docs (TypeDoc) without writing them
 pnpm lint           # eslint (strictTypeChecked)
 pnpm format         # prettier --check
 pnpm check:exports  # publint (warnings fail) + are-the-types-wrong
+pnpm check:umbrella # the umbrella's pending bump covers its packages'
 pnpm check          # everything above, in order
 ```
 
@@ -316,12 +317,43 @@ Workflow:
 At release time, `pnpm version-packages` (`changeset version`)
 consumes the accumulated changesets: it bumps each package
 independently, regenerates per-package `CHANGELOG.md` files, and bumps
-internal dependents (the `@goodnight-dev/utils` umbrella is patched
-whenever a package it re-exports changes). `pnpm release` then builds
-and runs `changeset publish`.
+internal dependents. `pnpm release` then builds and runs
+`scripts/release-publish.mjs`, which publishes each new version
+([ADR 0002](./docs/adr/0002-oidc-trusted-publishing.md)).
 
 **Why not derive versions from the commit messages?** In a monorepo a
 single commit message can't cleanly express "bump `string` minor and
 `array` patch" — the message is global, but versioning is per-package.
 Changesets lets the author state per-package intent explicitly. Full
 rationale in the ADR linked above.
+
+### The umbrella's version
+
+`@goodnight-dev/utils` moves its version at least as far as every
+package it re-exports, so a caret range on the umbrella never takes in
+a change that the same range on the package would refuse. Changesets
+does not do this alone: when a package the umbrella re-exports is
+released, it bumps the umbrella by a patch, whatever the package's own
+bump (`updateInternalDependencies: "patch"`). `utils` 0.5.4 shipped
+`predicate` 0.7.0's breaking change that way, as a patch that a
+`^0.5.3` range accepted.
+
+So a changeset that bumps a re-exported package by more than a patch
+bumps the umbrella too, as far. A bump counts for what a caret range
+on the old version makes of it:
+
+- From 1.0.0 on, a patch is a fix, a minor a feature, and a major a
+  breaking change.
+- Below 1.0.0, a patch may carry a fix or a feature, and a minor or a
+  major is a breaking change.
+
+The umbrella's bump has to count for at least as much as each of its
+packages'. While both are below 1.0.0, a minor in `predicate` needs a
+minor in `utils`. A package's move to 1.0.0 needs only a minor of an
+umbrella still below it.
+
+`pnpm check` holds every branch to this (`pnpm check:umbrella`,
+`scripts/check-umbrella.ts`): it reads the pending changesets the way
+`changeset version` will, and fails, naming the bump the umbrella
+needs, when the umbrella's falls short. Pick both packages in one
+`pnpm changeset`, each with its own bump.

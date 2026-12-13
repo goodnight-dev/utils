@@ -12,13 +12,16 @@ rationale.
 1. **Every PR that changes a published package includes a changeset.**
    Run `pnpm changeset`, pick the affected package(s) and bump level
    (`patch` / `minor` / `major`), and write a one-line summary. Commit
-   the generated `.changeset/*.md` file alongside your change.
+   the generated `.changeset/*.md` file alongside your change. A
+   package the umbrella re-exports, bumped by more than a patch, takes
+   the umbrella with it, as far; `pnpm check` fails until it does
+   ([CONTRIBUTING, "The umbrella's version"](../../CONTRIBUTING.md#the-umbrellas-version)).
 
 2. **Merge your PR(s) to `main`.** The `Release` workflow sees the
    pending changesets and opens (or updates) a **"Version Packages"
    PR** that bumps each affected package's version, regenerates
-   `CHANGELOG.md` files, and bumps the umbrella whenever a package it
-   re-exports changed.
+   `CHANGELOG.md` files, and bumps the umbrella, at least by a patch,
+   whenever a package it re-exports changed.
 
 3. **Review and merge the "Version Packages" PR.** On merge, the
    workflow publishes each newly-versioned package to npm over OIDC,
