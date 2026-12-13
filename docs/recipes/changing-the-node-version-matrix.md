@@ -70,11 +70,23 @@ required checks too.
    ```
 
 5. If the change moves the oldest version in the matrix, move the
-   `engines.node` floor to match, in three places: every
-   `packages/*/package.json`, the package scaffold
+   `engines.node` floor to match: every `packages/*/package.json`, the
+   workspace root's `package.json`, the package scaffold
    (`templates/package/package.json.hbs`), and the example manifest in
    [Adding a package](./adding-a-package.md). The scaffold is the easy
    one to miss — a stale floor there reappears in every new package.
+   The floor is also stated in prose, in the root `README.md` and
+   CONTRIBUTING's "Development", and as an example in the bug report
+   template (`.github/ISSUE_TEMPLATE/bug_report.yml`).
+
+   tsdown takes its build target from `engines.node`, so a new floor
+   can change what it emits. Build before and after, and compare the
+   `dist` folders: a change there is a change for consumers, and
+   belongs in the changeset.
+
+   A floor raise is a breaking change for anyone on the dropped
+   version, so it is a minor of every package below 1.0.0 and a major
+   from 1.0.0 on.
 
 ## Order
 
