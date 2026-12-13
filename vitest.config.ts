@@ -55,7 +55,11 @@ const config: ViteUserConfig = defineConfig({
         statements: 93,
       },
     },
-    include: ['packages/*/src/**/*.test.ts', 'vitest.setup.test.ts'],
+    include: [
+      'packages/*/src/**/*.test.ts',
+      'scripts/**/*.test.ts',
+      'vitest.setup.test.ts',
+    ],
     // Every spy is reset, and every `vi.spyOn` restored, before each test, so
     // no test sees calls or an implementation an earlier test left behind.
     mockReset: true,

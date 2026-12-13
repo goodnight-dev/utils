@@ -5,6 +5,7 @@
     "vitest.bench.config.ts",
     "vitest.setup.ts",
     "vitest.setup.test.ts",
-    "plopfile.ts"
+    "plopfile.ts",
+    "scripts/**/*.ts"
   ]
 }

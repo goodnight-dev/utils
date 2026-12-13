@@ -11,9 +11,10 @@ Two generators:
 
 - **`function`** — adds a function to an existing leaf package. See
   [Adding a function](../docs/recipes/adding-a-function.md).
-- **`package`** — scaffolds a new leaf package, wires it into the
-  umbrella and TypeDoc, and optionally rolls straight into the
-  `function` generator for a first function. See
+- **`package`** — scaffolds a new leaf package, adds it to TypeDoc,
+  and optionally rolls straight into the `function` generator for a
+  first function. It leaves the umbrella alone: a package joins it
+  after its own 1.0.0. See
   [Adding a package](../docs/recipes/adding-a-package.md).
 
 ## Layout
@@ -28,10 +29,9 @@ templates/
     alternatives.ts.hbs        │ the optional benchmark harness
     alternatives.test.ts.hbs   │ (only emitted if you answer yes)
     bench.ts.hbs               ┘
-  package/             ← a new leaf package + its umbrella subpath module
+  package/             ← a new leaf package
     package.json.hbs  tsconfig.json.hbs  tsdown.config.ts.hbs  typedoc.json.hbs
     README.md.hbs  LICENSE.hbs  index.ts.hbs  index.test.ts.hbs
-    umbrella-subpath.ts.hbs
   predicate/           ← override: predicate functions are (value: T) => boolean
     source.ts.hbs
     test.ts.hbs

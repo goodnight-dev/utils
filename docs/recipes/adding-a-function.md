@@ -172,9 +172,15 @@ pnpm changeset    # select the package; a new function is a `minor` bump
 ```
 
 A new function is a new feature → **minor**. A bug fix → **patch**.
-The umbrella `@goodnight-dev/utils` re-exports the leaves, so it is
-bumped automatically as a dependency update — you do not need a
-separate changeset for it.
+
+If the umbrella `@goodnight-dev/utils` re-exports the package
+(`string` and `predicate` today), a minor or a major needs a changeset
+for the umbrella too, as large: pick both packages in the one
+`pnpm changeset`. Changesets on its own bumps the umbrella only by a
+patch, and `pnpm check` fails until the umbrella's bump covers the
+package's
+([CONTRIBUTING, "The umbrella's version"](../../CONTRIBUTING.md#the-umbrellas-version)).
+A patch needs nothing more.
 
 ## 8. Commit and open a PR
 

@@ -12,7 +12,6 @@ import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PACKAGES_DIR = path.join(REPO_ROOT, 'packages');
-const UTILS_DIR = path.join(PACKAGES_DIR, 'utils');
 
 /** The indentation of the repository's JSON files, as Prettier writes them. */
 const JSON_INDENT = 2;
@@ -43,10 +42,24 @@ interface PackageManifest {
   name: string;
 }
 
-interface UmbrellaManifest {
-  [key: string]: unknown;
-  dependencies?: Record<string, string>;
-  exports: Record<string, unknown>;
+function addTypedocEntryPoint(packageDirectory: string): string {
+  const typedocPath = path.join(REPO_ROOT, 'typedoc.json');
+  const typedoc = JSON.parse(readFileSync(typedocPath, 'utf8')) as {
+    [key: string]: unknown;
+    entryPoints: string[];
+  };
+  const entryPoint = `packages/${packageDirectory}`;
+  if (!typedoc.entryPoints.includes(entryPoint)) {
+    typedoc.entryPoints = [...typedoc.entryPoints, entryPoint].toSorted(
+      compareCodeUnits,
+    );
+    writeFileSync(
+      typedocPath,
+      `${JSON.stringify(typedoc, undefined, JSON_INDENT)}\n`,
+    );
+  }
+
+  return `added ${entryPoint} to TypeDoc's entry points`;
 }
 
 // The order `Array#sort` gives strings by default, by UTF-16 code unit,
@@ -169,7 +182,6 @@ function packageFileActions(): ActionType[] {
     add('LICENSE.hbs', `${directory}/LICENSE`),
     add('index.ts.hbs', `${directory}/src/index.ts`),
     add('index.test.ts.hbs', `${directory}/src/index.test.ts`),
-    add('umbrella-subpath.ts.hbs', `packages/utils/src/{{dashCase pkg}}.ts`),
   ];
 }
 
@@ -195,99 +207,12 @@ function sortByModulePath(statement: string): string {
   return (match?.[1] ?? statement).toLowerCase();
 }
 
-function sortKeys(
-  record: Readonly<Record<string, string>>,
-): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(record).toSorted(([a], [b]) => a.localeCompare(b)),
-  );
-}
-
-function wireUmbrella(packageDirectory: string): string {
-  const dependencyName = `@goodnight-dev/${packageDirectory}`;
-
-  const manifestPath = path.join(UTILS_DIR, 'package.json');
-  const manifest = JSON.parse(
-    readFileSync(manifestPath, 'utf8'),
-  ) as UmbrellaManifest;
-  manifest.dependencies = sortKeys({
-    ...manifest.dependencies,
-    [dependencyName]: 'workspace:*',
-  });
-  const subpath = `./${packageDirectory}`;
-  if (!Object.hasOwn(manifest.exports, subpath)) {
-    const current = manifest.exports;
-    const rebuilt: Record<string, unknown> = { '.': current['.'] };
-    const subpaths = [
-      ...Object.keys(current).filter(
-        (key) => key !== '.' && key !== './package.json',
-      ),
-      subpath,
-    ].toSorted(compareCodeUnits);
-    // The built entry's path without its extension.
-    const stem = `./dist/${packageDirectory}`;
-    // eslint-disable-next-line perfectionist/sort-objects -- exports conditions are matched in order, so types must precede import
-    const conditions = { types: `${stem}.d.mts`, import: `${stem}.mjs` };
-    for (const key of subpaths) {
-      rebuilt[key] = key === subpath ? conditions : current[key];
-    }
-    rebuilt['./package.json'] = current['./package.json'];
-    manifest.exports = rebuilt;
-  }
-  writeFileSync(
-    manifestPath,
-    `${JSON.stringify(manifest, undefined, JSON_INDENT)}\n`,
-  );
-
-  const tsdownPath = path.join(UTILS_DIR, 'tsdown.config.ts');
-  const tsdown = readFileSync(tsdownPath, 'utf8');
-  const entry = `'src/${packageDirectory}.ts'`;
-  if (!tsdown.includes(entry)) {
-    writeFileSync(
-      tsdownPath,
-      tsdown.replace(/entry:\s*\[([^\]]*)\]/u, (_match, inner: string) => {
-        const items = [
-          ...inner
-            .split(',')
-            .map((item) => item.trim())
-            .filter(Boolean),
-          entry,
-        ];
-        const index = items.filter((item) => item.includes('index.ts'));
-        const rest = items
-          .filter((item) => !item.includes('index.ts'))
-          .toSorted(compareCodeUnits);
-        return `entry: [${[...index, ...rest].join(', ')}]`;
-      }),
-    );
-  }
-
-  insertExportLine(
-    path.join(UTILS_DIR, 'src', 'index.ts'),
-    `export * from '${dependencyName}';`,
-  );
-
-  const typedocPath = path.join(REPO_ROOT, 'typedoc.json');
-  const typedoc = JSON.parse(readFileSync(typedocPath, 'utf8')) as {
-    [key: string]: unknown;
-    entryPoints: string[];
-  };
-  const entryPoint = `packages/${packageDirectory}`;
-  if (!typedoc.entryPoints.includes(entryPoint)) {
-    typedoc.entryPoints = [...typedoc.entryPoints, entryPoint].toSorted(
-      compareCodeUnits,
-    );
-    writeFileSync(
-      typedocPath,
-      `${JSON.stringify(typedoc, undefined, JSON_INDENT)}\n`,
-    );
-  }
-
-  return `wired ${dependencyName} into the umbrella and TypeDoc`;
-}
-
-const wire: CustomActionFunction = (answers) =>
-  wireUmbrella((answers as PackageAnswers).pkg);
+// A new package is published on its own, and joins the umbrella in a minor
+// after its own 1.0.0, if it runs in any JavaScript runtime. So the generator
+// leaves `packages/utils/` alone; docs/recipes/adding-a-package.md says how to
+// wire a package in later.
+const addToTypedoc: CustomActionFunction = (answers) =>
+  addTypedocEntryPoint((answers as PackageAnswers).pkg);
 
 // inquirer types `when` with its loose Answers map (Record<string, any>),
 // which is not assignable to our answer interfaces — so these predicates take
@@ -364,7 +289,7 @@ export default function registerGenerators(plop: NodePlopAPI): void {
   plop.setGenerator('package', {
     actions: (data) => {
       const answers = data as PackageAnswers;
-      const actions: ActionType[] = [...packageFileActions(), wire];
+      const actions: ActionType[] = [...packageFileActions(), addToTypedoc];
       if (answers.addFunction) {
         actions.push(
           ...functionFileActions(answers.pkg, {
