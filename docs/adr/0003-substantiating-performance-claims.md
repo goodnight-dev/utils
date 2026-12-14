@@ -173,7 +173,9 @@ Consequences:
   evaluates the module and throws if an imported name is not a number.
 - The hook knows only `./code-points`. A module of constants under any
   other name that a hot loop reads needs the hook widened, or the
-  benchmarks will understate the functions that read it.
+  benchmarks will understate the functions that read it. (Widened on
+  2026-12-13 to the http package's `status-classes.ts`, the bounds its
+  status-class predicates compare against.)
 - The rewrite is textual: it replaces every reference to an imported
   name that is not a property access. `no-shadow` keeps any other
   binding from sharing the name.
