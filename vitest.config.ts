@@ -34,6 +34,12 @@ const config: ViteUserConfig = defineConfig({
           lines: 100,
           statements: 100,
         },
+        'packages/http/**': {
+          branches: 100,
+          functions: 100,
+          lines: 100,
+          statements: 100,
+        },
         'packages/node/**': {
           branches: 82,
           functions: 92,

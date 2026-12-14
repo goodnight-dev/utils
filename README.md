@@ -45,6 +45,7 @@ Node-platform utilities come from `@goodnight-dev/node` alone.
 | -------------------------- | -------------------------------------------------------------------- |
 | `@goodnight-dev/utils`     | Umbrella package                                                     |
 | `@goodnight-dev/async`     | Async steps run one at a time (not yet in the umbrella)              |
+| `@goodnight-dev/http`      | HTTP status codes by name and by class (not yet in the umbrella)     |
 | `@goodnight-dev/node`      | Filesystem, process, and PATH helpers for Node (not in the umbrella) |
 | `@goodnight-dev/predicate` | Type and value predicates (`is*`)                                    |
 | `@goodnight-dev/string`    | String utilities                                                     |

@@ -3,6 +3,7 @@
   "entryPointStrategy": "packages",
   "entryPoints": [
     "packages/async",
+    "packages/http",
     "packages/node",
     "packages/predicate",
     "packages/string"
