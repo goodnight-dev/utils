@@ -1,0 +1,51 @@
+{
+  "name": "@goodnight-dev/http",
+  "version": "0.0.0",
+  "description": "HTTP utilities (status codes by name and by class) — part of the @goodnight-dev utility suite.",
+  "keywords": [
+    "utils",
+    "http",
+    "http-status",
+    "status-codes",
+    "rfc-9110",
+    "typescript",
+    "esm",
+    "tree-shakable"
+  ],
+  "license": "MIT",
+  "author": "Ian Goodnight",
+  "homepage": "https://github.com/goodnight-dev/utils/tree/main/packages/http#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/goodnight-dev/utils.git",
+    "directory": "packages/http"
+  },
+  "bugs": {
+    "url": "https://github.com/goodnight-dev/utils/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown"
+  },
+  "devDependencies": {
+    "tsdown": "^0.23.8",
+    "typescript": "^6.0.3"
+  }
+}

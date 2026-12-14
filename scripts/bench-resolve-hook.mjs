@@ -13,15 +13,17 @@
 // only after the default resolution has already failed, so dependencies and
 // anything that resolves on its own are untouched.
 //
-// Load: a package's repo-only `code-points.ts` holds named numbers and nothing
-// else. tsdown inlines every import from it, so the shipped scanners compare
+// Load: a package's repo-only `code-points.ts`, and the http package's
+// `status-classes.ts`, hold named numbers and nothing else. tsdown inlines
+// every import from them, so the shipped scanners and predicates compare
 // against literals. Run natively, each use of an imported constant is instead a
 // load that V8 does not fold: 6% slower in `camelCase` and 16% in `tokenize`,
 // enough to reorder `tokenize`'s table. The hook does what tsdown does: it
 // drops the import and writes each value in place of its name, so the
 // benchmarks run the comparisons the bundle ships. It touches only modules that
-// import from `./code-points`, and in those `no-shadow` leaves no other binding
-// a name could refer to.
+// import from one of those two modules by name, and in those `no-shadow` leaves
+// no other binding a name could refer to. A module of constants under another
+// name needs adding to `CONSTANTS_IMPORT`.
 //
 // See docs/adr/0003-substantiating-performance-claims.md and
 // docs/adr/0004-named-constants.md.
@@ -32,13 +34,42 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 
 const RELATIVE = /^\.{1,2}\//u;
-const CODE_POINTS_IMPORT = /^import \{([^}]*)\} from '\.\/code-points';\n/mu;
+// An import from one of the modules of named numbers: the names, then the
+// module's file name.
+const CONSTANTS_IMPORT =
+  /^import \{([^}]*)\} from '\.\/(code-points|status-classes)';\n/gmu;
 const SCRIPT_EXTENSION = /\.[cm]?[jt]s$/u;
 
 // Vitest imports test files with a cache-busting query (`?vitest=…`), so test
 // the URL's path, not the whole URL.
 const isTypeScriptFile = (url) =>
   url !== undefined && new URL(url).pathname.endsWith('.ts');
+
+// Drops one import of named numbers from `source` and writes each imported
+// value in place of its name.
+function inlineImport(source, url, [statement, names, moduleName]) {
+  const values = require(fileURLToPath(new URL(`${moduleName}.ts`, url)));
+  let inlined = source.replace(statement, '');
+  for (const entry of names.split(',')) {
+    const name = entry.trim();
+    if (name === '') {
+      continue;
+    }
+    const value = values[name];
+    if (typeof value !== 'number') {
+      throw new TypeError(
+        `${url}: './${moduleName}' export ${name} is not a number, so it cannot be inlined`,
+      );
+    }
+    // Every reference to the name other than a property access is the
+    // import: `no-shadow` rules out a local of the same name.
+    inlined = inlined.replaceAll(
+      new RegExp(String.raw`(?<![.\w$])${name}(?![\w$])`, 'gu'),
+      () => String(value),
+    );
+  }
+  return inlined;
+}
 
 registerHooks({
   load(url, context, nextLoad) {
@@ -47,30 +78,13 @@ registerHooks({
       return result;
     }
     const source = String(result.source);
-    const match = CODE_POINTS_IMPORT.exec(source);
-    if (match === null) {
+    const imports = source.matchAll(CONSTANTS_IMPORT).toArray();
+    if (imports.length === 0) {
       return result;
     }
-    const values = require(fileURLToPath(new URL('code-points.ts', url)));
-    let inlined = source.replace(match[0], '');
-    const entries = match[1].split(',');
-    for (const entry of entries) {
-      const name = entry.trim();
-      if (name === '') {
-        continue;
-      }
-      const value = values[name];
-      if (typeof value !== 'number') {
-        throw new TypeError(
-          `${url}: './code-points' export ${name} is not a number, so it cannot be inlined`,
-        );
-      }
-      // Every reference to the name other than a property access is the
-      // import: `no-shadow` rules out a local of the same name.
-      inlined = inlined.replaceAll(
-        new RegExp(String.raw`(?<![.\w$])${name}(?![\w$])`, 'gu'),
-        () => String(value),
-      );
+    let inlined = source;
+    for (const match of imports) {
+      inlined = inlineImport(inlined, url, match);
     }
     return { ...result, source: inlined };
   },

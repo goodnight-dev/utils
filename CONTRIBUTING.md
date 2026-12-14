@@ -159,8 +159,10 @@ A bare number in code is a fact the reader has to look up. ESLint's
   phrase (`TOO_MANY_REQUESTS`). In a test, name a sample value for
   what it stands in for (`ANY_NUMBER`).
 - **Keep it with its domain.** A public constant ships in the package
-  whose functions read it. Character codes that only implementations
-  read go in the package's repo-only `code-points.ts`.
+  whose functions read it. Numbers that only implementations read go
+  in a repo-only module that the benchmark hook knows by name: the
+  package's `code-points.ts` for character codes, and the http
+  package's `status-classes.ts` for the status classes' bounds.
 - **Shape it by use:** a standalone value is a named `const` export; a
   set that consumers use as a set is a frozen object with a type of
   the same name.
