@@ -1,6 +1,6 @@
 {
   "name": "@goodnight-dev/http",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "HTTP utilities (status codes by name and by class) — part of the @goodnight-dev utility suite.",
   "keywords": [
     "utils",
