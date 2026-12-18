@@ -5,6 +5,10 @@ suite for any JavaScript runtime — import everything, or by subpath.
 
 Strict, modern, ESM-only TypeScript. Fully typed and tree-shakable.
 
+[![npm](https://img.shields.io/npm/v/@goodnight-dev/utils)](https://www.npmjs.com/package/@goodnight-dev/utils)
+[![CI](https://github.com/goodnight-dev/utils/actions/workflows/ci.yml/badge.svg)](https://github.com/goodnight-dev/utils/actions/workflows/ci.yml)
+[![docs](https://img.shields.io/badge/docs-online-blue)](https://goodnight-dev.github.io/utils/)
+
 ## Install
 
 ```sh
