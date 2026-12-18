@@ -1,5 +1,14 @@
 # @goodnight-dev/predicate
 
+## 0.8.1
+
+### Patch Changes
+
+- ece846f: The README lists `isIterable` and `isRecord` with the type guards they
+  return, `value is Iterable<unknown>` and
+  `value is Record<string, unknown>`, in place of `boolean`. The built
+  code is the same as in the previous release.
+
 ## 0.8.0
 
 ### Minor Changes
