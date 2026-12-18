@@ -82,7 +82,7 @@ Returns a name to spawn, not a path.
 const python = preferCommandSync('python', ['python3']);
 ```
 
-### `fingerprintDirSync(dir, options?)`
+### `fingerprintDirSync(directory, options?)`
 
 A stable, order-independent hash of a directory tree — by file
 modification time (`mtime`, the default) or by contents (`content`).
