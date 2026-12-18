@@ -1,5 +1,13 @@
 # @goodnight-dev/utils
 
+## 0.7.1
+
+### Patch Changes
+
+- 12d817b: The README carries the npm version, CI, and docs badges that the other
+  packages' READMEs have. The built code is the same as in the previous
+  release.
+
 ## 0.7.0
 
 ### Minor Changes
