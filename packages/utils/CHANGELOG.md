@@ -1,5 +1,12 @@
 # @goodnight-dev/utils
 
+## 0.7.2
+
+### Patch Changes
+
+- Updated dependencies [ece846f]
+  - @goodnight-dev/predicate@0.8.1
+
 ## 0.7.1
 
 ### Patch Changes
