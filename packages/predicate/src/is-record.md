@@ -167,7 +167,3 @@ Reading the table:
   carrying a `Symbol.toStringTag` is still a record here — its
   prototype is unchanged — where the tag check (alternative 3) would
   miss it.
-
-```
-
-```
