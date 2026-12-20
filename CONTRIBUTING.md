@@ -186,6 +186,7 @@ pnpm docs:check     # check the API docs (TypeDoc) without writing them
 pnpm lint           # eslint (strictTypeChecked)
 pnpm format         # prettier --check
 pnpm check:exports  # publint (warnings fail) + are-the-types-wrong
+pnpm check:packed   # each package's tarball holds exactly its packed-files.txt
 pnpm check:umbrella # the umbrella's pending bump covers its packages'
 pnpm check          # everything above, in order
 ```
@@ -209,6 +210,12 @@ never lower one.
 `pnpm check` also checks the API docs without writing them, and fails
 on any TypeDoc warning: an export without a doc comment, a broken
 `{@link}`, or a relative link TypeDoc cannot follow.
+
+Last, `pnpm check` packs each package without writing the tarball, and
+fails when the tarball holds a file that the package's
+`packed-files.txt` does not list, or lacks one that it lists. A change
+to what a package publishes is then a change to that list, made in the
+same commit.
 
 CI's `workflows` job checks the GitHub Actions workflows and
 Dependabot's config with two tools, and fails on anything either

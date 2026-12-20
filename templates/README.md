@@ -31,7 +31,8 @@ templates/
     bench.ts.hbs               ┘
   package/             ← a new leaf package
     package.json.hbs  tsconfig.json.hbs  tsdown.config.ts.hbs  typedoc.json.hbs
-    README.md.hbs  LICENSE.hbs  index.ts.hbs  index.test.ts.hbs
+    README.md.hbs  LICENSE.hbs  packed-files.txt.hbs  index.ts.hbs
+    index.test.ts.hbs
   predicate/           ← override: predicate functions are (value: T) => boolean
     source.ts.hbs
     test.ts.hbs

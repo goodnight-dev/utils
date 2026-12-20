@@ -1,0 +1,5 @@
+LICENSE
+README.md
+dist/index.d.mts
+dist/index.mjs
+package.json

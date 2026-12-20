@@ -180,6 +180,7 @@ function packageFileActions(): ActionType[] {
     add('typedoc.json.hbs', `${directory}/typedoc.json`),
     add('README.md.hbs', `${directory}/README.md`),
     add('LICENSE.hbs', `${directory}/LICENSE`),
+    add('packed-files.txt.hbs', `${directory}/packed-files.txt`),
     add('index.ts.hbs', `${directory}/src/index.ts`),
     add('index.test.ts.hbs', `${directory}/src/index.test.ts`),
   ];
