@@ -20,46 +20,9 @@ const config: ViteUserConfig = defineConfig({
       include: ['packages/*/src/**/*.ts'],
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
-      // `pnpm check` fails when coverage falls below these: each package's
-      // own, and the packages' together, which hold a new package until it has
-      // its own. Each number is the coverage measured when it was set, rounded
-      // down. Raise one when the tests improve; never lower one.
-      thresholds: {
-        branches: 88,
-        functions: 95,
-        lines: 93,
-        'packages/async/**': {
-          branches: 100,
-          functions: 100,
-          lines: 100,
-          statements: 100,
-        },
-        'packages/http/**': {
-          branches: 100,
-          functions: 100,
-          lines: 100,
-          statements: 100,
-        },
-        'packages/node/**': {
-          branches: 82,
-          functions: 92,
-          lines: 91,
-          statements: 91,
-        },
-        'packages/predicate/**': {
-          branches: 100,
-          functions: 100,
-          lines: 100,
-          statements: 100,
-        },
-        'packages/string/**': {
-          branches: 93,
-          functions: 100,
-          lines: 94,
-          statements: 94,
-        },
-        statements: 93,
-      },
+      // `pnpm check` fails when any file of any package, a new one included,
+      // falls short of 100% of its lines, branches, functions, or statements.
+      thresholds: { 100: true, perFile: true },
     },
     include: [
       'packages/*/src/**/*.test.ts',

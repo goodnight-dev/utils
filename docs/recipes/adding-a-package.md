@@ -29,9 +29,6 @@ pnpm check          # format, lint, build, typecheck, docs, coverage, package ex
 pnpm changeset      # select the new package
 ```
 
-The generator does not give the package coverage thresholds of its
-own; step 6 says how.
-
 The numbered sections below are the manual reference for what the
 generator produces — follow them by hand only when not using
 `pnpm new`.
@@ -211,11 +208,9 @@ pnpm check        # format, lint, build, typecheck, docs, coverage, package expo
 pnpm changeset    # select the new package
 ```
 
-A new package has no coverage thresholds of its own, so only the
-thresholds for all the packages together hold it. Give it its own
-under `coverage.thresholds` in `vitest.config.ts`, at what
-`pnpm test:coverage` reports for it, rounded down, as the other
-packages have.
+Like every package, a new one is held to full coverage: `pnpm check`
+fails on any line, branch, function, or statement of its files that no
+test runs.
 
 Then commit (`feat(array): add the array package`) and open a PR.
 
