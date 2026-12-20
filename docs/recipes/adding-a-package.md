@@ -25,7 +25,7 @@ function. It leaves the umbrella alone (step 3). Then finish with:
 
 ```sh
 pnpm install        # link the new workspace package
-pnpm check          # format, lint, build, typecheck, docs, coverage, package exports
+pnpm check          # format, lint, build, typecheck, docs, coverage, package exports, packed files
 pnpm changeset      # select the new package
 ```
 
@@ -115,6 +115,20 @@ Also copy a `README.md` and `LICENSE` from an existing package (npm
 always includes them in the tarball, even though `files` only lists
 `dist`).
 
+`packages/array/packed-files.txt` lists the files the package's
+tarball holds, one per line. `pnpm check` packs the package without
+writing the tarball, and fails when it holds a file the list does not
+name or lacks one the list names, so any change to what the package
+publishes is a change to this list:
+
+```text
+LICENSE
+README.md
+dist/index.d.mts
+dist/index.mjs
+package.json
+```
+
 ## 2. Install the package's build tools
 
 Each package owns its build tooling so its `build` script can resolve
@@ -158,6 +172,9 @@ barrel both work:
   ```ts
   entry: ['src/index.ts', 'src/string.ts', 'src/array.ts'],
   ```
+
+- Add the two files the entry builds, `dist/array.d.mts` and
+  `dist/array.mjs`, to `packages/utils/packed-files.txt`.
 
 - Create `packages/utils/src/array.ts`:
 
