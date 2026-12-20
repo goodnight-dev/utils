@@ -73,9 +73,9 @@ This repo is opinionated about _how_ the code is written. See
   equally-correct approach exists.
 - **Zero third-party runtime dependencies.** Installing a package adds
   nothing to your `node_modules` but our own code.
-- **Per-function notes.** Many functions carry a sibling `*.md`
-  (repo-only, academic) explaining alternative implementations and why
-  we chose ours — e.g.
+- **Per-function notes.** Every function and constant carries a
+  sibling `*.md` (repo-only, academic) explaining alternative
+  implementations and why we chose ours — e.g.
   [`capitalize.md`](./packages/string/src/capitalize.md).
 
 ## Development

@@ -1,0 +1,9 @@
+LICENSE
+README.md
+dist/index.d.mts
+dist/index.mjs
+dist/predicate.d.mts
+dist/predicate.mjs
+dist/string.d.mts
+dist/string.mjs
+package.json
