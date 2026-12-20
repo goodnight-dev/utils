@@ -41,16 +41,15 @@ The loop is the obvious one — climb parent by parent, give up at the
 root — but two decisions inside it are deliberate.
 
 **It returns the matched entry, not the directory that holds it.** The
-dojo spec this was lifted from returned the containing directory,
-because its one caller wanted a repo root. Returning the entry is
-strictly more general: the entry _is_ the thing you usually want to
-open (a config file, a lockfile), and the containing directory is one
-`dirname` away when you do want it. Returning the directory instead
-throws information away — with an array of names it cannot say _which_
-name matched, and for `type: 'dir'` it is actively confusing, handing
-back the parent of the directory you found rather than the directory
-itself. `findRepoRoot` becomes a one-liner on top:
-`dirname(findUpSync(marker))`.
+containing directory suits one caller, the one that wants a repo root.
+Returning the entry is strictly more general: the entry _is_ the thing
+you usually want to open (a config file, a lockfile), and the
+containing directory is one `dirname` away when you do want it.
+Returning the directory instead throws information away — with an
+array of names it cannot say _which_ name matched, and for
+`type: 'dir'` it is actively confusing, handing back the parent of the
+directory you found rather than the directory itself. A repo-root
+lookup becomes a one-liner on top: `dirname(findUpSync(marker))`.
 
 **It probes each candidate with `statSync`, not `readdirSync`.**
 Asking "is there an entry named _X_ here, of the right kind?" is one
@@ -63,18 +62,18 @@ which is treated as "not a match" so the walk continues.
 
 ## Alternatives considered
 
-### Return the containing directory (the original spec)
+### Return the containing directory
 
 ```ts
 return directory; // instead of `join(directory, candidate)`
 ```
 
-What dojo's `findRepoRoot` wanted, and marginally less typing _for
-that one case_. Rejected as the general contract for the reasons
-above: it loses the matched entry, misbehaves for `type: 'dir'`, and
-cannot report which of several names matched. The repo-root case it
-optimizes for is recovered with a single `dirname`, so nothing is lost
-by returning the richer value.
+What a repo-root lookup wants, and marginally less typing _for that
+one case_. Rejected as the general contract for the reasons above: it
+loses the matched entry, misbehaves for `type: 'dir'`, and cannot
+report which of several names matched. The repo-root case it optimizes
+for is recovered with a single `dirname`, so nothing is lost by
+returning the richer value.
 
 ### Scan each directory with `readdirSync`
 
@@ -113,10 +112,10 @@ asynchronous sibling if one is ever warranted.
 findUpOrThrow(name, options); // throws instead of returning undefined
 ```
 
-Convenient when a missing marker is a fatal error (dojo's
-`findRepoRoot` throws). Kept out of the surface so there is one
-function with one return contract; the caller decides whether absence
-is fatal, which is a clause at the call site:
+Convenient when a missing marker is a fatal error, as a missing repo
+root usually is. Kept out of the surface so there is one function with
+one return contract; the caller decides whether absence is fatal,
+which is a clause at the call site:
 `findUpSync(marker) ?? throwMissingRepoRoot()`.
 
 ## Performance

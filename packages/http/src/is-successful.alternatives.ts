@@ -82,10 +82,10 @@ export function isSuccessfulRangeOnly(status: number): boolean {
 }
 
 /**
- * The form this package ports, from the sibling project dubbddb: the first
- * digit, with no integer check. Disqualified as `isSuccessfulRangeOnly` is: a
- * fraction such as 250.5 truncates into the class (`Math.trunc(2.505)` is 2).
- * Kept as the baseline the port started from.
+ * The first digit, as RFC 9110 defines a status class, with no integer check.
+ * Disqualified as `isSuccessfulRangeOnly` is: a fraction such as 250.5
+ * truncates into the class (`Math.trunc(2.505)` is 2). Kept to show that the
+ * most direct reading of the definition is neither correct nor faster.
  */
 export function isSuccessfulTruncated(status: number): boolean {
   return Math.trunc(status / CODES_PER_CLASS) === SUCCESSFUL;

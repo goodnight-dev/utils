@@ -15,10 +15,10 @@ engine, and `tokenize`), 45 in the benchmarked alternatives, 44 in
 tests and fixtures, and 2 in the scaffold's plopfile.
 
 The suite is also about to publish constants of its own. HTTP status
-codes are the first candidate: a sibling project keeps them as a named
-table, with a predicate for each status class. A public constant needs
-a settled home and shape before it ships, because moving or reshaping
-one later is a breaking change.
+codes are the first candidate: a named table, with a predicate for
+each status class. A public constant needs a settled home and shape
+before it ships, because moving or reshaping one later is a breaking
+change.
 
 Two compiler settings already constrain the shape.
 `erasableSyntaxOnly` rules out TypeScript `enum`, and
@@ -119,8 +119,8 @@ Node 26.13.1:
 - **TypeScript `enum`.** Ruled out by `erasableSyntaxOnly`: an enum
   emits runtime code that type stripping cannot erase, and a numeric
   enum adds a reverse mapping.
-- **An unfrozen `as const` object,** the sibling project's form.
-  Simpler, but any consumer can change it at runtime.
+- **An unfrozen `as const` object.** Simpler, but any consumer can
+  change it at runtime.
 - **Named exports gathered into a namespace**
   (`export * as HttpStatus from './http-status-codes'`). Read-only
   without a call, and a type alias of the same name type-checks, but
