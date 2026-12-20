@@ -1,7 +1,7 @@
 import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { runProcess } from './run-process';
 
@@ -17,6 +17,12 @@ const INVALID_UTF8_BYTE = 0xff;
 
 /** Bytes a text round trip would not preserve: a NUL and an invalid byte. */
 const RAW_BYTES = [0, 1, INVALID_UTF8_BYTE];
+
+/**
+ * 4 MiB: more than an OS pipe buffers (64 KiB on Linux), so writing it to a
+ * child that never reads outlasts the child.
+ */
+const UNREAD_INPUT_BYTES = 4_194_304;
 
 describe('runProcess', () => {
   it('captures stdout and a zero exit code', async () => {
@@ -95,6 +101,41 @@ describe('runProcess', () => {
     } finally {
       rmSync(directory, { force: true, recursive: true });
     }
+  });
+
+  it('reports arguments that spawn rejects outright as spawnError', async () => {
+    const outcome = await runProcess(NODE, ['-e', '\0']);
+    expect(outcome.code).toBeNull();
+    expect(outcome.spawnError).toMatch(/null bytes/u);
+    expect(outcome.stdout.length).toBe(0);
+    expect(outcome.timedOut).toBe(false);
+  });
+
+  it('reports a spawn that throws something other than an Error as its text', async () => {
+    vi.resetModules();
+    vi.doMock('node:child_process', async (importOriginal) => ({
+      ...(await importOriginal<Record<string, unknown>>()),
+      spawn: (): never => {
+        const notAnError: unknown = 'spawn failed';
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- a spawn that throws something other than an Error, which runProcess still reports
+        throw notAnError;
+      },
+    }));
+    try {
+      const { runProcess: runWithBrokenSpawn } = await import('./run-process');
+      const outcome = await runWithBrokenSpawn(NODE);
+      expect(outcome.spawnError).toBe('spawn failed');
+    } finally {
+      vi.doUnmock('node:child_process');
+    }
+  });
+
+  it('ignores the broken pipe when a child exits without reading its input', async () => {
+    const outcome = await runProcess(NODE, ['-e', 'process.exit(0)'], {
+      input: Buffer.alloc(UNREAD_INPUT_BYTES),
+    });
+    expect(outcome.code).toBe(0);
+    expect(outcome.spawnError).toBeUndefined();
   });
 
   it('kills a child that exceeds timeoutMs and sets timedOut', async () => {

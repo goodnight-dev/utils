@@ -1,4 +1,6 @@
 // eslint-disable-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync)
+import type { Stats } from 'node:fs';
+
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
@@ -9,6 +11,7 @@ import {
   mkdirSync,
   mkdtempSync,
   openSync,
+  readlinkSync,
   renameSync,
   rmSync,
   symlinkSync,
@@ -17,9 +20,12 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type * as fingerprintModule from './fingerprint-dir-sync';
 
 import {
+  compareByPath,
   digestFile,
   // eslint-disable-next-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync)
   fingerprintDirSync,
@@ -45,6 +51,37 @@ function build(root: string): void {
   mkdirSync(path.join(root, 'nested'), { recursive: true });
   writeFileSync(path.join(root, 'a.txt'), 'alpha');
   writeFileSync(path.join(root, 'nested', 'b.txt'), 'beta');
+}
+
+// An entry of the walk's list, as `compareByPath` reads it.
+function entryAt(entryPath: string): Parameters<typeof compareByPath>[0] {
+  return { kind: 'file', path: entryPath, value: '' };
+}
+
+// The error Node raises with `code`, thrown by a stand-in filesystem.
+function failure(code: string, file: string): Error {
+  return Object.assign(new Error(`${code}: simulated, ${file}`), { code });
+}
+
+/**
+ * A fresh copy of the module, with `builtin` replaced by its real exports and
+ * `overrides` laid over them: for a tree that changes during the walk, or a
+ * platform's path separator, neither of which a test can set up for real.
+ */
+async function loadWith(
+  builtin: string,
+  overrides: Readonly<Record<string, unknown>>,
+): Promise<typeof fingerprintModule> {
+  vi.resetModules();
+  vi.doMock(builtin, async (importOriginal) => ({
+    ...(await importOriginal<Record<string, unknown>>()),
+    ...overrides,
+  }));
+  try {
+    return await import('./fingerprint-dir-sync');
+  } finally {
+    vi.doUnmock(builtin);
+  }
 }
 
 function sha256Of(text: string): string {
@@ -142,6 +179,30 @@ describe('fingerprintDirSync', () => {
   });
 
   it.skipIf(IS_WINDOWS)(
+    "returns '' for a path it cannot stat, such as a symlink loop",
+    () => {
+      const loop = path.join(directory, 'loop');
+      symlinkSync('loop', loop); // a link to itself: stat fails with ELOOP
+      expect(fingerprintDirSync(loop)).toBe('');
+    },
+  );
+
+  it.skipIf(IS_WINDOWS)(
+    'records a symlink by its own mtime under the mtime key, never its target',
+    () => {
+      const t = path.join(directory, 't');
+      build(t);
+      const outside = path.join(directory, 'outside.txt');
+      writeFileSync(outside, 'outside');
+      symlinkSync(outside, path.join(t, 'link'));
+      const before = fingerprintDirSync(t);
+      const past = new Date(PAST_MTIME_MS);
+      utimesSync(outside, past, past); // the target's mtime, not the link's
+      expect(fingerprintDirSync(t)).toBe(before);
+    },
+  );
+
+  it.skipIf(IS_WINDOWS)(
     'records a symlink by its target, without following it',
     () => {
       const t = path.join(directory, 't');
@@ -151,6 +212,112 @@ describe('fingerprintDirSync', () => {
       rmSync(path.join(t, 'link'));
       symlinkSync('nested/b.txt', path.join(t, 'link')); // same name, different target
       expect(fingerprintDirSync(t, { key: 'content' })).not.toBe(before);
+    },
+  );
+});
+
+// The walk lists a directory, classifies each entry with lstat, and reads it
+// afterward. These tests load the module over a filesystem that fails one
+// entry's lstat or readlink, as when the entry is removed or replaced in
+// between: the race, with its timing fixed.
+describe('fingerprintDirSync while the tree changes', () => {
+  let directory: string;
+  let expected: string;
+  let tree: string;
+
+  beforeEach(() => {
+    directory = mkdtempSync(path.join(tmpdir(), 'fingerprint-race-'));
+    expected = path.join(directory, 'expected');
+    tree = path.join(directory, 'tree');
+    build(expected);
+    build(tree);
+  });
+
+  afterEach(() => {
+    rmSync(directory, { force: true, recursive: true });
+  });
+
+  it('skips an entry removed between the listing and its lstat', async () => {
+    writeFileSync(path.join(tree, 'gone.txt'), 'gone');
+    const { fingerprintDirSync: walk } = await loadWith('node:fs', {
+      lstatSync: (file: string): Stats => {
+        if (path.basename(file) === 'gone.txt') {
+          throw failure('ENOENT', file);
+        }
+        return lstatSync(file);
+      },
+    });
+    expect(walk(tree, { key: 'content' })).toBe(
+      fingerprintDirSync(expected, { key: 'content' }),
+    );
+  });
+
+  it.skipIf(IS_WINDOWS)(
+    'skips a symlink replaced between its lstat and its readlink',
+    async () => {
+      symlinkSync('a.txt', path.join(tree, 'link'));
+      const { fingerprintDirSync: walk } = await loadWith('node:fs', {
+        readlinkSync: (file: string): string => {
+          if (path.basename(file) === 'link') {
+            throw failure('EINVAL', file);
+          }
+          return readlinkSync(file);
+        },
+      });
+      expect(walk(tree, { key: 'content' })).toBe(
+        fingerprintDirSync(expected, { key: 'content' }),
+      );
+    },
+  );
+});
+
+// POSIX allows a backslash in a file name, so a file named `nested\b.txt`
+// stands in for the path Windows gives `nested/b.txt`, under a copy of the
+// module whose path separator is the backslash.
+describe.skipIf(IS_WINDOWS)(
+  'fingerprintDirSync where the path separator is a backslash',
+  () => {
+    let directory: string;
+
+    beforeEach(() => {
+      directory = mkdtempSync(path.join(tmpdir(), 'fingerprint-separator-'));
+    });
+
+    afterEach(() => {
+      rmSync(directory, { force: true, recursive: true });
+    });
+
+    it('records each path with forward slashes', async () => {
+      const windowsTree = path.join(directory, 'windows');
+      const posixTree = path.join(directory, 'posix');
+      mkdirSync(windowsTree);
+      writeFileSync(path.join(windowsTree, 'a.txt'), 'alpha');
+      writeFileSync(path.join(windowsTree, 'nested\\b.txt'), 'beta');
+      build(posixTree);
+      const { fingerprintDirSync: windowsFingerprint } = await loadWith(
+        'node:path',
+        { default: { ...path, sep: '\\' }, sep: '\\' },
+      );
+      expect(windowsFingerprint(windowsTree, { key: 'content' })).toBe(
+        fingerprintDirSync(posixTree, { key: 'content' }),
+      );
+      expect(fingerprintDirSync(windowsTree, { key: 'content' })).not.toBe(
+        fingerprintDirSync(posixTree, { key: 'content' }),
+      );
+    });
+  },
+);
+
+describe('compareByPath', () => {
+  it.each([
+    ['a.txt', 'b.txt', -1],
+    ['b.txt', 'a.txt', 1],
+    ['a.txt', 'a.txt', 0],
+    ['Z.txt', 'a.txt', -1],
+  ] as const)(
+    'compares %s with %s as %d, by code unit',
+    (left, right, order) => {
+      expect(compareByPath(entryAt(left), entryAt(right))).toBe(order);
     },
   );
 });

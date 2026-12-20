@@ -140,6 +140,24 @@ export function collectEntries(
 }
 
 /**
+ * Order two entries by path, in code-unit order rather than with
+ * `localeCompare`, so the fingerprint does not depend on the runtime's locale
+ * or ICU data.
+ * Internal: exported so the tests can check each order directly, since which
+ * comparisons a walk makes depends on the order the filesystem lists entries
+ * in. Not re-exported from the barrel.
+ */
+export function compareByPath(a: Entry, b: Entry): number {
+  if (a.path < b.path) {
+    return -1;
+  }
+  if (a.path > b.path) {
+    return 1;
+  }
+  return 0;
+}
+
+/**
  * Hash the regular file the walk classified at `absolute`, read through a
  * descriptor so the bytes hashed are that file's and no other's: the open
  * refuses a symlink and does not wait on a FIFO ({@link READ_FLAGS}), and the
@@ -264,18 +282,6 @@ export function readLinkTarget(absolute: string): string | undefined {
     // whose lstat fails that way too). Either way the entry is skipped.
     return undefined;
   }
-}
-
-// Code-unit order rather than `localeCompare`, so the fingerprint does not
-// depend on the runtime's locale or ICU data.
-function compareByPath(a: Entry, b: Entry): number {
-  if (a.path < b.path) {
-    return -1;
-  }
-  if (a.path > b.path) {
-    return 1;
-  }
-  return 0;
 }
 
 // A file put in place of another has its own inode. Comparing the type as well
