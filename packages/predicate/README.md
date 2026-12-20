@@ -61,7 +61,7 @@ See the
 [implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-defined.md)
 for the alternatives considered and why this approach was chosen.
 
-### `isIterable(value: unknown): boolean`
+### `isIterable(value: unknown): value is Iterable<unknown>`
 
 Returns `true` if the value implements the iterable protocol (a
 callable `Symbol.iterator`), so it can drive a `for...of` loop or the
@@ -71,7 +71,7 @@ See the
 [implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-iterable.md)
 for the alternatives considered and why this approach was chosen.
 
-### `isRecord(value: unknown): boolean`
+### `isRecord(value: unknown): value is Record<string, unknown>`
 
 Returns `true` if the value is a plain object (a "record") — that is,
 an object with a prototype of `null` or `Object.prototype`. Returns

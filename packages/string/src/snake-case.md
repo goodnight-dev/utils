@@ -317,7 +317,3 @@ Reading the table:
   sequences, combining marks) are processed per code point, not per
   grapheme — an `Intl.Segmenter` variant would be the fix if it ever
   matters in practice.
-
-```
-
-```
