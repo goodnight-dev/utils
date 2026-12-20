@@ -58,6 +58,13 @@ describe('kebabCase', () => {
     expect(kebabCase('日本語Text')).toBe('日本語-text');
   });
 
+  it('ends an acronym at a letter past ASCII that follows it', () => {
+    expect(kebabCase('HTTPRéponse')).toBe('http-réponse');
+    expect(kebabCase('XMLÉcole')).toBe('xml-école');
+    expect(kebabCase('ABC𐐀𐐨')).toBe('abc-𐐨𐐨');
+    expect(kebabCase('ABC中文')).toBe('abc中文');
+  });
+
   it('handles astral-plane code points without splitting surrogate pairs', () => {
     expect(kebabCase('foo😀bar')).toBe('foo-bar');
     expect(kebabCase('😀leading')).toBe('leading');
