@@ -82,12 +82,13 @@ lists them (checked 2026-12-13):
 The registry lists 14 more, from other RFCs: WebDAV's and its
 extensions' (102, 207, 208, 423, 424, 507, and 508), 103 Early Hints,
 a temporary 104, 226 IM Used, 425 Too Early, 451 Unavailable For Legal
-Reasons, 506 Variant Also Negotiates, and the obsolete 510. This is
-the set the sibling project dubbddb kept when it wrote the table, and
-the set this package ports. A code can join it in a minor release,
-though see Gotchas on what that does to the type. The class predicates
-read none of it: they class any integer by its first digit, so
-`isClientError(451)` is `true`.
+Reasons, 506 Variant Also Negotiates, and the obsolete 510. The table
+leaves them out. A code can join it in a minor release, though see
+Gotchas on what that does to the type, while taking one out would be a
+breaking change, so the table starts from HTTP's own semantics, RFC
+9110, and RFC 6585's four, and grows only by addition. The class
+predicates read none of it: they class any integer by its first digit,
+so `isClientError(451)` is `true`.
 
 ### Names
 
@@ -109,11 +110,10 @@ case: a mistyped name or code in either copy fails the test.
 
 ### 1. An unfrozen `as const` object
 
-dubbddb's form, the one this package ports:
-`export const HttpStatus = { … } as const;`. Simpler, and the type is
-the same, but `as const` is erased at compile time, so at runtime any
-module can reassign a code for every other module. Rejected for that,
-as ADR 0004 records.
+A plain object literal: `export const HttpStatus = { … } as const;`.
+Simpler, and the type is the same, but `as const` is erased at compile
+time, so at runtime any module can reassign a code for every other
+module. Rejected for that, as ADR 0004 records.
 
 ### 2. A TypeScript `enum`
 

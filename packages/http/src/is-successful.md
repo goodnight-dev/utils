@@ -35,7 +35,7 @@ that imports one predicate carries 82 bytes, not the table's 1,017.
 
 **Integers only.** RFC 9110 defines a status code as a three-digit
 integer. 250.5 is not one, so it is in no class, and `isSuccessful`
-says so. The form this package ports says otherwise
+says so. The first digit alone says otherwise
 (`Math.trunc(250.5 / 100)` is 2; alternative 7), and so does a range
 check on its own (alternative 6). A status read from a response is
 always an integer, so the difference shows only for a number that came
@@ -172,17 +172,17 @@ Accepts 250.5, which is not a status code, and, from untyped code, the
 string `'250'`. Kept to show what the integer check costs: it measured
 1.06× faster than the chosen form.
 
-### 7. The first digit alone: the form this package ports (disqualified)
+### 7. The first digit alone (disqualified)
 
 ```ts
 return Math.trunc(status / CODES_PER_CLASS) === SUCCESSFUL;
 ```
 
-The sibling project dubbddb's implementation, which this package
-started from. `Math.trunc` drops a fraction, so 250.5 counts as 2xx,
-and the division converts a string, so `'250'` does too. Nor does
-skipping the integer check make it faster: the division costs more,
-and the chosen form measured 1.07× faster.
+RFC 9110's definition of a class, read literally: the first digit.
+`Math.trunc` drops a fraction, so 250.5 counts as 2xx, and the
+division converts a string, so `'250'` does too. Nor does skipping the
+integer check make it faster: the division costs more, and the chosen
+form measured 1.07× faster.
 
 ## Benchmarks
 
