@@ -7,7 +7,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { findUpSync } from './find-up-sync';
 
@@ -107,6 +107,26 @@ describe('findUpSync', () => {
       path.join(root, 'marker.txt'),
     );
   });
+
+  it('starts from the working directory when no cwd is given', () => {
+    vi.spyOn(process, 'cwd').mockReturnValue(path.join(root, 'a', 'b', 'c'));
+    expect(findUpSync('local.json', { stopAt: root })).toBe(
+      path.join(root, 'a', 'b', 'local.json'),
+    );
+  });
+
+  it.skipIf(process.platform === 'win32')(
+    'treats an entry it cannot stat, such as a symlink loop, as absent',
+    () => {
+      const start = path.join(root, 'a', 'b', 'c');
+      // A link to itself: stat follows it and fails with ELOOP, so the walk
+      // keeps climbing to the marker of the same name at the top.
+      symlinkSync('marker.txt', path.join(root, 'a', 'b', 'marker.txt'));
+      expect(findUpSync('marker.txt', { cwd: start })).toBe(
+        path.join(root, 'marker.txt'),
+      );
+    },
+  );
 
   it.skipIf(process.platform === 'win32')(
     'follows a symlink when resolving the entry type',

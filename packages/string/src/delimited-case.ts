@@ -72,10 +72,8 @@ export function toDelimitedCase(value: string, separator: string): string {
         : value.charAt(index);
       step = 1;
     } else {
-      const codePoint = value.codePointAt(index);
-      if (codePoint === undefined) {
-        break; // unreachable given index < length; an honest guard, not a `!`
-      }
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- the loop runs while index < length, where codePointAt always returns a number
+      const codePoint = value.codePointAt(index)!;
       const raw = String.fromCodePoint(codePoint);
       step = raw.length; // a surrogate pair is two code units, the rest one
       if (!UNICODE_ALPHANUMERIC_REGEX.test(raw)) {
@@ -128,10 +126,8 @@ function isLowercaseAt(value: string, index: number): boolean {
   if (code <= MAX_ASCII_CODE_POINT) {
     return code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z;
   }
-  const codePoint = value.codePointAt(index);
-  if (codePoint === undefined) {
-    return false;
-  }
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- index < length, as the check above ensures, where codePointAt always returns a number
+  const codePoint = value.codePointAt(index)!;
   const character = String.fromCodePoint(codePoint);
   return character.toUpperCase() !== character;
 }

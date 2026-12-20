@@ -58,6 +58,13 @@ describe('snakeCase', () => {
     expect(snakeCase('日本語Text')).toBe('日本語_text');
   });
 
+  it('ends an acronym at a letter past ASCII that follows it', () => {
+    expect(snakeCase('HTTPRéponse')).toBe('http_réponse');
+    expect(snakeCase('XMLÉcole')).toBe('xml_école');
+    expect(snakeCase('ABC𐐀𐐨')).toBe('abc_𐐨𐐨');
+    expect(snakeCase('ABC中文')).toBe('abc中文');
+  });
+
   it('handles astral-plane code points without splitting surrogate pairs', () => {
     expect(snakeCase('foo😀bar')).toBe('foo_bar');
     expect(snakeCase('😀leading')).toBe('leading');

@@ -73,10 +73,8 @@ export function camelCase(value: string): string {
     }
 
     // non-ascii: full code point handling with a regex check for alphanumeric
-    const codePoint = value.codePointAt(index);
-    if (codePoint === undefined) {
-      break; // safety check, should not happen
-    }
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- the loop runs while index < length, where codePointAt always returns a number
+    const codePoint = value.codePointAt(index)!;
     const character = String.fromCodePoint(codePoint);
     const charLength =
       codePoint > MAX_BMP_CODE_POINT ? SURROGATE_PAIR_LENGTH : 1;

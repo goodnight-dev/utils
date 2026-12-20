@@ -66,10 +66,7 @@ export function toDelimitedCase(
         : value.charAt(index);
       step = 1;
     } else {
-      const codePoint = value.codePointAt(index);
-      if (codePoint === undefined) {
-        break;
-      }
+      const codePoint = value.codePointAt(index)!; // index < length
       const raw = String.fromCodePoint(codePoint);
       step = raw.length;
       if (!UNICODE_ALPHANUMERIC_REGEX.test(raw)) {
@@ -116,8 +113,7 @@ function isLowercaseAt(value: string, index: number): boolean {
   if (index >= value.length) return false;
   const code = value.charCodeAt(index);
   if (code < 128) return code >= 97 && code <= 122;
-  const codePoint = value.codePointAt(index);
-  if (codePoint === undefined) return false;
+  const codePoint = value.codePointAt(index)!; // index < length
   const character = String.fromCodePoint(codePoint);
   return character.toUpperCase() !== character;
 }
@@ -307,9 +303,11 @@ Reading the table:
   delimiters are dropped rather than turned into stray underscores —
   `isSeparatorPending` is only ever flushed in front of a real
   character.
-- The `if (codePoint === undefined) break` branch is unreachable given
-  the `while (index < length)` guard; it exists purely to satisfy
-  strict typing without a non-null assertion, same as `camelCase`.
+- `codePointAt` is typed to return `number | undefined`, but the loop
+  and the look-ahead each read it only below `length`, where it always
+  returns a number, so the result is asserted with `!` and the lint
+  directive gives the reason, as in `camelCase`. A guard that narrowed
+  it instead was a branch no input could take.
 - Locale-sensitive casing (Turkish dotless `ı`/`İ`) is **not** handled
   — this uses `toLowerCase`/`toUpperCase`, not the locale variants,
   for determinism.

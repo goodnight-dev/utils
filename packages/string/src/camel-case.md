@@ -53,10 +53,7 @@ export function camelCase(value: string): string {
 
     // non-ascii (code point >= 128): full code point handling with a regex
     // check for alphanumeric
-    const codePoint = value.codePointAt(index);
-    if (codePoint === undefined) {
-      break; // safety check, should not happen
-    }
+    const codePoint = value.codePointAt(index)!; // index < length: a number
     const character = String.fromCodePoint(codePoint);
     const charLength = codePoint > 0xffff ? 2 : 1; // surrogate pair handling
 
@@ -102,12 +99,15 @@ Why this one:
   characters) are read as a single code point and the loop index steps
   by 2 instead of 1, avoiding the classic bug of splitting a pair
   mid-character.
-- **No non-null assertion.** `codePointAt` is typed to return
-  `number | undefined`; rather than asserting that away with `!`, the
-  function narrows with an explicit
-  `if (codePoint === undefined) break`. Provably dead code given
-  `index < length`, but an honest guard instead of a silenced type
-  hole.
+- **A non-null assertion, with its reason beside it.** `codePointAt`
+  is typed to return `number | undefined`, but inside
+  `while (index < length)` it always returns a number. The function
+  used to narrow with `if (codePoint === undefined) break` rather than
+  assert, but that branch is one no input can take, so no test could
+  cover it once every file had to be covered in full (#144). The `!`
+  states the invariant instead, and its lint directive gives the
+  reason, so the type hole is named rather than silenced; the built
+  code loses only a comparison that was never true.
 - **`hasStarted` flag instead of an output-length check.**
   `shouldCapitalizeNext = hasStarted` collapses "a delimiter has been
   seen" and "suppress capitalization on leading delimiters" into one
@@ -152,9 +152,9 @@ for (const character of value) {
 ```
 
 - Iterates by code point natively, so surrogate pairs are handled with
-  no manual width bookkeeping and no `undefined` case to guard at all.
+  no manual width bookkeeping and no `undefined` to assert away.
 - Notably more readable — no index arithmetic, no
-  `codePointAt`/`charCodeAt` split, no defensive `break`.
+  `codePointAt`/`charCodeAt` split.
 - Doesn't expose an index, so the output array can't be pre-sized;
   falls back to `push`.
 - Doesn't expose a cheap way to skip the regex for the ASCII common

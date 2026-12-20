@@ -205,10 +205,12 @@ A test fails if it writes to the console, or if Node emits a process
 warning while it runs, and the failure lists the output
 (`vitest.setup.ts`).
 
-`pnpm check` runs the suite with coverage, and fails when a package's
-coverage falls below its thresholds in `vitest.config.ts`. When the
-tests improve, raise the thresholds to the new numbers, rounded down;
-never lower one.
+`pnpm check` runs the suite with coverage, and fails when any file of
+any package falls short of 100% of its lines, branches, functions, or
+statements (`vitest.config.ts`). A path no input can reach is removed
+rather than left uncovered. A path that only another platform or a
+race reaches is tested with a stand-in, such as a copy of the module
+loaded while `process.platform` reads `'win32'`.
 
 `pnpm check` also checks the API docs without writing them, and fails
 on any TypeDoc warning: an export without a doc comment, a broken
