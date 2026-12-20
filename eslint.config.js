@@ -273,6 +273,11 @@ export default tseslint.config(
             { from: 'package', name: 'Buffer', package: 'buffer' },
             { from: 'package', name: 'Stats', package: 'node:fs' },
             { from: 'package', name: 'NodePlopAPI', package: 'node-plop' },
+            {
+              from: 'package',
+              name: ['ExportDeclaration', 'Statement'],
+              package: 'typescript',
+            },
           ],
           ignoreInferredTypes: true,
         },

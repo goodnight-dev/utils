@@ -90,8 +90,10 @@ A published package must add **nothing** to a consumer's
 
 ### 3. Per-function academic docs
 
-A function may carry a sibling Markdown file describing _how else it
-could be done_ and _why we chose what we chose_:
+Every function and constant a package exports carries a sibling
+Markdown file describing _how else it could be done_ and _why we chose
+what we chose_, and `pnpm check` fails when one is missing
+(`pnpm check:notes`):
 
 ```
 packages/string/src/capitalize.ts
@@ -186,6 +188,7 @@ pnpm docs:check     # check the API docs (TypeDoc) without writing them
 pnpm lint           # eslint (strictTypeChecked)
 pnpm format         # prettier --check
 pnpm check:exports  # publint (warnings fail) + are-the-types-wrong
+pnpm check:notes    # every export has its notes file (§3)
 pnpm check:packed   # each package's tarball holds exactly its packed-files.txt
 pnpm check:umbrella # the umbrella's pending bump covers its packages'
 pnpm check          # everything above, in order
@@ -259,8 +262,8 @@ fully wired up. The steps:
 5. Add the function to the package's `README.md` API section
    (hand-maintained, so a new export is invisible to consumers until
    you do).
-6. If the implementation has interesting alternatives, add
-   `src/<name>.md` (§3).
+6. Write the notes, `src/<name>.md` (§3): `pnpm new` scaffolds the
+   file, and `pnpm check` fails without it.
 7. Run `pnpm check`, then add a changeset: `pnpm changeset`.
 
 To start a whole new area package, run `pnpm new` and pick the

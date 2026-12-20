@@ -39,8 +39,7 @@ and the entry-point test as part of "done," not paperwork.
 - [ ] 1. Source file with thorough TSDoc — `src/<fn>.ts`
       _(scaffolded)_
 - [ ] 2. Per-function tests — `src/<fn>.test.ts` _(scaffolded)_
-- [ ] 3. (Optional) implementation notes — `src/<fn>.md`
-      _(scaffolded)_
+- [ ] 3. Implementation notes — `src/<fn>.md` _(scaffolded)_
 - [ ] 4. **Re-export from the barrel** — `src/index.ts` _(done for you
       by `pnpm new`; the step that makes it importable, and the one
       that still passes `pnpm check` if skipped)_
@@ -103,12 +102,12 @@ describe('capitalize', () => {
 });
 ```
 
-## 3. (Optional) Add implementation notes
+## 3. Write the implementation notes
 
-If there are interesting alternatives, add a sibling
-`packages/string/src/capitalize.md` documenting how else it could be
-done and why you chose what you chose. These notes are repo-only
-(never published). See
+Fill in the sibling `packages/string/src/capitalize.md` that
+`pnpm new` scaffolds, documenting how else it could be done and why
+you chose what you chose; `pnpm check` fails while it is missing.
+These notes are repo-only (never published). See
 [`capitalize.md`](../../packages/string/src/capitalize.md) for the
 format.
 

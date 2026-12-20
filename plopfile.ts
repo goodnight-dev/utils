@@ -23,7 +23,6 @@ interface FunctionAnswers {
   readonly bench: boolean;
   readonly inputType?: string;
   readonly name: string;
-  readonly notes: boolean;
   readonly pkg: string;
 }
 
@@ -33,7 +32,6 @@ interface PackageAnswers {
   readonly description: string;
   readonly inputType?: string;
   readonly name?: string;
-  readonly notes?: boolean;
   readonly pkg: string;
 }
 
@@ -112,7 +110,7 @@ function doesSourceTemplateUseInputType(packageDirectory: string): boolean {
 
 function functionFileActions(
   packageDirectory: string,
-  options: Readonly<{ bench: boolean; notes: boolean }>,
+  options: Readonly<{ bench: boolean }>,
 ): ActionType[] {
   const base = `packages/${packageDirectory}/src/{{dashCase name}}`;
   const add = (file: string, target: string): AddActionConfig => ({
@@ -124,11 +122,8 @@ function functionFileActions(
   const actions: ActionType[] = [
     add('source.ts.hbs', `${base}.ts`),
     add('test.ts.hbs', `${base}.test.ts`),
+    add('notes.md.hbs', `${base}.md`),
   ];
-
-  if (options.notes) {
-    actions.push(add('notes.md.hbs', `${base}.md`));
-  }
 
   if (options.bench) {
     actions.push(
@@ -253,12 +248,6 @@ export default function registerGenerators(plop: NodePlopAPI): void {
     name: 'inputType',
     type: 'input' as const,
   };
-  const notesPrompt = {
-    default: true,
-    message: 'Add an implementation-notes .md?',
-    name: 'notes',
-    type: 'confirm' as const,
-  };
   const benchPrompt = {
     default: false,
     message:
@@ -269,8 +258,8 @@ export default function registerGenerators(plop: NodePlopAPI): void {
 
   plop.setGenerator('function', {
     actions: (data) => {
-      const { bench, notes, pkg } = data as FunctionAnswers;
-      return [...functionFileActions(pkg, { bench, notes }), addBarrel];
+      const { bench, pkg } = data as FunctionAnswers;
+      return [...functionFileActions(pkg, { bench }), addBarrel];
     },
     description: 'Add a utility function to an existing leaf package',
     prompts: [
@@ -282,7 +271,6 @@ export default function registerGenerators(plop: NodePlopAPI): void {
       },
       functionNamePrompt,
       { ...inputTypePrompt, when: isTypedPackage },
-      notesPrompt,
       benchPrompt,
     ],
   });
@@ -295,7 +283,6 @@ export default function registerGenerators(plop: NodePlopAPI): void {
         actions.push(
           ...functionFileActions(answers.pkg, {
             bench: answers.bench ?? false,
-            notes: answers.notes ?? true,
           }),
           addBarrel,
         );
@@ -339,7 +326,6 @@ export default function registerGenerators(plop: NodePlopAPI): void {
         when: (answers: Readonly<Record<string, unknown>>) =>
           isAddingFunction(answers) && isTypedPackage(answers),
       },
-      { ...notesPrompt, when: isAddingFunction },
       { ...benchPrompt, when: isAddingFunction },
     ],
   });
