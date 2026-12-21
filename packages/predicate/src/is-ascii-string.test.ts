@@ -1,8 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
-import type { AsciiString } from './is-ascii-string';
-
 import { MAX_ASCII_CODE_POINT } from './code-points';
+import type { AsciiString } from './is-ascii-string';
 import { isAsciiString } from './is-ascii-string';
 import { ANY_NUMBER } from './predicate.fixtures';
 

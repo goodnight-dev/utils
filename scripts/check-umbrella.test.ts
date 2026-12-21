@@ -10,7 +10,6 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { Bump, BumpRelease, UmbrellaManifest } from './check-umbrella';
-
 import { checkUmbrellaVersion, findShortfall, reachOf } from './check-umbrella';
 
 const PREDICATE = '@goodnight-dev/predicate';

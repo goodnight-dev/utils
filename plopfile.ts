@@ -1,13 +1,12 @@
+import { compare } from 'natural-orderby';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import type {
   ActionType,
   AddActionConfig,
   CustomActionFunction,
   NodePlopAPI,
 } from 'plop';
-
-import { compare } from 'natural-orderby';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
 
 const REPO_ROOT = import.meta.dirname;
 const PACKAGES_DIR = path.join(REPO_ROOT, 'packages');
@@ -115,6 +114,7 @@ function functionFileActions(
   const add = (file: string, target: string): AddActionConfig => ({
     path: target,
     templateFile: resolveTemplate(packageDirectory, file),
+    transform: sortSiblingImports,
     type: 'add',
   });
 
@@ -142,25 +142,10 @@ function functionFileActions(
 }
 
 function insertExportLine(indexPath: string, newLine: string): void {
-  // Split the barrel into statements, not lines: Prettier wraps a long
-  // re-export over several lines, so a statement ends only at a `;` that ends
-  // a line.
-  const statements = readFileSync(indexPath, 'utf8')
-    .split(/(?<=;)\r?\n/u)
-    .map((statement) => statement.trim())
-    .filter((statement) => statement !== '');
-  if (statements.includes(newLine)) {
-    return;
+  const statements = splitStatements(readFileSync(indexPath, 'utf8'));
+  if (!statements.includes(newLine)) {
+    writeFileSync(indexPath, sortStatements([...statements, newLine]));
   }
-
-  // Sort as `perfectionist/sort-exports` checks under the `natural` type
-  // eslint.config.js gives it: by module path, lowercased, and compared the
-  // way the rule compares, with natural-orderby. Keep the two in step. The
-  // sort is stable, so statements from one module keep their order.
-  const sorted = [...statements, newLine].toSorted((a, b) =>
-    compareNaturally(sortByModulePath(a), sortByModulePath(b)),
-  );
-  writeFileSync(indexPath, `${sorted.join('\n')}\n`);
 }
 
 function packageFileActions(): ActionType[] {
@@ -200,6 +185,35 @@ function sortByModulePath(statement: string): string {
   // `./camel-case` in `export { camelCase } from './camel-case';`.
   const match = /\bfrom\s*['"]([^'"]+)['"];$/u.exec(statement);
   return (match?.[1] ?? statement).toLowerCase();
+}
+
+// The function templates import the package's corpus after the function's own
+// modules, which is out of order when the function's file name sorts after the
+// corpus file's, as `truncate` does after `string.fixtures`.
+function sortSiblingImports(source: string): string {
+  return source.replace(/(?:^import [^';]+'\.\/[^']+';\n)+/mu, (imports) =>
+    sortStatements(splitStatements(imports)),
+  );
+}
+
+// Sorts as `perfectionist/sort-imports` and `sort-exports` check under the
+// `natural` type eslint.config.js gives them: by module path, lowercased, and
+// compared the way the rules compare, with natural-orderby. Keep them in step.
+// The sort is stable, so statements from one module keep their order.
+function sortStatements(statements: readonly string[]): string {
+  const sorted = statements.toSorted((a, b) =>
+    compareNaturally(sortByModulePath(a), sortByModulePath(b)),
+  );
+  return `${sorted.join('\n')}\n`;
+}
+
+// Splits into statements, not lines: Prettier wraps a long import or re-export
+// over several lines, so a statement ends only at a `;` that ends a line.
+function splitStatements(source: string): string[] {
+  return source
+    .split(/(?<=;)\r?\n/u)
+    .map((statement) => statement.trim())
+    .filter((statement) => statement !== '');
 }
 
 // A new package is published on its own, and joins the umbrella in a minor

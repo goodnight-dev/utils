@@ -60,6 +60,48 @@ export default tseslint.config(
   // package.json `exports` entry), a directive at that site keeps it.
   perfectionist.configs['recommended-natural'],
   {
+    // Imports in one order, with a blank line between groups and none inside:
+    // side effects, in the order written; packages, Node's built-ins among
+    // them; internal modules (`@/`, `#`); parents; siblings and the index. The
+    // preset gives type imports groups of their own. Here a type import stays
+    // in its module's group, as a statement right before the module's values:
+    //
+    //   import type { Stats } from 'node:fs';
+    //   import { statSync } from 'node:fs';
+    //
+    // `no-duplicate-imports`, below, allows a module that pair and no more. No
+    // other rule here reports a type named inside the braces of a value import
+    // (`import { type Stats, statSync }`), so `no-restricted-syntax` does.
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          message:
+            'Import types in a statement of their own: import type { ... }.',
+          selector:
+            'ImportDeclaration[importKind!="type"] > ImportSpecifier[importKind="type"]',
+        },
+      ],
+      'perfectionist/sort-imports': [
+        'error',
+        {
+          fallbackSort: { type: 'type-import-first' },
+          groups: [
+            ['side-effect', 'side-effect-style'],
+            ['builtin', 'external'],
+            'internal',
+            'parent',
+            ['sibling', 'index'],
+            'ts-equals-import',
+            'unknown',
+          ],
+          order: 'asc',
+          type: 'natural',
+        },
+      ],
+    },
+  },
+  {
     // Regular expressions, for every file: a pattern that cannot match, that
     // can backtrack super-linearly, or that says more than it means. The
     // preset turns off three core rules (`no-invalid-regexp`,

@@ -1,4 +1,5 @@
 // eslint-disable-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync)
+
 import { rmSync } from 'node:fs';
 import { test } from 'vitest';
 

@@ -1,5 +1,4 @@
 import type { BuildResult } from 'esbuild';
-
 import { build } from 'esbuild';
 import { describe, expect, it } from 'vitest';
 
