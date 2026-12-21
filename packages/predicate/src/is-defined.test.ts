@@ -29,6 +29,7 @@ describe('isDefined', () => {
   });
 
   it('narrows the value to NonNullable<T> when it returns true', () => {
+    // eslint-disable-next-line unicorn/no-null -- null is part of the type under test
     const value = 'hello' as null | string | undefined;
     if (isDefined(value)) {
       expectTypeOf(value).toEqualTypeOf<string>();

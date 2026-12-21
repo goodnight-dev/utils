@@ -28,6 +28,7 @@ export interface RunOutcome {
    * The child's exit code, or `null` when it was killed by a signal (including
    * a timeout) or never started.
    */
+  // eslint-disable-next-line unicorn/no-null -- a child killed by a signal has no exit code, and Node's close event reports null
   readonly code: null | number;
   /**
    * The message from a failed spawn (the command was not found, not executable,
@@ -138,7 +139,7 @@ export async function runProcess(
       });
     });
 
-    activeChild.on('close', (code: null | number) => {
+    activeChild.on('close', (code) => {
       settle({
         code,
         stderr: Buffer.concat(stderr),

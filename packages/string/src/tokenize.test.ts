@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { EM_SPACE, IDEOGRAPHIC_SPACE, NO_BREAK_SPACE } from './string.fixtures';
 import { tokenize } from './tokenize';
 
 describe('tokenize', () => {
@@ -33,14 +34,9 @@ describe('tokenize', () => {
     });
 
     it('recognizes Unicode whitespace (NBSP, em space, ideographic space)', () => {
-      // An NBSP (U+00A0), an em space (U+2003), and an ideographic space
-      // (U+3000) between the letters, escaped so they show in the source.
-      expect(tokenize('a\u{A0}b\u{2003}c\u{3000}d')).toStrictEqual([
-        'a',
-        'b',
-        'c',
-        'd',
-      ]);
+      expect(
+        tokenize(`a${NO_BREAK_SPACE}b${EM_SPACE}c${IDEOGRAPHIC_SPACE}d`),
+      ).toStrictEqual(['a', 'b', 'c', 'd']);
     });
 
     it('keeps punctuation attached to tokens', () => {

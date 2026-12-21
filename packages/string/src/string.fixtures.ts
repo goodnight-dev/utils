@@ -11,6 +11,19 @@ const LONG_TOKENIZE_INPUT_REPEATS = 16;
 // How many spaces make up the whitespace-only `tokenize` input.
 const WHITESPACE_ONLY_LENGTH = 3;
 
+// Whitespace beyond ASCII, for the tests and corpus of `tokenize`. Written out
+// here rather than built from `code-points.ts`, so that `tokenize` is not
+// tested against the constants it reads.
+
+/** U+00A0 NO-BREAK SPACE. */
+export const NO_BREAK_SPACE = '\u{A0}';
+
+/** U+2003 EM SPACE. */
+export const EM_SPACE = '\u{2003}';
+
+/** U+3000 IDEOGRAPHIC SPACE. */
+export const IDEOGRAPHIC_SPACE = '\u{3000}';
+
 export const STRING_INPUTS: readonly string[] = [
   '',
   'hello world',
@@ -51,7 +64,7 @@ export const TOKENIZE_INPUTS: readonly string[] = [
   'tabs\tand\nnewlines\r\nhere',
   'multiple   internal    spaces',
   'single',
-  'unicode\u{A0}nbsp\u{2003}spaces\u{3000}here',
+  `unicode${NO_BREAK_SPACE}nbsp${EM_SPACE}spaces${IDEOGRAPHIC_SPACE}here`,
   'trailing-newline\n',
   '\n\nleading blank lines',
   'punctuation, stays. attached!',
