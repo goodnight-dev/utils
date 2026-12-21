@@ -8,9 +8,8 @@ import type {
 import { compare } from 'natural-orderby';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = import.meta.dirname;
 const PACKAGES_DIR = path.join(REPO_ROOT, 'packages');
 
 /** The indentation of the repository's JSON files, as Prettier writes them. */

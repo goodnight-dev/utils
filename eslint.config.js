@@ -96,16 +96,23 @@ export default tseslint.config(
     },
   },
   {
-    // eslint-plugin-unicorn's recommended rules, for every file. The preset
-    // ships no warnings, and it turns off four core rules for its own versions
-    // of them (`logical-assignment-operators`, `no-negated-condition`,
-    // `no-process-exit`, `no-nested-ternary`). The core rules block below
-    // turns `no-nested-ternary` back on, since eslint-config-prettier turns
-    // unicorn's version off. Beyond the preset, the rules of the plugin's
-    // `all` config that the code already meets.
-    extends: [unicorn.configs.recommended],
+    // Every rule of eslint-plugin-unicorn, for every file. With the `all`
+    // preset, a rule that an update adds is on from that update's first run.
+    // The preset ships no warnings, and it turns off five core rules for its
+    // own versions of them (`id-match`, `logical-assignment-operators`,
+    // `no-negated-condition`, `no-nested-ternary`, `no-process-exit`).
+    // eslint-config-prettier turns off `empty-brace-spaces` and
+    // `number-literal-case`, which are Prettier's to decide, and unicorn's
+    // `no-nested-ternary`, so the core rules block below turns the core version
+    // back on. This block sets the options of the rules that take them, the
+    // blocks after it turn off the rules that do not fit and those the code or
+    // its platform is not ready for, and the last block of the file sets
+    // `template-indent`.
+    extends: [unicorn.configs.all],
     rules: {
-      'unicorn/consistent-destructuring': 'error',
+      // Corrects the case of a name only when it is mixed, as in `Github`: a
+      // lowercase word is often a name of its own, such as the `http` package.
+      'unicorn/comment-content': ['error', { checkUniformCase: false }],
       // Each kind of function in one form: an exported function is a
       // declaration, and a callback, a function stored in a variable, and any
       // other function expression is an arrow function. Named functions and
@@ -123,25 +130,12 @@ export default tseslint.config(
           typedVariables: 'arrow-function',
         },
       ],
-      'unicorn/iteration-fallback-style': 'error',
       // `a ||= b`, not `a = a || b` or an `if` that means the same.
       'unicorn/logical-assignment-operators': [
         'error',
         'always',
         { enforceForIfStatements: true },
       ],
-      'unicorn/no-array-front-mutation': 'error',
-      // Doc comments keep the TSDoc form used here, with ` * ` on each line of
-      // a multi-line comment; a one-line comment stays on one line.
-      'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
-      'unicorn/no-async-promise-finally': 'error',
-      'unicorn/no-caught-error-message-rewrite': 'error',
-      'unicorn/no-invalid-file-input-accept': 'error',
-      'unicorn/no-missing-local-resource': 'error',
-      'unicorn/no-repeated-call-wrappers': 'error',
-      'unicorn/no-two-element-array-literal-loop': 'error',
-      'unicorn/no-unnecessary-default-arguments': 'error',
-      'unicorn/no-unused-properties': 'error',
       // Decimal numbers of four or more digits group in threes (`1_024`).
       // Hexadecimal groups in fours, so a code point keeps its U+ form
       // (`0xd800`) and only a longer value takes a separator (`0x10_ffff`).
@@ -152,12 +146,60 @@ export default tseslint.config(
           number: { groupLength: 3, minimumDigits: 4 },
         },
       ],
-      'unicorn/prefer-json-import': 'error',
-      'unicorn/require-post-message-target-origin': 'error',
       'unicorn/single-line-block-comment-style': ['error', 'single-line'],
-      // Checks nothing until it is given patterns; on, so that patterns added
-      // here apply at once.
-      'unicorn/string-content': 'error',
+      // At most three paths through a `try` block, so it stays clear which
+      // call it guards. The default, one, reports a single `if` or ternary.
+      'unicorn/try-complexity': ['error', { max: 3 }],
+    },
+  },
+  {
+    // The unicorn rules that do not fit this code.
+    rules: {
+      // Goes by where Prettier breaks a line, so reformatting a file can change
+      // what it reports.
+      'unicorn/consistent-arrow-return-style': 'off',
+      // Holds every identifier to one pattern, and names here follow a
+      // convention for each kind: constant case for constants, Pascal case for
+      // types, camel case for the rest.
+      'unicorn/id-match': 'off',
+      // Doc comments keep the TSDoc form used here, with ` * ` on each line of
+      // a multi-line comment; a one-line comment stays on one line.
+      'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
+      // Each package's entry point re-exports its modules by design.
+      'unicorn/no-barrel-files': 'off',
+      // Names such as `newLine` are idiomatic.
+      'unicorn/no-keyword-prefix': 'off',
+      // Comments here are wrapped by hand.
+      'unicorn/no-manually-wrapped-comments': 'off',
+      // Reports plain code, such as `new Set(codes).size`.
+      'unicorn/no-unreadable-new-expression': 'off',
+    },
+  },
+  {
+    // The unicorn rules that ask for more than the code can use yet. The
+    // packages are checked against ES2023, whose types have no `Error.isError`
+    // or `RegExp.escape`, and Node 24, the oldest version supported, has no
+    // `Iterator.concat`, `Temporal`, or base64 and hexadecimal methods on
+    // `Uint8Array`.
+    rules: {
+      'unicorn/prefer-error-is-error': 'off',
+      'unicorn/prefer-iterator-concat': 'off',
+      'unicorn/prefer-regexp-escape': 'off',
+      'unicorn/prefer-temporal': 'off',
+      'unicorn/prefer-uint8array-base64': 'off',
+      'unicorn/prefer-uint8array-hex': 'off',
+    },
+  },
+  {
+    // `using`, which this rule asks for, needs `Symbol.dispose`. Node 24 has it,
+    // so the rule stays on for the code that runs only on Node: the `node`
+    // package, the scripts, the plopfile, and the config files. The other
+    // packages run in any JavaScript runtime and rely on ES2023 alone, which
+    // does not have it.
+    files: ['packages/*/src/**/*.ts'],
+    ignores: ['packages/node/**'],
+    rules: {
+      'unicorn/prefer-dispose': 'off',
     },
   },
   {
@@ -481,11 +523,24 @@ export default tseslint.config(
   },
   prettier,
   {
-    // After `eslint-config-prettier`, which turns `curly` off: the `all` form
-    // never conflicts with Prettier, and braces on every block keep a one-line
-    // `if` from growing a second statement outside its body.
+    // After `eslint-config-prettier`, which turns both of these off.
     rules: {
+      // The `all` form never conflicts with Prettier, and braces on every block
+      // keep a one-line `if` from growing a second statement outside its body.
       curly: ['error', 'all'],
+      // The text of an indented template lines up with the code around it. The
+      // options are the ones eslint-config-prettier gives for running the rule
+      // beside Prettier, which formats HTML, CSS, GraphQL, and Markdown
+      // templates itself.
+      'unicorn/template-indent': [
+        'error',
+        {
+          comments: ['indent'],
+          functions: ['dedent', 'stripIndent'],
+          selectors: [],
+          tags: ['outdent', 'dedent', 'sql', 'styled'],
+        },
+      ],
     },
   },
 );
