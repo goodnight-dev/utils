@@ -138,7 +138,7 @@ export async function runProcess(
       });
     });
 
-    activeChild.on('close', (code: null | number) => {
+    activeChild.on('close', (code) => {
       settle({
         code,
         stderr: Buffer.concat(stderr),
