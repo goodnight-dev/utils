@@ -102,39 +102,50 @@ export default tseslint.config(
     },
   },
   {
-    // Regular expressions, for every file: a pattern that cannot match, that
-    // can backtrack super-linearly, or that says more than it means. The
-    // preset turns off three core rules (`no-invalid-regexp`,
-    // `no-useless-backreference`, `no-empty-character-class`) in favor of its
-    // own versions of them, and it ships six rules as warnings, which are
-    // errors here like every other rule. Beyond the preset, the rules of the
-    // plugin's `all` config that the code already meets: each escape in one
-    // form (hexadecimal, `\u{…}`, Unicode property names), no octal escape,
-    // control character, or stray backslash, a quantifier for a repeat, a
-    // named group read by its name, and `exec` or `test` where `match` would
-    // do the same.
-    extends: [regexp.configs['flat/recommended']],
+    // Every rule of eslint-plugin-regexp, for every file: a pattern that cannot
+    // match, that can backtrack or move super-linearly, or that says more than
+    // it means. With the `all` config, a rule that an update adds is on from
+    // that update's first run. The config turns off three core rules
+    // (`no-invalid-regexp`, `no-useless-backreference`,
+    // `no-empty-character-class`) in favor of its own versions of them, and it
+    // ships six rules as warnings, which are errors here like every other rule.
+    // This block sets those six, and the options of the two rules that write
+    // escapes as unicorn's escape rules do. The block after it turns off the
+    // two that repeat a core rule.
+    extends: [regexp.configs['flat/all']],
     rules: {
       'regexp/confusing-quantifier': 'error',
-      'regexp/grapheme-string-literal': 'error',
-      'regexp/hexadecimal-escape': 'error',
-      'regexp/no-control-character': 'error',
+      // `unicorn/prefer-unicode-code-point-escapes` asks for `\u{A0}` where
+      // this rule's default asks for `\xA0`, so no escape of a code point up to
+      // U+00FF could pass both. `never` agrees with unicorn, and this rule also
+      // reads a pattern passed to `new RegExp` as a string, where unicorn sees
+      // no escape.
+      'regexp/hexadecimal-escape': ['error', 'never'],
+      // Hexadecimal and Unicode escapes in uppercase (`\xA0`, `\u{1F600}`), as
+      // `unicorn/escape-case` writes them in strings and patterns. This rule
+      // also reads a pattern passed to `new RegExp` as a string, where unicorn
+      // sees plain text. An escape in a regex literal can draw a report from
+      // each, with the same fix.
+      'regexp/letter-case': [
+        'error',
+        { hexadecimalEscape: 'uppercase', unicodeEscape: 'uppercase' },
+      ],
       'regexp/no-empty-alternative': 'error',
       'regexp/no-lazy-ends': 'error',
-      'regexp/no-octal': 'error',
       'regexp/no-potentially-useless-backreference': 'error',
-      'regexp/no-standalone-backslash': 'error',
       'regexp/no-useless-flag': 'error',
       'regexp/optimal-lookaround-quantifier': 'error',
-      'regexp/prefer-escape-replacement-dollar-char': 'error',
-      'regexp/prefer-named-backreference': 'error',
-      'regexp/prefer-named-replacement': 'error',
-      'regexp/prefer-quantifier': 'error',
-      'regexp/prefer-regexp-exec': 'error',
-      'regexp/prefer-regexp-test': 'error',
-      'regexp/prefer-result-array-groups': 'error',
-      'regexp/unicode-escape': 'error',
-      'regexp/unicode-property': 'error',
+    },
+  },
+  {
+    // The regexp rules that repeat a core rule.
+    rules: {
+      // Asks for the `u` or `v` flag, which core `require-unicode-regexp`,
+      // below, requires too.
+      'regexp/require-unicode-regexp': 'off',
+      // Asks for the `v` flag, which core `require-unicode-regexp`, below,
+      // requires wherever the code may use it.
+      'regexp/require-unicode-sets-regexp': 'off',
     },
   },
   {
@@ -505,12 +516,32 @@ export default tseslint.config(
       'prefer-regex-literals': ['error', { disallowRedundantWrapping: true }],
       'prefer-template': 'error',
       radix: 'error',
-      // Every regex parses in Unicode mode: stricter syntax (a stray `{` or an
-      // unknown escape is an error, not a literal) and code-point semantics.
-      'require-unicode-regexp': 'error',
+      // Every regex parses in Unicode sets mode, the `v` flag: the stricter
+      // syntax of `u` and more (a stray `{` or an unknown escape is an error,
+      // not a literal, and punctuation inside a class is escaped), code-point
+      // semantics, and set operations in classes. The block after this one
+      // lets code that ships keep `u`.
+      'require-unicode-regexp': ['error', { requireFlag: 'v' }],
       'symbol-description': 'error',
       'unicode-bom': ['error', 'never'],
       yoda: ['error', 'never'],
+    },
+  },
+  {
+    // Code that ships from the packages that run in any JavaScript runtime may
+    // keep the `u` flag, and so may the rejected alternatives benchmarked
+    // against it: a module with a `v` pattern fails to parse on a runtime older
+    // than ES2024. The empty options drop `requireFlag`, which a severity alone
+    // would keep, so either flag passes.
+    files: ['packages/*/src/**/*.ts'],
+    ignores: [
+      'packages/node/**',
+      '**/*.bench.ts',
+      '**/*.fixtures.ts',
+      '**/*.test.ts',
+    ],
+    rules: {
+      'require-unicode-regexp': ['error', {}],
     },
   },
   {

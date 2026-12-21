@@ -183,15 +183,15 @@ function resolveTemplate(packageDirectory: string, file: string): string {
 function sortByModulePath(statement: string): string {
   // The module path is the string literal that ends the statement:
   // `./camel-case` in `export { camelCase } from './camel-case';`.
-  const match = /\bfrom\s*['"]([^'"]+)['"];$/u.exec(statement);
-  return (match?.[1] ?? statement).toLowerCase();
+  const match = /\bfrom\s*["'](?<modulePath>[^"']+)["'];$/v.exec(statement);
+  return (match?.groups?.['modulePath'] ?? statement).toLowerCase();
 }
 
 // The function templates import the package's corpus after the function's own
 // modules, which is out of order when the function's file name sorts after the
 // corpus file's, as `truncate` does after `string.fixtures`.
 function sortSiblingImports(source: string): string {
-  return source.replace(/(?:^import [^';]+'\.\/[^']+';\n)+/mu, (imports) =>
+  return source.replace(/(?:^import [^';]+'\.\/[^']+';\n)+/mv, (imports) =>
     sortStatements(splitStatements(imports)),
   );
 }
@@ -211,7 +211,7 @@ function sortStatements(statements: readonly string[]): string {
 // over several lines, so a statement ends only at a `;` that ends a line.
 function splitStatements(source: string): string[] {
   return source
-    .split(/(?<=;)\r?\n/u)
+    .split(/(?<=;)\r?\n/v)
     .map((statement) => statement.trim())
     .filter((statement) => statement !== '');
 }
@@ -251,7 +251,7 @@ export default function registerGenerators(plop: NodePlopAPI): void {
     name: 'name',
     type: 'input' as const,
     validate: (input: string) =>
-      /^[a-z][a-zA-Z0-9]*$/u.test(input.trim()) ||
+      /^[a-z][0-9A-Za-z]*$/v.test(input.trim()) ||
       'Use a camelCase identifier, e.g. snakeCase',
   };
   const inputTypePrompt = {
@@ -312,7 +312,7 @@ export default function registerGenerators(plop: NodePlopAPI): void {
         type: 'input',
         validate: (input: string) => {
           const value = input.trim();
-          if (!/^[a-z][a-z0-9-]*$/u.test(value)) {
+          if (!/^[a-z][\-0-9a-z]*$/v.test(value)) {
             return 'Use a lowercase name, e.g. predicate';
           }
           return existsSync(path.join(PACKAGES_DIR, value))

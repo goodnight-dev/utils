@@ -92,7 +92,7 @@ export function comparePackedFiles(
 
 /** Reads a list of files: one path per line, blank lines ignored. */
 export function parseList(text: string): string[] {
-  return text.split(/\r?\n/u).filter((line) => line !== '');
+  return text.split(/\r?\n/v).filter((line) => line !== '');
 }
 
 /** Reads the paths of the packed files from the output of `pnpm pack --json`. */

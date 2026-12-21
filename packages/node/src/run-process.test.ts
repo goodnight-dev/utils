@@ -107,7 +107,7 @@ describe('runProcess', () => {
   it('reports arguments that spawn rejects outright as spawnError', async () => {
     const outcome = await runProcess(NODE, ['-e', '\0']);
     expect(outcome.code).toBeNull();
-    expect(outcome.spawnError).toMatch(/null bytes/u);
+    expect(outcome.spawnError).toMatch(/null bytes/v);
     expect(outcome.stdout.length).toBe(0);
     expect(outcome.timedOut).toBe(false);
   });

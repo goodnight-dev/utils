@@ -75,7 +75,7 @@ export function kebabCaseAsciiOnly(value: string): string {
  * whole string for every call rather than classifying inline with an ASCII fast
  * path — the same trade-off documented for `snakeCase`.
  */
-/* eslint-disable unicorn/prefer-string-replace-all -- a rejected alternative, kept as benchmarked; see kebab-case.bench.ts */
+/* eslint-disable regexp/no-super-linear-move, regexp/prefer-lookaround, regexp/prefer-named-capture-group, unicorn/prefer-string-replace-all -- a rejected alternative, kept as benchmarked; see kebab-case.bench.ts */
 export function kebabCaseRegex(value: string): string {
   return value
     .replace(/([\p{Ll}\p{Lo}\p{N}])(\p{Lu})/gu, '$1-$2') // word|Word
@@ -85,7 +85,7 @@ export function kebabCaseRegex(value: string): string {
     .map((word) => word.toLowerCase())
     .join('-');
 }
-/* eslint-enable unicorn/prefer-string-replace-all -- the rejected alternative ends here */
+/* eslint-enable regexp/no-super-linear-move, regexp/prefer-lookaround, regexp/prefer-named-capture-group, unicorn/prefer-string-replace-all -- the rejected alternative ends here */
 
 /**
  * Delegate to `snakeCase` and swap the separators. The obvious "don't repeat the
