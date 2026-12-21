@@ -119,9 +119,8 @@ describe('checkPackedFiles', () => {
 
   beforeEach(() => {
     root = mkdtempSync(path.join(tmpdir(), 'packed-files-'));
-    for (const name of ['leaf', 'other']) {
-      mkdirSync(path.join(root, 'packages', name), { recursive: true });
-    }
+    mkdirSync(path.join(root, 'packages', 'leaf'), { recursive: true });
+    mkdirSync(path.join(root, 'packages', 'other'), { recursive: true });
   });
 
   afterEach(() => {
