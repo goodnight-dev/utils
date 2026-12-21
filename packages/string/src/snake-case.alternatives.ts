@@ -218,7 +218,7 @@ export function snakeCaseCodePointLoop(value: string): string {
  * whole string for every call rather than classifying inline with an ASCII fast
  * path.
  */
-/* eslint-disable unicorn/prefer-string-replace-all -- a rejected alternative, kept as benchmarked; see snake-case.bench.ts */
+/* eslint-disable regexp/no-super-linear-move, regexp/prefer-lookaround, regexp/prefer-named-capture-group, unicorn/prefer-string-replace-all -- a rejected alternative, kept as benchmarked; see snake-case.bench.ts */
 export function snakeCaseRegex(value: string): string {
   return value
     .replace(/([\p{Ll}\p{Lo}\p{N}])(\p{Lu})/gu, '$1_$2') // word|Word
@@ -228,7 +228,7 @@ export function snakeCaseRegex(value: string): string {
     .map((word) => word.toLowerCase())
     .join('_');
 }
-/* eslint-enable unicorn/prefer-string-replace-all -- the rejected alternative ends here */
+/* eslint-enable regexp/no-super-linear-move, regexp/prefer-lookaround, regexp/prefer-named-capture-group, unicorn/prefer-string-replace-all -- the rejected alternative ends here */
 
 function isAsciiLowercaseOrDigit(code: number): boolean {
   return (

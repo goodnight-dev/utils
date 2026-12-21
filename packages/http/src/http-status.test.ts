@@ -71,7 +71,7 @@ const CLASS_PREDICATES = {
 };
 
 function toConstantCase(phrase: string): string {
-  return phrase.toUpperCase().replaceAll(/[ -]/gu, '_');
+  return phrase.toUpperCase().replaceAll(/[ \-]/gv, '_');
 }
 
 describe('HttpStatus', () => {

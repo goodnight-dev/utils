@@ -75,13 +75,13 @@ async function bundleSource(
 
 // `\b` word boundaries so `shouldCapitalizeNext` (a local inside camelCase) is not
 // mistaken for the `capitalize` function being present.
-const CAPITALIZE_FN = /\bcapitalize\b/u;
-const CAMEL_CASE_FN = /\bcamelCase\b/u;
-const ASCII_STRING_PREDICATE_FN = /\bisAsciiString\b/u;
-const SUCCESSFUL_PREDICATE_FN = /\bisSuccessful\b/u;
-const SERVER_ERROR_PREDICATE_FN = /\bisServerError\b/u;
+const CAPITALIZE_FN = /\bcapitalize\b/v;
+const CAMEL_CASE_FN = /\bcamelCase\b/v;
+const ASCII_STRING_PREDICATE_FN = /\bisAsciiString\b/v;
+const SUCCESSFUL_PREDICATE_FN = /\bisSuccessful\b/v;
+const SERVER_ERROR_PREDICATE_FN = /\bisServerError\b/v;
 // A module specifier for a Node builtin, quoted as an import or a require.
-const NODE_BUILTIN_SPECIFIER = /["']node:/u;
+const NODE_BUILTIN_SPECIFIER = /["']node:/v;
 // Internal sentinels unique to one function, as a second, independent check.
 const CAPITALIZE_INTERNAL = 'slice(first.length)';
 const CAMEL_CASE_INTERNAL = 'UNICODE_ALPHANUMERIC_REGEX';

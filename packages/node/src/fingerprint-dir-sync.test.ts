@@ -115,7 +115,7 @@ describe('fingerprintDirSync', () => {
   it('throws when the path exists but is not a directory', () => {
     const file = path.join(directory, 'file');
     writeFileSync(file, 'x');
-    expect(() => fingerprintDirSync(file)).toThrow(/not a directory/u);
+    expect(() => fingerprintDirSync(file)).toThrow(/not a directory/v);
   });
 
   it('is deterministic and order-independent across identical trees', () => {
@@ -397,7 +397,7 @@ describe('digestFile', () => {
     () => {
       const classified = lstatSync(file);
       chmodSync(file, NO_ACCESS_MODE);
-      expect(() => digestFile(file, classified, 'sha256')).toThrow(/EACCES/u);
+      expect(() => digestFile(file, classified, 'sha256')).toThrow(/EACCES/v);
     },
   );
 

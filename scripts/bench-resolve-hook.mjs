@@ -33,12 +33,12 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 
-const RELATIVE = /^\.{1,2}\//u;
+const RELATIVE = /^\.{1,2}\//v;
 // An import from one of the modules of named numbers: the names, then the
 // module's file name.
 const CONSTANTS_IMPORT =
-  /^import \{([^}]*)\} from '\.\/(code-points|status-classes)';\n/gmu;
-const SCRIPT_EXTENSION = /\.[cm]?[jt]s$/u;
+  /^import \{(?<names>[^\}]*)\} from '\.\/(?<moduleName>code-points|status-classes)';\n/gmv;
+const SCRIPT_EXTENSION = /\.[cm]?[jt]s$/v;
 
 // Vitest imports test files with a cache-busting query (`?vitest=…`), so test
 // the URL's path, not the whole URL.
@@ -47,7 +47,9 @@ const isTypeScriptFile = (url) =>
 
 // Drops one import of named numbers from `source` and writes each imported
 // value in place of its name.
-function inlineImport(source, url, [statement, names, moduleName]) {
+function inlineImport(source, url, match) {
+  const [statement] = match;
+  const { moduleName, names } = match.groups;
   const values = require(fileURLToPath(new URL(`${moduleName}.ts`, url)));
   let inlined = source.replace(statement, '');
   for (const entry of names.split(',')) {
@@ -64,7 +66,7 @@ function inlineImport(source, url, [statement, names, moduleName]) {
     // Every reference to the name other than a property access is the
     // import: `no-shadow` rules out a local of the same name.
     inlined = inlined.replaceAll(
-      new RegExp(String.raw`(?<![.\w$])${name}(?![\w$])`, 'gu'),
+      new RegExp(String.raw`(?<![.\w$])${name}(?![\w$])`, 'gv'),
       () => String(value),
     );
   }

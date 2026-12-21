@@ -2,7 +2,11 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
     /* Language & environment */
-    "target": "ES2022",
+    /* ES2024 lets a regular expression take the `v` flag, which TypeScript
+       rejects below it (error TS1501). It changes no output: tsc emits
+       nothing, tsdown takes its target from `engines.node`, and `lib` keeps
+       the types at ES2023. */
+    "target": "ES2024",
     "lib": ["ES2023"],
     /* TypeScript's own lib files, never a `@typescript/lib-*` package in
        node_modules that would stand in for them. TypeScript 6 already

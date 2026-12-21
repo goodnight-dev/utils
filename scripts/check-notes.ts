@@ -62,7 +62,7 @@ export function checkNotes(root: string): string | undefined {
  */
 export function notesOf(barrel: string, module: string): string {
   const modulePath = path.posix.join(path.posix.dirname(barrel), module);
-  return `${modulePath.replace(/\.[cm]?[jt]s$/u, '')}.md`;
+  return `${modulePath.replace(/\.[cm]?[jt]s$/v, '')}.md`;
 }
 
 /** Reads what a barrel's source exports, as far as the notes go. */
