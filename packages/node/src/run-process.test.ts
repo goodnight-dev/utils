@@ -1,3 +1,4 @@
+import { ChildProcess } from 'node:child_process';
 import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -124,6 +125,29 @@ describe('runProcess', () => {
     try {
       const { runProcess: runWithBrokenSpawn } = await import('./run-process');
       const outcome = await runWithBrokenSpawn(NODE);
+      expect(outcome.spawnError).toBe('spawn failed');
+    } finally {
+      vi.doUnmock('node:child_process');
+    }
+  });
+
+  // Node emits close after error for a command it cannot start, once the child's
+  // streams have closed. By then a test that awaits only the outcome may be
+  // over, so here the test emits both, on a child that was never started.
+  it('keeps the first outcome when close follows error', async () => {
+    const child = new ChildProcess();
+    vi.resetModules();
+    vi.doMock('node:child_process', async (importOriginal) => ({
+      ...(await importOriginal<Record<string, unknown>>()),
+      spawn: (): ChildProcess => child,
+    }));
+    try {
+      const { runProcess: runWithStandIn } = await import('./run-process');
+      const running = runWithStandIn(NODE);
+      child.emit('error', new Error('spawn failed'));
+      child.emit('close', 0);
+      const outcome = await running;
+      expect(outcome.code).toBeNull();
       expect(outcome.spawnError).toBe('spawn failed');
     } finally {
       vi.doUnmock('node:child_process');
