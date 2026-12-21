@@ -26,7 +26,6 @@ export function isDefinedLooseEquality(value: unknown): boolean {
  * this defined?". `is-defined.alternatives.test.ts` proves the divergence on
  * `0`. Kept as a cautionary example, never a candidate.
  */
-// eslint-disable-next-line unicorn/prefer-native-coercion-functions -- a rejected alternative, kept as written for its parity test
 export function isDefinedTruthy(value: unknown): boolean {
   return Boolean(value);
 }
