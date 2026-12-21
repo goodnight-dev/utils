@@ -1,5 +1,4 @@
 import type { ChildProcess, SpawnOptions } from 'node:child_process';
-
 import { spawn } from 'node:child_process';
 
 /** Options for {@link runProcess}. */

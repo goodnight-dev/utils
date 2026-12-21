@@ -53,11 +53,9 @@ the first benchmarked function in a package creates it and the rest
 import the same `<PKG>_INPUTS`.
 
 The function templates import that corpus last, after the function's
-own modules. That is the sorted order when the function's file name
-sorts before the corpus file's (`camel-case` before
-`string.fixtures`); for one that sorts after it, such as `truncate` in
-`string`, ESLint reports the import out of order, and `pnpm lint:fix`
-or the pre-commit hook moves it.
+own modules, and the generator sorts these imports as it writes each
+file. The corpus comes first for a function whose file name sorts
+after the corpus file's, such as `truncate` in `string`.
 
 ## Extending it for a new package type
 

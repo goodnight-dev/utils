@@ -1,5 +1,4 @@
 import type { WhichOptions } from './which-sync';
-
 import { whichSync } from './which-sync';
 
 /**

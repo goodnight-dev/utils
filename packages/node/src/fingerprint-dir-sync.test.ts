@@ -1,8 +1,8 @@
 // eslint-disable-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync)
-import type { Stats } from 'node:fs';
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import type { Stats } from 'node:fs';
 import {
   chmodSync,
   closeSync,
@@ -23,7 +23,6 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as fingerprintModule from './fingerprint-dir-sync';
-
 import {
   compareByPath,
   digestFile,

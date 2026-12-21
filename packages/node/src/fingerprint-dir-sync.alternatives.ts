@@ -5,9 +5,8 @@
 // shipped in `dist`. The chosen implementation in `fingerprint-dir-sync.ts` is
 // the single source of truth; these exist only for comparison.
 
-import type { Stats } from 'node:fs';
-
 import { createHash } from 'node:crypto';
+import type { Stats } from 'node:fs';
 import {
   lstatSync,
   readdirSync,
@@ -18,7 +17,6 @@ import {
 import path from 'node:path';
 
 import type { Entry, FingerprintOptions } from './fingerprint-dir-sync';
-
 import { collectEntries } from './fingerprint-dir-sync';
 
 const NUL = '\0';
