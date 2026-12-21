@@ -135,9 +135,11 @@ export default tseslint.config(
       // a multi-line comment; a one-line comment stays on one line.
       'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
       'unicorn/no-async-promise-finally': 'error',
+      'unicorn/no-caught-error-message-rewrite': 'error',
       'unicorn/no-invalid-file-input-accept': 'error',
       'unicorn/no-missing-local-resource': 'error',
       'unicorn/no-repeated-call-wrappers': 'error',
+      'unicorn/no-two-element-array-literal-loop': 'error',
       'unicorn/no-unnecessary-default-arguments': 'error',
       'unicorn/no-unused-properties': 'error',
       // Decimal numbers of four or more digits group in threes (`1_024`).

@@ -19,6 +19,8 @@ import {
   it,
 } from 'vitest';
 
+import type { FingerprintOptions } from './fingerprint-dir-sync';
+
 /* eslint-disable unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync) */
 import { digestFile, fingerprintDirSync } from './fingerprint-dir-sync';
 import {
@@ -33,6 +35,14 @@ import {
   createFingerprintTree,
   createManyFilesTree,
 } from './node.fixtures';
+
+// Both keys, each under the default algorithm and one with a longer digest.
+const PARITY_OPTIONS: readonly FingerprintOptions[] = [
+  { algorithm: 'sha256', key: 'content' },
+  { algorithm: 'sha256', key: 'mtime' },
+  { algorithm: 'sha512', key: 'content' },
+  { algorithm: 'sha512', key: 'mtime' },
+];
 
 // Correctness is the gate, speed is the table. The chosen implementation is the
 // oracle: an alternative earns a place in the benchmark only if it reproduces
@@ -59,23 +69,19 @@ describe('fingerprintDirSync alternatives', () => {
   });
 
   it('fingerprintDirBuildString matches fingerprintDirSync across the corpus', () => {
-    for (const key of ['mtime', 'content'] as const) {
-      for (const algorithm of ['sha256', 'sha512']) {
-        expect(fingerprintDirBuildString(tree, { algorithm, key })).toBe(
-          fingerprintDirSync(tree, { algorithm, key }),
-        );
-      }
+    for (const options of PARITY_OPTIONS) {
+      expect(fingerprintDirBuildString(tree, options)).toBe(
+        fingerprintDirSync(tree, options),
+      );
     }
   });
 
   it('fingerprintDirByPath matches fingerprintDirSync across the corpus', () => {
     for (const root of [tree, manyFiles]) {
-      for (const key of ['mtime', 'content'] as const) {
-        for (const algorithm of ['sha256', 'sha512']) {
-          expect(fingerprintDirByPath(root, { algorithm, key })).toBe(
-            fingerprintDirSync(root, { algorithm, key }),
-          );
-        }
+      for (const options of PARITY_OPTIONS) {
+        expect(fingerprintDirByPath(root, options)).toBe(
+          fingerprintDirSync(root, options),
+        );
       }
     }
   });
