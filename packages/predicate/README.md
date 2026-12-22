@@ -94,6 +94,29 @@ See the
 [implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-iterable.md)
 for the alternatives considered and why this approach was chosen.
 
+### ``isKeyOf<T extends object>(value: unknown, object: T): value is `${Extract<keyof T, number | string>}` ``
+
+Returns `true` if the value is a string that names one of the object's
+own properties, as `Object.hasOwn` reports them; `false` otherwise. An
+inherited name such as `'toString'` returns `false`, though the `in`
+operator accepts it, and so does every value that is not a string,
+symbols included. As a type guard, a `true` result narrows the value
+to the object's keys as strings (a numeric key `1` as `'1'`), so it
+can index the object without a cast. See the
+[implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-key-of.md)
+for the alternatives considered and why this approach was chosen.
+
+### `isOneOf<const T extends readonly unknown[]>(value: unknown, allowed: T): value is T[number]`
+
+Returns `true` if the value is one of the allowed values, compared as
+`Array.prototype.includes` compares them: `NaN` matches `NaN`, and
+`-0` matches `0`. Unlike `includes` on a read-only array of literals,
+it takes a value of any type with no cast. As a type guard, a `true`
+result narrows the value to the allowed values' type, and a list
+written in the call keeps its literal types. See the
+[implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-one-of.md)
+for the alternatives considered and why this approach was chosen.
+
 ### `isRecord(value: unknown): value is Record<string, unknown>`
 
 Returns `true` if the value is a plain object (a "record") — that is,
