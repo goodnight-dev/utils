@@ -51,6 +51,18 @@ has already passed the check. See the
 [implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-ascii-string.md)
 for the alternatives considered and why this approach was chosen.
 
+### `isAsyncIterable(value: unknown): value is AsyncIterable<unknown>`
+
+Returns `true` if the value has a `Symbol.asyncIterator` method, the
+method a `for await` loop looks for first — `true` for async generator
+objects and any object that implements the async iteration protocol;
+`false` for arrays, strings, and other synchronous iterables, and for
+`null` and `undefined`. As a type guard, a `true` result narrows the
+value to `AsyncIterable<unknown>`, and a union of iterables to its
+async member. See the
+[implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-async-iterable.md)
+for the alternatives considered and why this approach was chosen.
+
 ### `isDefined<T>(value: T): value is NonNullable<T>`
 
 Returns `true` if the value is neither `undefined` nor `null`, `false`

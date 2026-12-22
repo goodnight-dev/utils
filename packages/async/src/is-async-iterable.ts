@@ -1,6 +1,10 @@
 // Shared by `inSequence` and the `runInSequence` engine, which both pick their
 // loop by the kind of iterable they are given. Repo-only: never re-exported
 // from the barrel, so it is not part of the package's public surface.
+// `@goodnight-dev/predicate` exports `isAsyncIterable` for a value of any type;
+// this one takes the package's own union, which rules out `null` and
+// `undefined`, and the package depends on no other (see is-async-iterable.md in
+// the predicate package).
 
 /**
  * The one shape every input shares: an object (or a string, whose `String`
