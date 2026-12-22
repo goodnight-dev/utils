@@ -286,9 +286,27 @@ cutting a release — see the [recipes](./docs/recipes/):
 
 Commit messages follow
 [Conventional Commits](https://www.conventionalcommits.org/) and are
-**enforced** by `commitlint` on the `commit-msg` git hook. The hooks
-are wired up with [lefthook](https://lefthook.dev) and installed
-automatically by the `prepare` script when you run `pnpm install`.
+**enforced** by `commitlint` on the `commit-msg` git hook, and on
+every commit of a pull request by CI's `commits` job, which the hook's
+`--no-verify` and GitHub's web editor do not skip. The hooks are wired
+up with [lefthook](https://lefthook.dev) and installed automatically
+by the `prepare` script when you run `pnpm install`.
+
+Every change starts from an issue:
+
+1. Open the issue first, with the form for its kind (a bug, a feature,
+   or a task).
+2. Name the branch `<type>/<issue>-<slug>`, as in
+   `feat/166-is-async-iterable`.
+3. End every commit with a trailer that references the issue, spelled
+   `refs: #<issue>` in lowercase, after a blank line. commitlint fails
+   a commit without it. Merges, reverts, and fixups are exempt, and so
+   are Dependabot's commits and the release workflow's
+   `Version Packages` commit, each matched exactly; a `chore(deps)`
+   commit that a person writes still needs the trailer.
+4. Close the issue from the pull request's body (`Closes #<issue>`, or
+   `Fixes #<issue>` for a bug), so it closes when the pull request
+   merges and no single commit closes it early.
 
 Format:
 
@@ -307,6 +325,23 @@ fix(array): handle empty input in chunk
 docs(string): expand capitalize.md notes
 chore(repo): bump dev dependencies
 ```
+
+The header is at most 72 characters, the width git and GitHub show on
+one line, and a blank line separates it from the body and the body
+from the trailer:
+
+```
+feat(predicate): add isAsyncIterable
+
+Add a type guard that tests whether a value has a Symbol.asyncIterator
+method.
+
+refs: #166
+```
+
+A body line that starts with a word and a colon (`node: import`) reads
+as the start of the trailers, so commitlint then asks for a blank line
+before it. Rewrap such a line.
 
 > **Conventional commits here are for history hygiene only — they do
 > _not_ drive version numbers.** Version bumps are declared explicitly
