@@ -43,7 +43,7 @@ describe('isClientError', () => {
   });
 
   it('returns `false` for a non-number from untyped code, without converting it', () => {
-    const valueOf = vi.fn(() => HttpStatus.NOT_FOUND);
+    const valueOf = vi.fn<() => number>(() => HttpStatus.NOT_FOUND);
 
     // @ts-expect-error: the value is outside the parameter's type on purpose
     expect(isClientError(String(HttpStatus.NOT_FOUND))).toBe(false);

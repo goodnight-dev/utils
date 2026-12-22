@@ -43,7 +43,7 @@ describe('isServerError', () => {
   });
 
   it('returns `false` for a non-number from untyped code, without converting it', () => {
-    const valueOf = vi.fn(() => HttpStatus.INTERNAL_SERVER_ERROR);
+    const valueOf = vi.fn<() => number>(() => HttpStatus.INTERNAL_SERVER_ERROR);
 
     // @ts-expect-error: the value is outside the parameter's type on purpose
     expect(isServerError(String(HttpStatus.INTERNAL_SERVER_ERROR))).toBe(false);

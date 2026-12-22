@@ -22,7 +22,10 @@ unchanged within noise. Later, its character classification and
 word-boundary test moved into small helpers, to keep each function
 under ESLint's complexity cap of 10; measured side by side with the
 previous form on 2026-12-08, the engine came out 1–2% faster, so the
-table below still holds.
+table below still holds. On 2026-12-21 its word-start test came to
+take its five values in one options object, the form `max-params` asks
+for, and the two forms measured a tie (alternative §4), so the tables
+still hold.
 
 ```ts
 export function snakeCase(value: string): string {
@@ -80,13 +83,13 @@ export function toDelimitedCase(
 
     if (
       isSeparatorPending ||
-      isWordStart(
-        value,
-        index + step,
+      isWordStart({
         hasStarted,
         isUpper,
+        next: index + step,
+        value,
         wasPreviousUpper,
-      )
+      })
     ) {
       output.push(separator);
     }
@@ -118,17 +121,20 @@ function isLowercaseAt(value: string, index: number): boolean {
   return character.toUpperCase() !== character;
 }
 
-function isWordStart(
-  value: string,
-  next: number,
-  hasStarted: boolean,
-  isUpper: boolean,
-  wasPreviousUpper: boolean,
-): boolean {
+interface WordStartOptions {
+  readonly hasStarted: boolean;
+  readonly isUpper: boolean;
+  readonly next: number;
+  readonly value: string;
+  readonly wasPreviousUpper: boolean;
+}
+
+function isWordStart(options: WordStartOptions): boolean {
   return (
-    hasStarted &&
-    isUpper &&
-    (!wasPreviousUpper || isLowercaseAt(value, next))
+    options.hasStarted &&
+    options.isUpper &&
+    (!options.wasPreviousUpper ||
+      isLowercaseAt(options.value, options.next))
   );
 }
 ```
@@ -232,6 +238,29 @@ const code = value.codePointAt(index); // the loop, in place of charCodeAt
   lowercased ASCII capital, tied with `fromCharCode` and ships. See
   [The forms eslint-plugin-unicorn prefers](#the-forms-eslint-plugin-unicorn-prefers).
 
+### 4. The word-start test with five parameters
+
+```ts
+function isWordStartFromParameters(
+  value: string,
+  next: number,
+  hasStarted: boolean,
+  isUpper: boolean,
+  wasPreviousUpper: boolean,
+): boolean;
+```
+
+- The form the engine shipped with until `max-params` capped a
+  function at three parameters. A function that needs more takes an
+  options object, which counts as one, so the shipped engine passes
+  its word-start test the five values in one object.
+- The object costs nothing measurable in this loop: in two sets of ten
+  runs, alternating the order, the five-parameter form led by 0.1% and
+  0.5% at the median, less than the spread within either set.
+- Rejected: a tie, so the engine takes the form the rule asks for, as
+  it took `String.fromCodePoint` in §3. See
+  [Three parameters at most](#three-parameters-at-most).
+
 ## Benchmarks
 
 Evidence for the claims above — not a guarantee. Microbenchmarks are
@@ -285,6 +314,30 @@ Reading the table:
 - In three runs the chosen engine led the lookahead variant by
   3.3–3.7% and the loop variant by 4.4–5.1%; the table is the third
   run.
+
+### Three parameters at most
+
+The shipped engine, whose word-start test takes one options object,
+against the same engine passing the five values as parameters of their
+own. In a block of its own in
+[`snake-case.bench.ts`](./snake-case.bench.ts) (alternative §4).
+Environment: Node 26.13.1, Apple M1 Max, macOS 26.6.2 (arm64),
+2026-12-21, modules loaded natively, over the `STRING_INPUTS` corpus.
+
+| Implementation                  | hz (ops/s) |    RME | vs. chosen       |
+| ------------------------------- | ---------: | -----: | ---------------- |
+| **chosen** (one options object) |    108,331 | ±0.25% | —                |
+| five parameters                 |    108,945 | ±0.23% | 0.6% faster, tie |
+
+Reading the table:
+
+- Two sets of ten runs, each alternating the order of the two forms:
+  the five-parameter form led by 0.1% at the median in the first set
+  and by 0.5% in the second. Within the second set, the options object
+  alone ranged over 1.1% from run to run. The table is the run in the
+  file's order nearest the second set's median.
+- A gap that small is a tie here, so the rule's form ships, with no
+  override.
 
 ## Gotchas
 

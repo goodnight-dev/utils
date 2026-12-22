@@ -34,8 +34,8 @@ interface PackageAnswers {
 }
 
 interface PackageManifest {
-  dependencies?: Record<string, string>;
-  name: string;
+  readonly dependencies?: Readonly<Record<string, string>>;
+  readonly name: string;
 }
 
 function addTypedocEntryPoint(packageDirectory: string): string {

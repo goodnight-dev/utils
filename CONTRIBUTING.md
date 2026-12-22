@@ -247,8 +247,9 @@ same comment (`# zizmor: ignore[artipacked] <why>`), never in
 
 Run `pnpm new` to scaffold the files below from templates; it also
 adds the barrel re-export (step 3) for you. Everything it leaves to
-you is marked with a `TODO` comment, and `todo`/`fixme` comments are
-banned by ESLint, so `pnpm check` stays red until the function is
+you is marked with a `TODO` comment, and ESLint fails a `TODO`,
+`FIXME`, or `XXX` comment unless it names the issue that tracks it, as
+`TODO(#123)` does, so `pnpm check` stays red until the function is
 fully wired up. The steps:
 
 1. Create `src/<name>.ts` with a thorough TSDoc comment (summary,

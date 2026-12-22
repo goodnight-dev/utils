@@ -9,6 +9,7 @@ import { MAX_ASCII_CODE_POINT } from './code-points';
  * `test` performs implicitly.
  */
 export function isAsciiStringCoercing(value: unknown): boolean {
+  // eslint-disable-next-line @typescript-eslint/no-base-to-string -- the coercion that disqualifies this rejected alternative; see the comment above
   return /^\p{ASCII}*$/u.test(String(value));
 }
 

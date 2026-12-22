@@ -15,13 +15,14 @@ import { STRING_INPUTS } from './string.fixtures';
 describe('kebabCase alternatives', () => {
   const correct = { kebabCaseRegex, kebabCaseViaSnake };
 
-  for (const [name, candidate] of Object.entries(correct)) {
-    it(`${name} matches kebabCase across the corpus`, () => {
+  it.each(Object.entries(correct))(
+    '%s matches kebabCase across the corpus',
+    (_name, candidate) => {
       for (const input of STRING_INPUTS) {
         expect(candidate(input), input).toBe(kebabCase(input));
       }
-    });
-  }
+    },
+  );
 
   it('kebabCaseAsciiOnly is disqualified — it is not Unicode-correct', () => {
     expect(kebabCaseAsciiOnly('héllo wörld')).not.toBe(

@@ -21,7 +21,7 @@ describe('package entry point', () => {
 
   it('exports each member as a function', () => {
     for (const [name, member] of Object.entries(api)) {
-      expect(typeof member, name).toBe('function');
+      expect(member, name).toBeTypeOf('function');
     }
   });
 });

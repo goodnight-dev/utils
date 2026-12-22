@@ -17,6 +17,15 @@ import {
 
 const UNICODE_ALPHANUMERIC_REGEX = /\p{L}|\p{N}/u;
 
+/** The values the word-start tests decide from, as one options object. */
+interface WordStartOptions {
+  readonly hasStarted: boolean;
+  readonly isUpper: boolean;
+  readonly next: number;
+  readonly value: string;
+  readonly wasPreviousUpper: boolean;
+}
+
 /**
  * ASCII-only with bitwise case conversion and no Unicode handling. The fastest
  * variant, and deliberately **incorrect** — every non-ASCII byte is treated as
@@ -124,13 +133,13 @@ export function snakeCaseCodePointLookahead(value: string): string {
 
     if (
       isSeparatorPending ||
-      isWordStartByCodePoint(
-        value,
-        index + step,
+      isWordStartByCodePoint({
         hasStarted,
         isUpper,
+        next: index + step,
+        value,
         wasPreviousUpper,
-      )
+      })
     ) {
       output.push('_');
     }
@@ -197,7 +206,13 @@ export function snakeCaseCodePointLoop(value: string): string {
 
     if (
       isSeparatorPending ||
-      isWordStart(value, index + step, hasStarted, isUpper, wasPreviousUpper)
+      isWordStart({
+        hasStarted,
+        isUpper,
+        next: index + step,
+        value,
+        wasPreviousUpper,
+      })
     ) {
       output.push('_');
     }
@@ -229,6 +244,78 @@ export function snakeCaseRegex(value: string): string {
     .join('_');
 }
 /* eslint-enable regexp/no-super-linear-move, regexp/prefer-lookaround, regexp/prefer-named-capture-group, unicorn/prefer-string-replace-all -- the rejected alternative ends here */
+
+/**
+ * Alternative §4 from the notes: the shared engine with its word-start test
+ * taking its five values as parameters of their own, as it did before
+ * `max-params` capped a function at three. Correct, and as fast as the shipped
+ * options object (see the benchmark), so it gives way to the form the rule
+ * asks for.
+ */
+export function snakeCaseWordStartParameters(value: string): string {
+  const length = value.length;
+  const output: string[] = [];
+
+  let isSeparatorPending = false;
+  let wasPreviousUpper = false;
+  let hasStarted = false;
+  let index = 0;
+
+  while (index < length) {
+    // eslint-disable-next-line unicorn/prefer-code-point -- a rejected alternative, kept as benchmarked; see snake-case.bench.ts
+    const code = value.charCodeAt(index);
+
+    let character: string;
+    let isUpper: boolean;
+    let step: number;
+
+    if (code <= MAX_ASCII_CODE_POINT) {
+      isUpper = isAsciiUppercase(code);
+      if (!isUpper && !isAsciiLowercaseOrDigit(code)) {
+        isSeparatorPending = hasStarted;
+        index++;
+        continue;
+      }
+      character = isUpper
+        ? String.fromCodePoint(code + ASCII_CASE_OFFSET)
+        : value.charAt(index);
+      step = 1;
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- the loop runs while index < length, where codePointAt always returns a number
+      const codePoint = value.codePointAt(index)!;
+      const raw = String.fromCodePoint(codePoint);
+      step = raw.length;
+      if (!UNICODE_ALPHANUMERIC_REGEX.test(raw)) {
+        isSeparatorPending = hasStarted;
+        index += step;
+        continue;
+      }
+      character = raw.toLowerCase();
+      isUpper = character !== raw;
+    }
+
+    if (
+      isSeparatorPending ||
+      isWordStartFromParameters(
+        value,
+        index + step,
+        hasStarted,
+        isUpper,
+        wasPreviousUpper,
+      )
+    ) {
+      output.push('_');
+    }
+
+    isSeparatorPending = false;
+    output.push(character);
+    hasStarted = true;
+    wasPreviousUpper = isUpper;
+    index += step;
+  }
+
+  return output.join('');
+}
 
 function isAsciiLowercaseOrDigit(code: number): boolean {
   return (
@@ -272,7 +359,29 @@ function isLowercaseAtByCodePoint(value: string, index: number): boolean {
   return character.toUpperCase() !== character;
 }
 
-function isWordStart(
+// The engine's word-start test, as shipped.
+function isWordStart(options: WordStartOptions): boolean {
+  return (
+    options.hasStarted &&
+    options.isUpper &&
+    (!options.wasPreviousUpper || isLowercaseAt(options.value, options.next))
+  );
+}
+
+// The word-start test over the lookahead in the form `unicorn/prefer-code-point`
+// asks for.
+function isWordStartByCodePoint(options: WordStartOptions): boolean {
+  return (
+    options.hasStarted &&
+    options.isUpper &&
+    (!options.wasPreviousUpper ||
+      isLowercaseAtByCodePoint(options.value, options.next))
+  );
+}
+
+// The word-start test with its five values as parameters of their own.
+// eslint-disable-next-line @typescript-eslint/max-params -- a rejected alternative, kept as benchmarked; see snake-case.bench.ts
+function isWordStartFromParameters(
   value: string,
   next: number,
   hasStarted: boolean,
@@ -281,19 +390,5 @@ function isWordStart(
 ): boolean {
   return (
     hasStarted && isUpper && (!wasPreviousUpper || isLowercaseAt(value, next))
-  );
-}
-
-function isWordStartByCodePoint(
-  value: string,
-  next: number,
-  hasStarted: boolean,
-  isUpper: boolean,
-  wasPreviousUpper: boolean,
-): boolean {
-  return (
-    hasStarted &&
-    isUpper &&
-    (!wasPreviousUpper || isLowercaseAtByCodePoint(value, next))
   );
 }

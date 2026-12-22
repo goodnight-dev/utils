@@ -49,7 +49,7 @@ describe('mapInSequence alternatives', () => {
         const actual = candidate(items(), addIndex);
         const expected = mapInSequence(items(), addIndex);
 
-        expect(await actual).toStrictEqual(await expected);
+        await expect(actual).resolves.toStrictEqual(await expected);
       },
     );
 
@@ -62,7 +62,9 @@ describe('mapInSequence alternatives', () => {
         const actual = traced(ITEMS, { isAsync });
         const expected = traced(ITEMS, { isAsync });
 
-        expect(await candidate(actual.items, actual.step)).toStrictEqual(
+        await expect(
+          candidate(actual.items, actual.step),
+        ).resolves.toStrictEqual(
           await mapInSequence(expected.items, expected.step),
         );
         expect(actual.events).toStrictEqual(expected.events);
@@ -96,9 +98,11 @@ describe('mapInSequence alternatives', () => {
       return item === promise;
     };
 
-    expect(
-      await mapInSequenceFromAsync([promise], isPromiseItem),
-    ).toStrictEqual([false]);
-    expect(await mapInSequence([promise], isPromiseItem)).toStrictEqual([true]);
+    await expect(
+      mapInSequenceFromAsync([promise], isPromiseItem),
+    ).resolves.toStrictEqual([false]);
+    await expect(
+      mapInSequence([promise], isPromiseItem),
+    ).resolves.toStrictEqual([true]);
   });
 });

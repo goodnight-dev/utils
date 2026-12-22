@@ -6,6 +6,7 @@ import {
   snakeCaseCodePointLookahead,
   snakeCaseCodePointLoop,
   snakeCaseRegex,
+  snakeCaseWordStartParameters,
 } from './snake-case.alternatives';
 import { STRING_INPUTS } from './string.fixtures';
 
@@ -55,6 +56,20 @@ test('snakeCase — the forms eslint-plugin-unicorn prefers', async ({
     }),
     bench('codePointAt in the lookahead', () => {
       run(snakeCaseCodePointLookahead);
+    }),
+  );
+});
+
+// The shipped engine, whose word-start test takes one options object, as
+// `max-params` asks, against the same engine passing the test's five values as
+// parameters of their own. See "Three parameters at most" in snake-case.md.
+test('snakeCase — three parameters at most', async ({ bench }) => {
+  await bench.compare(
+    bench('snakeCase (chosen: one options object)', () => {
+      run(snakeCase);
+    }),
+    bench('five parameters', () => {
+      run(snakeCaseWordStartParameters);
     }),
   );
 });

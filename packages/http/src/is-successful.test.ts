@@ -43,7 +43,7 @@ describe('isSuccessful', () => {
   });
 
   it('returns `false` for a non-number from untyped code, without converting it', () => {
-    const valueOf = vi.fn(() => HttpStatus.OK);
+    const valueOf = vi.fn<() => number>(() => HttpStatus.OK);
 
     // @ts-expect-error: the value is outside the parameter's type on purpose
     expect(isSuccessful(String(HttpStatus.OK))).toBe(false);

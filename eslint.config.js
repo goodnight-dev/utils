@@ -2,6 +2,7 @@ import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 import eslint from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
 import prettier from 'eslint-config-prettier';
+import functional from 'eslint-plugin-functional';
 import perfectionist from 'eslint-plugin-perfectionist';
 import regexp from 'eslint-plugin-regexp';
 import unicorn from 'eslint-plugin-unicorn';
@@ -20,6 +21,35 @@ const UNUSED_VARIABLES = {
   reportUsedIgnorePattern: true,
   vars: 'all',
 };
+
+// Names, for `naming-convention`: camelCase by default, and PascalCase for
+// types. A module-level `const` may also be UPPER_CASE, the form of the named
+// numbers that `no-magic-numbers` asks for, or PascalCase, as a frozen table
+// such as `HttpStatus` is. An object key or a type property may also be
+// UPPER_CASE or snake_case, as a data format names its fields, and a name that
+// needs quotes is left as it is. A parameter held only for its position starts
+// with `_`, as `UNUSED_VARIABLES` asks.
+const NAMING_CONVENTION = [
+  { format: ['camelCase'], selector: 'default' },
+  { format: ['PascalCase'], selector: 'typeLike' },
+  { format: ['camelCase', 'PascalCase'], selector: 'import' },
+  {
+    format: ['camelCase', 'PascalCase', 'UPPER_CASE'],
+    modifiers: ['const', 'global'],
+    selector: 'variable',
+  },
+  { format: ['camelCase'], leadingUnderscore: 'allow', selector: 'parameter' },
+  {
+    format: ['camelCase', 'snake_case', 'UPPER_CASE'],
+    selector: ['objectLiteralProperty', 'typeProperty'],
+  },
+  {
+    // eslint-disable-next-line unicorn/no-null -- `naming-convention` skips the format check for a `null` format
+    format: null,
+    modifiers: ['requiresQuotes'],
+    selector: ['objectLiteralMethod', 'objectLiteralProperty', 'typeProperty'],
+  },
+];
 
 export default tseslint.config(
   {
@@ -163,9 +193,15 @@ export default tseslint.config(
     // `template-indent`.
     extends: [unicorn.configs.all],
     rules: {
-      // Corrects the case of a name only when it is mixed, as in `Github`: a
-      // lowercase word is often a name of its own, such as the `http` package.
-      'unicorn/comment-content': ['error', { checkUniformCase: false }],
+      // A name in a comment takes the case its owner gives it (`JSON`,
+      // `TypeScript`, `Unicode`), where the comment has it all lowercase or
+      // all uppercase too. A name that means code goes in backticks, which the
+      // rule skips, as in the `http` package. `git` keeps its case: in these
+      // comments it is the command.
+      'unicorn/comment-content': [
+        'error',
+        { replacements: { '\\bgit\\b': false } },
+      ],
       // Each kind of function in one form: an exported function is a
       // declaration, and a callback, a function stored in a variable, and any
       // other function expression is an arrow function. Named functions and
@@ -181,6 +217,22 @@ export default tseslint.config(
           objectProperties: 'ignore',
           reassignedVariables: 'arrow-function',
           typedVariables: 'arrow-function',
+        },
+      ],
+      // A work-in-progress marker in a comment fails unless it names the issue
+      // that tracks it, as in `TODO(#123)`, which `ignore` passes. The rule
+      // checks the rest through core `no-warning-comments`, which on its own
+      // would fail that form too. The `pnpm new` scaffold seeds its output
+      // with bare markers for the steps it cannot do for you, so `pnpm check`
+      // stays red until each one is resolved. A marker that gives a date
+      // instead fails once the date passes, in every run.
+      'unicorn/expiring-todo-comments': [
+        'error',
+        {
+          allowWarningComments: false,
+          checkDates: true,
+          checkDatesOnPullRequests: true,
+          ignore: [/\b(?:fixme|todo|x{3})\(#\d+\)/iv],
         },
       ],
       // `a ||= b`, not `a = a || b` or an `if` that means the same.
@@ -211,9 +263,12 @@ export default tseslint.config(
       // Goes by where Prettier breaks a line, so reformatting a file can change
       // what it reports.
       'unicorn/consistent-arrow-return-style': 'off',
-      // Holds every identifier to one pattern, and names here follow a
-      // convention for each kind: constant case for constants, Pascal case for
-      // types, camel case for the rest.
+      // Orders a class's members by kind in an order that perfectionist's
+      // `sort-classes`, which runs, contradicts, so a class that mixes static,
+      // private, and public members could not pass both.
+      'unicorn/consistent-class-member-order': 'off',
+      // Holds every identifier to one pattern, where names here follow one for
+      // each kind, which `naming-convention` checks (`NAMING_CONVENTION`).
       'unicorn/id-match': 'off',
       // Doc comments keep the TSDoc form used here, with ` * ` on each line of
       // a multi-line comment; a one-line comment stays on one line.
@@ -270,10 +325,9 @@ export default tseslint.config(
     rules: {
       // Type-aware rules beyond the strict and stylistic presets. Each makes a
       // class of mistake unrepresentable rather than merely discouraged: a
-      // `switch` that silently misses a union member, a `.sort()` that compares
-      // numbers as strings, a shadowed binding, a function that returns a value
-      // on only some paths, or a type import that leaves a side-effect import
-      // behind under `verbatimModuleSyntax`.
+      // `switch` that silently misses a union member, a shadowed binding, a
+      // function that returns a value on only some paths, or a type import
+      // that leaves a side-effect import behind under `verbatimModuleSyntax`.
       // A method that reads no `this` is a function, not a method.
       '@typescript-eslint/class-methods-use-this': 'error',
       '@typescript-eslint/consistent-return': 'error',
@@ -305,11 +359,23 @@ export default tseslint.config(
           allowTypedFunctionExpressions: false,
         },
       ],
+      // At most three parameters. A function that needs more takes an options
+      // object, which counts as one. A hot path whose forms that fit three
+      // measure slower keeps its parameters, and so does a rejected
+      // alternative kept as it was benchmarked: each carries a directive at
+      // that site whose reason cites the benchmark, as `complexity` does.
+      '@typescript-eslint/max-params': ['error', { max: 3 }],
       '@typescript-eslint/method-signature-style': 'error',
-      // A thenable that is not a `Promise` is handled like one.
+      // Names by kind, as `NAMING_CONVENTION` lists them.
+      '@typescript-eslint/naming-convention': ['error', ...NAMING_CONVENTION],
+      // A value typed `unknown` can print as `[object Object]` too.
+      '@typescript-eslint/no-base-to-string': ['error', { checkUnknown: true }],
+      // A thenable that is not a `Promise` is handled like one, and `void`
+      // does not drop a promise, since it gives no reason: a promise that is
+      // safe to leave is named in this rule's options, with its reason.
       '@typescript-eslint/no-floating-promises': [
         'error',
-        { checkThenables: true },
+        { checkThenables: true, ignoreVoid: false },
       ],
       '@typescript-eslint/no-import-type-side-effects': 'error',
       // A closure made in a loop does not capture a binding the loop changes.
@@ -322,7 +388,17 @@ export default tseslint.config(
         'error',
         { enforceConst: true, ignore: [-1, 0, 1, '0n'] },
       ],
-      '@typescript-eslint/no-shadow': 'error',
+      // No binding shadows another, one declared later in the enclosing scope
+      // included, and no value takes the name of a type in scope. A name in a
+      // function type stays exempt: it binds nothing at run time.
+      '@typescript-eslint/no-shadow': [
+        'error',
+        {
+          hoist: 'all',
+          ignoreFunctionTypeParameterNameValueShadow: true,
+          ignoreTypeValueShadow: false,
+        },
+      ],
       // A boolean is never compared with `true` or `false`, a nullable one
       // included. With `strict-boolean-expressions` below, a nullable boolean
       // resolves through `??` (`!(stats?.isFile() ?? false)`). The autofix
@@ -334,6 +410,12 @@ export default tseslint.config(
           allowComparingNullableBooleansToFalse: false,
           allowComparingNullableBooleansToTrue: false,
         },
+      ],
+      // A type guard whose argument's type already decides it is reported,
+      // as any other condition whose result cannot change is.
+      '@typescript-eslint/no-unnecessary-condition': [
+        'error',
+        { checkTypePredicates: true },
       ],
       '@typescript-eslint/no-unnecessary-qualifier': 'error',
       // `as const` on a literal that already has its literal type is noise.
@@ -380,7 +462,13 @@ export default tseslint.config(
         },
       ],
       '@typescript-eslint/promise-function-async': 'error',
-      '@typescript-eslint/require-array-sort-compare': 'error',
+      // unicorn's `require-array-sort-compare`, which runs for every file,
+      // reports the same calls on an array of any element type, strings
+      // included.
+      '@typescript-eslint/require-array-sort-compare': 'off',
+      // A returned promise is awaited, so the function stays in an async stack
+      // trace and a `try` around the `return` catches its rejection.
+      '@typescript-eslint/return-await': ['error', 'always'],
       // Conditions must be booleans: no truthiness on strings, numbers, or
       // nullable values, where `0`, `''`, and `undefined` collapse together.
       '@typescript-eslint/strict-boolean-expressions': [
@@ -405,7 +493,31 @@ export default tseslint.config(
       ],
       // The TypeScript extensions above replace the core rules.
       'class-methods-use-this': 'off',
+      'max-params': 'off',
       'no-loop-func': 'off',
+    },
+  },
+  {
+    // Every type a declaration names is read-only all the way down
+    // (`ReadonlyDeep`), as `prefer-readonly-parameter-types` holds parameters:
+    // no field, element, or nested object can be changed through it. A type
+    // with no read-only form, such as one that holds a `Buffer`, keeps a
+    // directive at that site.
+    files: ['**/*.ts'],
+    plugins: { functional },
+    rules: {
+      'functional/type-declaration-immutability': [
+        'error',
+        {
+          rules: [
+            {
+              comparator: 'AtLeast',
+              identifiers: '.+',
+              immutability: 'ReadonlyDeep',
+            },
+          ],
+        },
+      ],
     },
   },
   {
@@ -415,11 +527,13 @@ export default tseslint.config(
     rules: {
       // The core forms of the TypeScript rules above, for the scripts.
       'class-methods-use-this': 'error',
+      'max-params': ['error', { max: 3 }],
       'no-loop-func': 'error',
       'no-magic-numbers': [
         'error',
         { enforceConst: true, ignore: [-1, 0, 1, '0n'] },
       ],
+      'no-shadow': ['error', { hoist: 'all' }],
       'no-unused-vars': ['error', UNUSED_VARIABLES],
     },
   },
@@ -545,20 +659,6 @@ export default tseslint.config(
     },
   },
   {
-    // Ban lingering work-in-progress markers everywhere. The `pnpm new` scaffold
-    // seeds its output with these markers for the steps it cannot do for you
-    // (the implementation, the README, the changeset); this rule keeps
-    // `pnpm check` red until each one is resolved, so a half-wired function
-    // cannot merge. (The banned terms live in the config below, not this
-    // comment, so the rule does not flag its own documentation.)
-    rules: {
-      'no-warning-comments': [
-        'error',
-        { location: 'anywhere', terms: ['todo', 'fixme'] },
-      ],
-    },
-  },
-  {
     // Shipped package code: no console output, and no type assertion that is
     // narrower than what the checker can prove. (Tooling such as the plopfile
     // and release scripts logs by design and casts parsed JSON.)
@@ -572,12 +672,35 @@ export default tseslint.config(
     extends: [vitest.configs.recommended],
     // The test suites. Benchmarks (`*.bench.ts`) are not tests: they call
     // Vitest's `test` for its `bench` fixture and assert nothing.
+    //
+    // Every rule of @vitest/eslint-plugin, the ones beyond `recommended`
+    // listed here by name, so a rule that an update adds is weighed then. Left
+    // out: the padding rules, which set blank lines, as Prettier does;
+    // `no-restricted-matchers` and `no-restricted-vi-methods`, which restrict
+    // only what a list names; `no-done-callback`, which is deprecated; and the
+    // rules that contradict one that runs: `no-importing-vitest-globals`
+    // (`prefer-importing-vitest-globals`), `prefer-to-be-truthy` and
+    // `prefer-to-be-falsy` (`prefer-strict-boolean-matchers`),
+    // `prefer-called-once` (`prefer-called-times`), `no-hooks`
+    // (`require-hook`), and `prefer-describe-function-title` (`valid-title`,
+    // which takes a string title here). `require-test-timeout` is off, as in
+    // the plugin's own `all` config: Vitest's default timeout applies to every
+    // test. `prefer-expect-assertions` is off: it would have every test state
+    // how many assertions it makes, where `expect-expect` checks that each
+    // makes one.
     files: ['**/*.test.ts'],
     rules: {
+      // `.each`, the form the suites use, for `describe`, `it`, and the rest.
+      'vitest/consistent-each-for': [
+        'error',
+        { describe: 'each', it: 'each', suite: 'each', test: 'each' },
+      ],
+      'vitest/consistent-test-filename': 'error',
       'vitest/consistent-test-it': [
         'error',
         { fn: 'it', withinDescribe: 'it' },
       ],
+      'vitest/consistent-vitest-vi': 'error',
       // Every test asserts something. `expectTypeOf` counts: each package's
       // tsconfig includes its tests, so `pnpm typecheck` fails a type-level
       // assertion that does not hold.
@@ -585,13 +708,61 @@ export default tseslint.config(
         'error',
         { assertFunctionNames: ['assert', 'expect', 'expectTypeOf'] },
       ],
-      // A skipped test passes as quietly as a working one, and a focused test
-      // quietly skips every other test in its file.
+      'vitest/hoisted-apis-on-top': 'error',
+      'vitest/max-expects': 'error',
+      'vitest/max-nested-describe': 'error',
+      'vitest/no-alias-methods': 'error',
+      'vitest/no-conditional-in-test': 'error',
+      'vitest/no-conditional-tests': 'error',
+      // A skipped test passes as quietly as a working one.
       'vitest/no-disabled-tests': 'error',
-      'vitest/no-focused-tests': 'error',
+      'vitest/no-duplicate-hooks': 'error',
+      // A focused test quietly skips every other test in its file. Without the
+      // autofix, the commit hook fails on a `.only` instead of deleting it.
+      'vitest/no-focused-tests': ['error', { fixable: false }],
+      'vitest/no-large-snapshots': 'error',
+      'vitest/no-test-prefixes': 'error',
+      'vitest/no-test-return-statement': 'error',
+      'vitest/prefer-called-times': 'error',
+      'vitest/prefer-called-with': 'error',
+      'vitest/prefer-comparison-matcher': 'error',
+      'vitest/prefer-each': 'error',
+      'vitest/prefer-equality-matcher': 'error',
+      'vitest/prefer-expect-resolves': 'error',
+      'vitest/prefer-expect-type-of': 'error',
+      'vitest/prefer-hooks-in-order': 'error',
+      'vitest/prefer-hooks-on-top': 'error',
+      'vitest/prefer-import-in-mock': 'error',
+      'vitest/prefer-importing-vitest-globals': 'error',
+      // A top-level `describe` names its subject as the code does, a
+      // PascalCase table such as `HttpStatus` included.
+      'vitest/prefer-lowercase-title': [
+        'error',
+        { ignoreTopLevelDescribe: true },
+      ],
+      'vitest/prefer-mock-promise-shorthand': 'error',
+      'vitest/prefer-mock-return-shorthand': 'error',
+      'vitest/prefer-snapshot-hint': 'error',
+      'vitest/prefer-spy-on': 'error',
+      'vitest/prefer-strict-boolean-matchers': 'error',
+      'vitest/prefer-strict-equal': 'error',
+      'vitest/prefer-to-be': 'error',
+      'vitest/prefer-to-be-object': 'error',
+      'vitest/prefer-to-contain': 'error',
+      'vitest/prefer-to-have-been-called-times': 'error',
+      'vitest/prefer-to-have-length': 'error',
+      'vitest/prefer-todo': 'error',
+      'vitest/prefer-vi-mocked': 'error',
+      'vitest/require-awaited-expect-poll': 'error',
+      'vitest/require-hook': 'error',
+      'vitest/require-mock-type-parameters': 'error',
+      'vitest/require-to-throw-message': 'error',
+      'vitest/require-top-level-describe': 'error',
+      'vitest/unbound-method': 'error',
       // Allows the second argument of `expect(value, message)`, which names
       // the failing input when one assertion runs over a whole corpus.
       'vitest/valid-expect': ['error', { maxArgs: 2 }],
+      'vitest/warn-todo': 'error',
     },
   },
   prettier,

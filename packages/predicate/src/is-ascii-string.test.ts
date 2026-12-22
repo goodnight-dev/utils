@@ -1,4 +1,4 @@
-import { describe, expect, expectTypeOf, it } from 'vitest';
+import { assert, describe, expect, expectTypeOf, it } from 'vitest';
 
 import { MAX_ASCII_CODE_POINT } from './code-points';
 import type { AsciiString } from './is-ascii-string';
@@ -37,13 +37,19 @@ describe('isAsciiString', () => {
   });
 
   it('returns false for non-string values', () => {
-    expect(isAsciiString(ANY_NUMBER)).toBe(false);
-    expect(isAsciiString(0n)).toBe(false);
-    expect(isAsciiString(true)).toBe(false);
-    expect(isAsciiString(Symbol('id'))).toBe(false);
-    expect(isAsciiString({})).toBe(false);
-    expect(isAsciiString(['abc'])).toBe(false);
-    expect(isAsciiString((): undefined => undefined)).toBe(false);
+    const values: readonly unknown[] = [
+      ANY_NUMBER,
+      0n,
+      true,
+      Symbol('id'),
+      {},
+      ['abc'],
+      (): undefined => undefined,
+    ];
+    // Labeled by index: a symbol cannot be converted to a string implicitly.
+    for (const [index, value] of values.entries()) {
+      expect(isAsciiString(value), `value #${String(index)}`).toBe(false);
+    }
   });
 
   it('returns false for null and undefined rather than testing their string forms', () => {
@@ -61,18 +67,16 @@ describe('isAsciiString', () => {
 
   it('narrows an unknown value to AsciiString when it returns true', () => {
     const value: unknown = 'hello';
-    if (isAsciiString(value)) {
-      expectTypeOf(value).toEqualTypeOf<AsciiString>();
-    }
+    assert(isAsciiString(value));
+    expectTypeOf(value).toEqualTypeOf<AsciiString>();
   });
 
   it('keeps string in the type when it returns false', () => {
     // A non-ASCII string is still a string, so the false branch must not
     // remove `string`. This is what the brand buys over `value is string`.
     const value = 'café' as number | string;
-    if (!isAsciiString(value)) {
-      expectTypeOf(value).toEqualTypeOf<number | string>();
-    }
+    assert(!isAsciiString(value));
+    expectTypeOf(value).toEqualTypeOf<number | string>();
   });
 
   it('produces a branded string that is usable wherever a string is', () => {

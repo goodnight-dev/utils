@@ -1,4 +1,4 @@
-// Input corpora for the http package's tests, parity checks, and benchmarks.
+// Input corpora for the `http` package's tests, parity checks, and benchmarks.
 // Repo-only: not re-exported from the barrel, so it never reaches `dist`.
 //
 // The numbers are written out here rather than taken from `status-classes.ts`,

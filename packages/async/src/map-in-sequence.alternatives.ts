@@ -35,6 +35,7 @@ export async function mapInSequenceFromAsync<T, R>(
   items: Readonly<AsyncIterable<T> | Iterable<T>>,
   step: (item: Awaited<T>, index: number) => Promise<R>,
 ): Promise<Awaited<R>[]> {
+  // eslint-disable-next-line @typescript-eslint/return-await -- a rejected alternative, kept as benchmarked; see map-in-sequence.bench.ts
   return ArrayWithFromAsync.fromAsync(items, step);
 }
 
@@ -49,6 +50,7 @@ export async function mapInSequenceFromAsyncGenerator<T, R>(
   items: Readonly<AsyncIterable<T> | Iterable<T>>,
   step: (item: T, index: number) => Promise<R>,
 ): Promise<Awaited<R>[]> {
+  // eslint-disable-next-line @typescript-eslint/return-await -- a rejected alternative, kept as benchmarked; see map-in-sequence.bench.ts
   return ArrayWithFromAsync.fromAsync(inSequence(items, step));
 }
 

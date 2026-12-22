@@ -24,7 +24,7 @@ describe('inSequence', () => {
     it('yields each step’s result, in order, with each item’s index', async () => {
       const { items, step } = traced(ITEMS, { isAsync });
 
-      expect(await collect(inSequence(items, step))).toStrictEqual([
+      await expect(collect(inSequence(items, step))).resolves.toStrictEqual([
         'a0',
         'b1',
         'c2',
@@ -41,10 +41,10 @@ describe('inSequence', () => {
     });
 
     it('pulls each item only after the step before it settles and its result is taken', async () => {
-      const { events, items, step } = traced(ITEMS, { isAsync });
+      const { events, items, record, step } = traced(ITEMS, { isAsync });
 
       for await (const result of inSequence(items, step)) {
-        events.push(`take ${result}`);
+        record(`take ${result}`);
       }
 
       expect(events).toStrictEqual([
@@ -65,10 +65,10 @@ describe('inSequence', () => {
     });
 
     it('closes the source when the loop is left early', async () => {
-      const { events, items, step } = traced(ITEMS, { isAsync });
+      const { events, items, record, step } = traced(ITEMS, { isAsync });
 
       for await (const result of inSequence(items, step)) {
-        events.push(`take ${result}`);
+        record(`take ${result}`);
         if (result === 'a0') {
           break;
         }
@@ -149,7 +149,7 @@ describe('inSequence', () => {
     it('yields nothing and calls no step for an empty source', async () => {
       const { events, items, step } = traced([], { isAsync });
 
-      expect(await collect(inSequence(items, step))).toStrictEqual([]);
+      await expect(collect(inSequence(items, step))).resolves.toStrictEqual([]);
       expect(events).toStrictEqual(['close']);
     });
   });
@@ -159,8 +159,8 @@ describe('inSequence', () => {
     const fromSet = inSequence(new Set(ITEMS), step);
     const fromString = inSequence('ab', step);
 
-    expect(await collect(fromSet)).toStrictEqual(['a0', 'b1', 'c2']);
-    expect(await collect(fromString)).toStrictEqual(['a0', 'b1']);
+    await expect(collect(fromSet)).resolves.toStrictEqual(['a0', 'b1', 'c2']);
+    await expect(collect(fromString)).resolves.toStrictEqual(['a0', 'b1']);
   });
 
   it('hands synchronous items to the step as they are, promises included', async () => {
@@ -170,7 +170,7 @@ describe('inSequence', () => {
       return item === promise;
     });
 
-    expect(await collect(results)).toStrictEqual([true]);
+    await expect(collect(results)).resolves.toStrictEqual([true]);
   });
 
   it('sees items that the steps add to the source', async () => {
@@ -192,7 +192,7 @@ describe('inSequence', () => {
 
     const results = inSequence(drain(), pushMore);
 
-    expect(await collect(results)).toStrictEqual(ITEMS);
+    await expect(collect(results)).resolves.toStrictEqual(ITEMS);
   });
 
   it.each([

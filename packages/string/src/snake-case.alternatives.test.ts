@@ -6,6 +6,7 @@ import {
   snakeCaseCodePointLookahead,
   snakeCaseCodePointLoop,
   snakeCaseRegex,
+  snakeCaseWordStartParameters,
 } from './snake-case.alternatives';
 import { STRING_INPUTS } from './string.fixtures';
 
@@ -18,15 +19,17 @@ describe('snakeCase alternatives', () => {
     snakeCaseCodePointLookahead,
     snakeCaseCodePointLoop,
     snakeCaseRegex,
+    snakeCaseWordStartParameters,
   };
 
-  for (const [name, candidate] of Object.entries(correct)) {
-    it(`${name} matches snakeCase across the corpus`, () => {
+  it.each(Object.entries(correct))(
+    '%s matches snakeCase across the corpus',
+    (_name, candidate) => {
       for (const input of STRING_INPUTS) {
         expect(candidate(input), input).toBe(snakeCase(input));
       }
-    });
-  }
+    },
+  );
 
   it('snakeCaseAsciiOnly is disqualified — it is not Unicode-correct', () => {
     expect(snakeCaseAsciiOnly('héllo wörld')).not.toBe(

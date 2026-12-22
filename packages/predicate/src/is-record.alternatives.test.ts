@@ -15,8 +15,9 @@ import { RECORD_INPUTS } from './predicate.fixtures';
 describe('isRecord alternatives', () => {
   const correct = { isRecordWalkPrototype };
 
-  for (const [name, candidate] of Object.entries(correct)) {
-    it(`${name} matches isRecord across the corpus`, () => {
+  it.each(Object.entries(correct))(
+    '%s matches isRecord across the corpus',
+    (_name, candidate) => {
       // Label by index: the corpus holds a null-prototype object, which has no
       // `toString`, so stringifying it for the message would throw.
       for (const [index, input] of RECORD_INPUTS.entries()) {
@@ -24,8 +25,8 @@ describe('isRecord alternatives', () => {
           isRecord(input),
         );
       }
-    });
-  }
+    },
+  );
 
   it('isRecordNonArrayObject is disqualified — it admits exotic objects', () => {
     // A non-null object that is not an array covers every built-in exotic too,

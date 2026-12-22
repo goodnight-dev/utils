@@ -46,7 +46,9 @@ describe('inSequence alternatives', () => {
         const actual = candidate(items(), addIndex);
         const expected = inSequence(items(), addIndex);
 
-        expect(await collect(actual)).toStrictEqual(await collect(expected));
+        await expect(collect(actual)).resolves.toStrictEqual(
+          await collect(expected),
+        );
       },
     );
 
@@ -60,13 +62,13 @@ describe('inSequence alternatives', () => {
         const expected = traced(ITEMS, { isAsync });
 
         for await (const result of candidate(actual.items, actual.step)) {
-          actual.events.push(`take ${result}`);
+          actual.record(`take ${result}`);
           if (result === 'a0') {
             break;
           }
         }
         for await (const result of inSequence(expected.items, expected.step)) {
-          expected.events.push(`take ${result}`);
+          expected.record(`take ${result}`);
           if (result === 'a0') {
             break;
           }
@@ -105,7 +107,7 @@ describe('inSequence alternatives', () => {
     const actual = inSequenceForAwait([promise], isPromiseItem);
     const expected = inSequence([promise], isPromiseItem);
 
-    expect(await collect(actual)).toStrictEqual([false]);
-    expect(await collect(expected)).toStrictEqual([true]);
+    await expect(collect(actual)).resolves.toStrictEqual([false]);
+    await expect(collect(expected)).resolves.toStrictEqual([true]);
   });
 });

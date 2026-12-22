@@ -26,21 +26,22 @@ describe('isSuccessful alternatives', () => {
     isSuccessfulTypeofFirst,
   };
 
-  for (const [name, candidate] of Object.entries(correct)) {
-    it(`${name} matches isSuccessful across the corpus`, () => {
+  it.each(Object.entries(correct))(
+    '%s matches isSuccessful across the corpus',
+    (_name, candidate) => {
       for (const input of PARITY_INPUTS) {
         expect(candidate(input), String(input)).toBe(isSuccessful(input));
       }
-    });
-  }
+    },
+  );
 
   it('isSuccessfulBitwiseOr and isSuccessfulRangeFirst convert a non-number before rejecting it', () => {
     for (const candidate of [isSuccessfulBitwiseOr, isSuccessfulRangeFirst]) {
-      const valueOf = vi.fn(() => HttpStatus.OK);
+      const valueOf = vi.fn<() => number>(() => HttpStatus.OK);
 
       // @ts-expect-error: the value is outside the parameter's type on purpose
       expect(candidate({ valueOf })).toBe(false);
-      expect(valueOf).toHaveBeenCalled();
+      expect(valueOf).toHaveBeenCalledWith();
     }
   });
 

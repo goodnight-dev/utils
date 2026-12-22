@@ -18,8 +18,9 @@ describe('isDefined alternatives', () => {
   // this corpus they are correct. Their rejection is argued in is-defined.md.
   const correct = { isDefinedLooseEquality, isDefinedTypeof };
 
-  for (const [name, candidate] of Object.entries(correct)) {
-    it(`${name} matches isDefined across the corpus`, () => {
+  it.each(Object.entries(correct))(
+    '%s matches isDefined across the corpus',
+    (_name, candidate) => {
       // Label by index: the corpus holds a symbol, which cannot be implicitly
       // converted to a string for the message.
       for (const [index, input] of DEFINED_INPUTS.entries()) {
@@ -27,12 +28,13 @@ describe('isDefined alternatives', () => {
           isDefined(input),
         );
       }
-    });
-  }
+    },
+  );
 
   it('isDefinedTruthy is disqualified — it drops falsy defined values', () => {
     // `0` is defined but falsy, so a truthiness check reports it as undefined.
     // The same holds for `-0`, `NaN`, `0n`, `''`, and `false`.
-    expect(isDefinedTruthy(0)).not.toBe(isDefined(0));
+    const zero: unknown = 0;
+    expect(isDefinedTruthy(zero)).not.toBe(isDefined(zero));
   });
 });

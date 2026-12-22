@@ -16,11 +16,14 @@ export interface Traced {
   /**
    * What happened, in order: `pull a` when the source hands out `a`, `start a`
    * and `end a` around its step, and `close` when the source finishes or is
-   * closed. A test may add its own events, such as the results it takes.
+   * closed. A test adds its own, such as the results it takes, with
+   * {@link Traced.record}.
    */
-  readonly events: string[];
+  readonly events: readonly string[];
   /** The source, synchronous or async as asked. */
   readonly items: Readonly<AsyncIterable<string> | Iterable<string>>;
+  /** Adds an event of the test's own to {@link Traced.events}. */
+  readonly record: (event: string) => void;
   /** A step that records its start and end and resolves to {@link label}. */
   readonly step: (item: string, index: number) => Promise<string>;
 }
@@ -190,6 +193,9 @@ export function traced(
   return {
     events,
     items: isAsync ? asyncSource() : source(),
+    record: (event) => {
+      events.push(event);
+    },
     step,
   };
 }

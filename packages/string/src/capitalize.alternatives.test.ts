@@ -20,13 +20,14 @@ describe('capitalize alternatives', () => {
     capitalizeSurrogateMask,
   };
 
-  for (const [name, candidate] of Object.entries(correct)) {
-    it(`${name} matches capitalize across the corpus`, () => {
+  it.each(Object.entries(correct))(
+    '%s matches capitalize across the corpus',
+    (_name, candidate) => {
       for (const input of STRING_INPUTS) {
         expect(candidate(input), input).toBe(capitalize(input));
       }
-    });
-  }
+    },
+  );
 
   it('capitalizeCharAt is disqualified — it skips astral first letters', () => {
     // The old implementation; benchmarked for reference only, to price the

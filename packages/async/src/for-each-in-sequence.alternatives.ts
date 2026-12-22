@@ -26,14 +26,14 @@ export async function forEachInSequencePromiseChain<T>(
   if (isAsyncIterable(items)) {
     for await (const item of items) {
       const itemIndex = index;
-      // eslint-disable-next-line unicorn/prefer-await -- the rejected idiom under comparison
+      // eslint-disable-next-line @typescript-eslint/return-await, unicorn/prefer-await -- the rejected idiom under comparison
       chain = chain.then(async () => step(item, itemIndex));
       index++;
     }
   } else {
     for (const item of items) {
       const itemIndex = index;
-      // eslint-disable-next-line unicorn/prefer-await -- the rejected idiom under comparison
+      // eslint-disable-next-line @typescript-eslint/return-await, unicorn/prefer-await -- the rejected idiom under comparison
       chain = chain.then(async () => step(item, itemIndex));
       index++;
     }
@@ -52,7 +52,7 @@ export async function forEachInSequenceViaGenerator<T>(
   items: Readonly<AsyncIterable<T> | Iterable<T>>,
   step: (item: T, index: number) => Promise<unknown>,
 ): Promise<void> {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- draining the generator discards each result, which is the point
+  // eslint-disable-next-line @typescript-eslint/naming-convention, @typescript-eslint/no-unused-vars -- draining the generator discards each result, which is the point; TypeScript's noUnusedLocals passes the unread binding only with its leading underscore
   for await (const _result of inSequence(items, step)) {
     // Each result is discarded.
   }
