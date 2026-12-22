@@ -177,6 +177,14 @@ The shapes, and the evidence that they cost nothing at runtime, are in
 This is a [pnpm](https://pnpm.io) workspace; Node `>=24` (see
 `.nvmrc`).
 
+Every dependency's version range lives once, in the catalog in
+`pnpm-workspace.yaml`, and each `package.json` refers to it with
+`catalog:`. Under `catalogMode: strict`, `pnpm add` writes a new
+dependency's range to the catalog and refuses a version outside the
+range the catalog gives: a version changes in the catalog, for every
+package at once. A package publishes with the range itself in place of
+`catalog:`.
+
 ```sh
 pnpm install        # install + link workspace packages
 pnpm new            # scaffold a new function (plop); see "Adding a function"

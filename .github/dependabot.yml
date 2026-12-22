@@ -14,7 +14,8 @@ version: 2
 updates:
   # ── JavaScript / pnpm workspace (root + packages/*) ─────────────────────────
   # A single entry at the root covers every workspace package: Dependabot reads
-  # the pnpm workspace and updates each package.json from here.
+  # the pnpm workspace and updates the catalog in pnpm-workspace.yaml, where
+  # every package.json's version ranges live.
   - package-ecosystem: npm
     directory: /
     schedule:
