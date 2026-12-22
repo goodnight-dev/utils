@@ -181,6 +181,21 @@ export function isString(item: unknown): item is string {
   return typeof item === 'string';
 }
 
+/**
+ * Returns `value` as it is, typed as `T`. TypeScript narrows a variable
+ * declared with a union to the type of its initializer, so a test of how a
+ * guard narrows a union starts from the union through this: the compiler
+ * checks that the value is a `T`, where an assertion would only claim it.
+ *
+ * @param value - The value, of a type that `T` takes in.
+ * @returns `value`.
+ *
+ * @typeParam T - The wider type the value is given.
+ */
+export function widen<T>(value: T): T {
+  return value;
+}
+
 // The length of the long array and the long record: long enough that a
 // benchmark over them measures the loop, not the call.
 const LONG_COLLECTION_LENGTH = 1_000;

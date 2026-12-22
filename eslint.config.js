@@ -341,16 +341,13 @@ export default tseslint.config(
       // A method that reads no `this` is a function, not a method.
       '@typescript-eslint/class-methods-use-this': 'error',
       '@typescript-eslint/consistent-return': 'error',
-      // `as` never shapes an object or array literal: a literal is annotated
-      // or checked with `satisfies`, so a missing or misspelled property is an
-      // error rather than an assertion.
+      // No type assertion but `as const`. A type guard, an annotation, or
+      // `satisfies` proves a type, and the compiler checks the proof; an
+      // assertion only claims one. `as const` claims nothing: it keeps a
+      // literal's own type.
       '@typescript-eslint/consistent-type-assertions': [
         'error',
-        {
-          arrayLiteralTypeAssertions: 'never',
-          assertionStyle: 'as',
-          objectLiteralTypeAssertions: 'never',
-        },
+        { assertionStyle: 'never' },
       ],
       '@typescript-eslint/consistent-type-exports': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
@@ -669,9 +666,10 @@ export default tseslint.config(
     },
   },
   {
-    // Shipped package code: no console output, and no type assertion that is
-    // narrower than what the checker can prove. (Tooling such as the plopfile
-    // and release scripts logs by design and casts parsed JSON.)
+    // Shipped package code: no console output, which tooling such as the
+    // plopfile and the release script writes by design, and no type assertion
+    // narrower than what the checker can prove, which the ban on every
+    // assertion but `as const` already rules out everywhere.
     files: ['packages/*/src/**/*.ts'],
     rules: {
       '@typescript-eslint/no-unsafe-type-assertion': 'error',

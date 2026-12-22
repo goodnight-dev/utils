@@ -117,14 +117,19 @@ const REACH_BELOW_0_1_0: Readonly<Record<PendingRelease['type'], Reach>> = {
 /**
  * Reads the umbrella's manifest and the pending release plan under `root`.
  * Returns why the umbrella's release falls short, or `undefined` when it
- * goes at least as far as every package it re-exports.
+ * goes at least as far as every package it re-exports. Rejects with a
+ * `TypeError` when the manifest lacks a name or a version.
  */
 export async function checkUmbrellaVersion(
   root: string,
 ): Promise<string | undefined> {
-  const manifest = JSON.parse(
-    readFileSync(path.join(root, 'packages', 'utils', 'package.json'), 'utf8'),
-  ) as UmbrellaManifest;
+  const manifestPath = path.join(root, 'packages', 'utils', 'package.json');
+  const manifest: unknown = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  if (!isUmbrellaManifest(manifest)) {
+    throw new TypeError(
+      `${manifestPath} is not a package manifest with a name and a version.`,
+    );
+  }
   const plan = await getReleasePlan(root);
   const shortfall = findShortfall(manifest, plan.releases);
   return shortfall === undefined
@@ -201,6 +206,29 @@ function describeBump(type: PendingRelease['type']): string {
 
 function isFurther(reach: Reach, than: Reach): boolean {
   return REACHES.indexOf(reach) > REACHES.indexOf(than);
+}
+
+function isStringRecord(
+  value: unknown,
+): value is Readonly<Record<string, string>> {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.values(value).every((entry: unknown) => typeof entry === 'string')
+  );
+}
+
+function isUmbrellaManifest(value: unknown): value is UmbrellaManifest {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'name' in value &&
+    typeof value.name === 'string' &&
+    'version' in value &&
+    typeof value.version === 'string' &&
+    (!('dependencies' in value) || isStringRecord(value.dependencies))
+  );
 }
 
 if (import.meta.main) {

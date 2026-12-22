@@ -5,14 +5,36 @@
 // `is-iterable.ts` and is the single source of truth; these exist only for
 // comparison.
 
+/** The shape a value is read through; every member is optional. */
+interface IteratorMember {
+  readonly [Symbol.iterator]?: unknown;
+}
+
+/**
+ * Read the member straight off any value that is not `null` or `undefined`,
+ * primitives included: the chosen implementation until the benchmark was split
+ * by kind, then written with a type assertion. Correct, and the shortest form,
+ * but V8 reads a symbol off a primitive at a little over half the speed of
+ * reading it off the primitive's wrapper. Rejected on the benchmark in
+ * `is-iterable.md`.
+ */
+export function isIterableDirectRead(value: unknown): boolean {
+  if (value === null || value === undefined) {
+    return false;
+  }
+  const members: IteratorMember = value;
+  return typeof members[Symbol.iterator] === 'function';
+}
+
 /**
  * Coerce the value to an object with `Object(...)`, then test membership with
  * the `in` operator. Correct: `Object('hello')` is a `String` wrapper that
  * carries `Symbol.iterator`, while `Object(null)` and `Object(undefined)`
  * become a fresh `{}` that does not — so it agrees with the chosen
- * implementation across the whole corpus. Rejected because it allocates a
- * wrapper object on every primitive call, which the direct property access in
- * `is-iterable.ts` avoids; see the benchmark in `is-iterable.md`.
+ * implementation across the whole corpus. Rejected on cost: it calls `Object`
+ * for every value, where the chosen implementation reads an object as it is,
+ * and `in` on a primitive's wrapper is slower than the chosen read off it; see
+ * the benchmark in `is-iterable.md`.
  */
 export function isIterableObjectCoerce(value: unknown): boolean {
   // eslint-disable-next-line unicorn/new-for-builtins, unicorn/no-computed-property-existence-check -- a rejected alternative, kept as benchmarked; see is-iterable.bench.ts
