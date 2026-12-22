@@ -8,7 +8,7 @@ import { toDelimitedCase } from './delimited-case';
  * are both Unicode-correct, not ASCII-only.
  *
  * Shares its word-splitting engine with {@link snakeCase}; the two differ only
- * in the joining character. kebab-case is the usual spelling for URL slugs, CSS
+ * in the joining character. Kebab-case is the usual spelling for URL slugs, CSS
  * identifiers, and CLI flags: `kebabCase('fooBar')` is `'foo-bar'`.
  *
  * @param value - The string to convert.

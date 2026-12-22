@@ -96,7 +96,7 @@ export const ASYNC_INPUTS: readonly SequenceInput[] = [
  * that does I/O does, then sums its item and index, so a wrong item or index
  * changes the result.
  *
- * @param item - The item.
+ * @param item - A number from the corpus.
  * @param index - The item's index.
  * @returns The item plus its index.
  */
@@ -126,7 +126,7 @@ export async function collect<R>(
 /**
  * The result a {@link traced} step resolves to: the item followed by its index.
  *
- * @param item - The item.
+ * @param item - The step's item, which the label starts with.
  * @param index - The item's index.
  * @returns `item` and `index` joined, as in `a0`.
  */
@@ -138,7 +138,7 @@ export function label(item: string, index: number): string {
  * A step that throws {@link STEP_ERROR} before it returns a promise, as a
  * function that is not `async` can.
  *
- * @returns Never: it always throws.
+ * @throws {Error} The step's error, {@link STEP_ERROR}, every time.
  */
 // eslint-disable-next-line @typescript-eslint/promise-function-async -- the step must throw synchronously, which an async function cannot
 export function throwingStep(): Promise<string> {

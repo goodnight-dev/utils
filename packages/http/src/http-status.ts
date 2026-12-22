@@ -95,6 +95,8 @@ const httpStatus = {
   URI_TOO_LONG: 414,
 } as const;
 
+/* eslint-disable jsdoc/check-tag-names -- TypeDoc reads @enum to list HttpStatus as an enumeration of its documented codes; see http-status.md */
+
 /**
  * HTTP status codes by name: the codes RFC 9110 defines, apart from the three
  * it lists as deprecated or unused (305, 306, and 418), and the four RFC 6585
@@ -127,6 +129,7 @@ const httpStatus = {
  */
 export const HttpStatus: typeof httpStatus =
   /* @__PURE__ */ Object.freeze(httpStatus);
+/* eslint-enable jsdoc/check-tag-names -- the @enum doc comment ends here */
 
 /**
  * One of the status codes in {@link HttpStatus}: `100 | 101 | 200 | … | 511`.

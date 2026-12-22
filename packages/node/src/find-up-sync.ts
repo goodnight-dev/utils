@@ -9,6 +9,7 @@ export interface FindUpOptions {
    * working directory. Defaults to `process.cwd()`.
    */
   readonly cwd?: string;
+
   /**
    * Directory at which to stop, inclusive: once it has been checked without a
    * match the walk gives up and returns `undefined` rather than climbing past

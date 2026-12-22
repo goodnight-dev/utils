@@ -81,6 +81,15 @@ export function tokenize(value: string, options?: TokenizeOptions): string[] {
  * regex entirely. `\s+` was a correct, ReDoS-safe candidate — a single
  * character class with one quantifier is linear and cannot backtrack — but the
  * scan wins on speed, so there is no reason to keep even a safe regex.
+ *
+ * @param value - The string to split at its whitespace.
+ * @returns The runs of characters between whitespace, in order. There is no
+ * empty token: leading, trailing, and repeated whitespace yields none.
+ *
+ * @example
+ * ```ts
+ * tokenizeWhitespace('  a\tb\nc  ') // => ['a', 'b', 'c']
+ * ```
  */
 // eslint-disable-next-line complexity -- splitting this hot scan under the cap measured slower; see tokenize.bench.ts
 function tokenizeWhitespace(value: string): string[] {

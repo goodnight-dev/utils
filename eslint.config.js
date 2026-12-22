@@ -3,6 +3,7 @@ import eslint from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
 import prettier from 'eslint-config-prettier';
 import functional from 'eslint-plugin-functional';
+import jsdoc from 'eslint-plugin-jsdoc';
 import perfectionist from 'eslint-plugin-perfectionist';
 import regexp from 'eslint-plugin-regexp';
 import unicorn from 'eslint-plugin-unicorn';
@@ -60,6 +61,21 @@ const VITEST_RULES = Object.fromEntries(
     .filter(([, rule]) => !rule.meta?.deprecated)
     .map(([name]) => [`vitest/${name}`, 'error']),
 );
+
+// The jsdoc rules that ask a doc comment for each part of what it documents:
+// an example, the parameters, what it rejects with, the return value, the
+// exceptions, the type parameters, and what it yields. They hold for the shipped modules, whose doc
+// comments TypeDoc renders, and are off for every other file, which it never
+// renders.
+const JSDOC_REQUIREMENTS_OFF = {
+  'jsdoc/require-example': 'off',
+  'jsdoc/require-param': 'off',
+  'jsdoc/require-rejects': 'off',
+  'jsdoc/require-returns': 'off',
+  'jsdoc/require-template': 'off',
+  'jsdoc/require-throws': 'off',
+  'jsdoc/require-yields': 'off',
+};
 
 export default tseslint.config(
   {
@@ -777,5 +793,45 @@ export default tseslint.config(
       'vitest/padding-around-describe-blocks': 'error',
       'vitest/padding-around-test-blocks': 'error',
     },
+  },
+  {
+    // Doc comments, held to the standard of the code: the plugin's `all` set
+    // for TypeScript, with TSDoc's `@typeParam` in place of `@template`, as
+    // TypeDoc reads it, and a doc comment on every export. Two rules are off.
+    // `require-file-overview`: TypeDoc reads a module's documentation from its
+    // exports, and every module has its notes, so a `@file` block would add
+    // nothing. `convert-to-jsdoc-comments`: a `//` comment is for the reader
+    // of the code and a `/** */` one for the API documentation, and the rule
+    // would move the first into the second. Two follow the repo's layout: one
+    // blank line after the description and any number between tags, and tags
+    // sorted with no check of the spacing inside a group, since an `@example`
+    // is set apart by a blank line.
+    files: ['**/*.ts'],
+    plugins: { jsdoc },
+    rules: {
+      ...jsdoc.configs['flat/all-typescript-error'].rules,
+      'jsdoc/convert-to-jsdoc-comments': 'off',
+      'jsdoc/require-file-overview': 'off',
+      'jsdoc/require-jsdoc': ['error', { publicOnly: true }],
+      'jsdoc/sort-tags': ['error', { reportIntraTagGroupSpacing: false }],
+      'jsdoc/tag-lines': ['error', 'any', { startLines: 1 }],
+    },
+    settings: {
+      jsdoc: {
+        mode: 'typescript',
+        tagNamePreference: { template: 'typeParam' },
+      },
+    },
+  },
+  {
+    // The tooling and the configs, outside the packages' sources.
+    files: ['**/*.ts'],
+    ignores: ['packages/*/src/**/*.ts'],
+    rules: JSDOC_REQUIREMENTS_OFF,
+  },
+  {
+    // The repo-only modules inside the packages' sources.
+    files: ['**/*.{alternatives,bench,fixtures,test}.ts'],
+    rules: JSDOC_REQUIREMENTS_OFF,
   },
 );

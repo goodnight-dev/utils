@@ -9,11 +9,13 @@ export interface WhichOptions {
    * Defaults to `process.cwd()`.
    */
   readonly cwd?: string;
+
   /**
    * The `PATH` to search, as the OS-delimited string. Defaults to
    * `process.env.PATH`.
    */
   readonly path?: string;
+
   /**
    * On Windows, the executable extensions to try, as the `;`-delimited
    * `PATHEXT` string. Defaults to `process.env.PATHEXT` (and to a standard set

@@ -86,7 +86,6 @@ export function snakeCaseAsciiOnly(value: string): string {
  * rather than `charCodeAt`. Correct, but slower (see the benchmark), so the
  * lookahead keeps `charCodeAt` with an override that cites it.
  */
-
 export function snakeCaseCodePointLookahead(value: string): string {
   const length = value.length;
   const output: string[] = [];
@@ -161,7 +160,6 @@ export function snakeCaseCodePointLookahead(value: string): string {
  * time. Correct, but slower (see the benchmark), so `toDelimitedCase` keeps
  * `charCodeAt` in its loop with an override that cites it.
  */
-
 export function snakeCaseCodePointLoop(value: string): string {
   const length = value.length;
   const output: string[] = [];

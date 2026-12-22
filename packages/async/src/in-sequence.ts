@@ -27,6 +27,12 @@ import { isAsyncIterable } from './is-async-iterable';
  * error, the source is closed, and the generator is done. An error the source
  * itself throws rejects that `next()` too.
  *
+ * @yields {R} Each step's result, in the order of the items, once its step
+ * has settled.
+ *
+ * @typeParam T - The type of the items.
+ * @typeParam R - The type each step's promise resolves to.
+ *
  * @example
  * ```ts
  * const urls = ['/a', '/b', '/c'];

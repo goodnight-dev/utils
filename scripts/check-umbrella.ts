@@ -33,7 +33,7 @@ export interface BumpRelease {
   readonly name: string;
   /** The package's current version, which the release bumps. */
   readonly oldVersion: string;
-  /** The bump. */
+  /** How far the release moves the package's version. */
   readonly type: Bump;
 }
 

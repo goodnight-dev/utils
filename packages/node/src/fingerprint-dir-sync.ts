@@ -37,6 +37,7 @@ export interface FingerprintOptions {
    * `'sha256'`.
    */
   readonly algorithm?: string;
+
   /**
    * What to summarize each file by: `'mtime'` (fast — modification time only,
    * reads no bytes) or `'content'` (robust — a hash of the bytes, so it survives
@@ -64,6 +65,26 @@ export const READ_FLAGS: number = /* @__PURE__ */ readFlags();
  * is not a directory.
  * Internal: shared with the repo-only benchmark so it fingerprints the exact
  * same entries. Not re-exported from the barrel.
+ *
+ * @param directory - The directory tree to walk, resolved against the
+ * process's working directory.
+ * @param key - What each file's value is: its `mtimeMs` for `'mtime'`, or a
+ * digest of its bytes for `'content'`.
+ * @param algorithm - The hash algorithm of a `'content'` digest, a name
+ * `crypto.createHash` accepts.
+ * @returns The files and symlinks under `directory`, sorted by their
+ * tree-relative POSIX paths in code-unit order, or `undefined` if `directory`
+ * does not exist.
+ *
+ * @throws {Error} When `directory` is not a directory, and the error of a
+ * directory or a file in the tree that cannot be read.
+ *
+ * @example
+ * ```ts
+ * collectEntries('src', 'mtime', 'sha256');
+ * // => [{ kind: 'file', path: 'index.ts', value: '1797958578386.2864' }, …]
+ * collectEntries('no-such-directory', 'mtime', 'sha256'); // => undefined
+ * ```
  */
 export function collectEntries(
   directory: string,
@@ -146,6 +167,19 @@ export function collectEntries(
  * Internal: exported so the tests can check each order directly, since which
  * comparisons a walk makes depends on the order the filesystem lists entries
  * in. Not re-exported from the barrel.
+ *
+ * @param a - One entry.
+ * @param b - The entry to order it against.
+ * @returns `-1` when `a`'s path sorts first, `1` when `b`'s does, and `0`
+ * when the two are the same.
+ *
+ * @example
+ * ```ts
+ * compareByPath(
+ *   { kind: 'file', path: 'B.txt', value: '1' },
+ *   { kind: 'file', path: 'a.txt', value: '1' },
+ * ); // => -1: 'B' (U+0042) sorts before 'a' (U+0061)
+ * ```
  */
 export function compareByPath(a: Entry, b: Entry): number {
   if (a.path < b.path) {
@@ -167,6 +201,21 @@ export function compareByPath(a: Entry, b: Entry): number {
  * throws when it still does but cannot be read.
  * Internal: exported so the tests can replace the path between the lstat and
  * the read. Not re-exported from the barrel.
+ *
+ * @param absolute - The path the walk classified the file at.
+ * @param classified - The walk's lstat of that path.
+ * @param algorithm - The hash algorithm, a name `crypto.createHash` accepts.
+ * @returns The hex digest of the file's bytes, or `undefined` when the path no
+ * longer names the file the walk classified.
+ *
+ * @throws {Error} The error of an open or a read of the file, when the path
+ * still names it.
+ *
+ * @example
+ * ```ts
+ * const absolute = path.resolve('package.json');
+ * digestFile(absolute, lstatSync(absolute), 'sha256'); // => a 64-digit hex string
+ * ```
  */
 export function digestFile(
   absolute: string,
@@ -271,6 +320,16 @@ export function fingerprintDirSync(
  * its place is read like the original.
  * Internal: exported so the tests can replace the path between the lstat and
  * the read. Not re-exported from the barrel.
+ *
+ * @param absolute - The path the walk classified the symlink at.
+ * @returns The symlink's target, as `readlink` reports it, or `undefined` when
+ * the path no longer names a symlink.
+ *
+ * @example
+ * ```ts
+ * // With `latest` a symlink to `v2`:
+ * readLinkTarget(path.resolve('latest')); // => 'v2'
+ * ```
  */
 export function readLinkTarget(absolute: string): string | undefined {
   try {

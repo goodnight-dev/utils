@@ -11,6 +11,9 @@
  * narrows `value` to the object's keys as strings, a numeric key such as `1`
  * as `'1'`, so it can index the object without a cast.
  *
+ * @typeParam T - The type of `object`, whose keys a `true` result narrows
+ * `value` to.
+ *
  * @example
  * ```ts
  * const LIMITS = { daily: 10, weekly: 50 };

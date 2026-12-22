@@ -14,7 +14,7 @@ const PACKAGES_DIR = path.join(REPO_ROOT, 'packages');
 /** The indentation of the repository's JSON files, as Prettier writes them. */
 const JSON_INDENT = 2;
 
-/** perfectionist's `natural` comparison: natural-orderby in the rule's locale. */
+/** The `natural` comparison of perfectionist: natural-orderby in its locale. */
 const compareNaturally = compare({ locale: 'en-US' });
 
 interface PackageManifest {
@@ -298,6 +298,12 @@ const isAddingFunction = (
   answers: Readonly<Record<string, unknown>>,
 ): boolean => didAnswerYes(answers, 'addFunction');
 
+/**
+ * Registers the repo's two generators with plop: `function`, which adds a
+ * function to a leaf package, and `package`, which scaffolds a leaf package.
+ *
+ * @param plop - The plop API the generators are registered with.
+ */
 export default function registerGenerators(plop: NodePlopAPI): void {
   const dashCaseHelper = plop.getHelper('dashCase');
   const properCaseHelper = plop.getHelper('properCase');

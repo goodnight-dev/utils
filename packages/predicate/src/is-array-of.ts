@@ -11,6 +11,8 @@
  * narrows `value` to a read-only array of the guard's type, so its elements can
  * be read without a cast.
  *
+ * @typeParam T - The type the guard checks each element for.
+ *
  * @example
  * ```ts
  * const isString = (item: unknown): item is string => typeof item === 'string';
