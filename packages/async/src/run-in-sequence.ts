@@ -26,6 +26,18 @@ import { isAsyncIterable } from './is-async-iterable';
  * rejects (or throws), no later item is pulled, the source is closed through
  * its `return` method, and the promise rejects with that error. An error the
  * source itself throws rejects it too.
+ *
+ * @typeParam T - The type of the items.
+ * @typeParam R - The type each step's promise resolves to.
+ *
+ * @example
+ * ```ts
+ * // As mapInSequence uses it, collecting each result:
+ * const results: string[] = [];
+ * await runInSequence(['a', 'b'], async (item) => item.toUpperCase(), (result) => {
+ *   results.push(result);
+ * }); // results: ['A', 'B']
+ * ```
  */
 export async function runInSequence<T, R>(
   items: Readonly<AsyncIterable<T> | Iterable<T>>,

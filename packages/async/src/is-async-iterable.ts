@@ -26,6 +26,12 @@ interface IteratorMethods {
  * @returns `true` when `items` has a `Symbol.asyncIterator` method. As a type
  * guard, `true` narrows `items` to its async member and `false` to its
  * synchronous one.
+ *
+ * @example
+ * ```ts
+ * isAsyncIterable(['a', 'b']) // => false: iterated with `for...of`
+ * isAsyncIterable((async function* () {})()) // => true: with `for await`
+ * ```
  */
 export function isAsyncIterable(
   items: IteratorMethods,

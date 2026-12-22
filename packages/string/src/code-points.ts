@@ -6,7 +6,7 @@
 // Repo-only, like `delimited-case.ts`: never re-exported from the barrel. tsdown
 // inlines every import from this module, so the shipped scanners compare
 // against literals, and `pnpm bench` inlines them the same way
-// (scripts/bench-resolve-hook.mjs). Keep it to `export const` numbers. See
+// (scripts/bench-resolve-hook.ts). Keep it to `export const` numbers. See
 // docs/adr/0004-named-constants.md.
 
 /** U+0030 DIGIT ZERO. */

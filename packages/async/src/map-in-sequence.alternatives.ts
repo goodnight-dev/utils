@@ -19,9 +19,6 @@ interface ArrayFromAsync {
   ) => Promise<Awaited<R>[]>;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- TypeScript 6.0 declares Array.fromAsync only in its esnext library, which this project does not load; Node 22 and later ship it
-const ArrayWithFromAsync = Array as unknown as ArrayFromAsync;
-
 /**
  * The platform's `Array.fromAsync(items, step)`, which pulls lazily, awaits
  * each mapped value, passes the index, and closes the source on a rejection,
@@ -35,8 +32,11 @@ export async function mapInSequenceFromAsync<T, R>(
   items: Readonly<AsyncIterable<T> | Iterable<T>>,
   step: (item: Awaited<T>, index: number) => Promise<R>,
 ): Promise<Awaited<R>[]> {
+  if (!hasFromAsync(Array)) {
+    throw new TypeError('This runtime has no Array.fromAsync.');
+  }
   // eslint-disable-next-line @typescript-eslint/return-await -- a rejected alternative, kept as benchmarked; see map-in-sequence.bench.ts
-  return ArrayWithFromAsync.fromAsync(items, step);
+  return Array.fromAsync(items, step);
 }
 
 /**
@@ -50,8 +50,11 @@ export async function mapInSequenceFromAsyncGenerator<T, R>(
   items: Readonly<AsyncIterable<T> | Iterable<T>>,
   step: (item: T, index: number) => Promise<R>,
 ): Promise<Awaited<R>[]> {
+  if (!hasFromAsync(Array)) {
+    throw new TypeError('This runtime has no Array.fromAsync.');
+  }
   // eslint-disable-next-line @typescript-eslint/return-await -- a rejected alternative, kept as benchmarked; see map-in-sequence.bench.ts
-  return ArrayWithFromAsync.fromAsync(inSequence(items, step));
+  return Array.fromAsync(inSequence(items, step));
 }
 
 /**
@@ -100,4 +103,17 @@ export async function mapInSequenceViaGenerator<T, R>(
     results.push(result);
   }
   return results;
+}
+
+// TypeScript 6.0 declares Array.fromAsync only in its esnext library, which
+// this project does not load; Node 22 and later ship it. The guard looks for it
+// rather than asserting it is there.
+function hasFromAsync(
+  arrayConstructor: unknown,
+): arrayConstructor is ArrayFromAsync {
+  return (
+    typeof arrayConstructor === 'function' &&
+    'fromAsync' in arrayConstructor &&
+    typeof arrayConstructor.fromAsync === 'function'
+  );
 }

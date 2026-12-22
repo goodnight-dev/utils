@@ -1,7 +1,7 @@
 import { assert, describe, expect, expectTypeOf, it } from 'vitest';
 
 import { isDefined } from './is-defined';
-import { ANY_NUMBER } from './predicate.fixtures';
+import { ANY_NUMBER, widen } from './predicate.fixtures';
 
 // The samples are typed `unknown`, so no sample's type decides the guard, and
 // labeled by index, since a symbol cannot be converted to a string implicitly.
@@ -35,7 +35,7 @@ describe('isDefined', () => {
 
   it('narrows the value to NonNullable<T> when it returns true', () => {
     // eslint-disable-next-line unicorn/no-null -- null is part of the type under test
-    const value = 'hello' as null | string | undefined;
+    const value = widen<null | string | undefined>('hello');
     assert(isDefined(value));
     expectTypeOf(value).toEqualTypeOf<string>();
   });

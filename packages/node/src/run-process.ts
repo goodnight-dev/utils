@@ -6,6 +6,7 @@ import { format } from 'node:util';
 export interface RunOptions {
   /** Working directory for the child. Defaults to the parent's. */
   readonly cwd?: string;
+
   /**
    * Environment variables for the child, merged onto `process.env` so the child
    * keeps the parent's `PATH` and the rest. A key set to `undefined` removes
@@ -15,6 +16,7 @@ export interface RunOptions {
   readonly env?: Readonly<Record<string, string | undefined>>;
   /** Data to write to the child's stdin, after which stdin is closed. */
   readonly input?: Buffer | string;
+
   /**
    * Milliseconds to wait before killing the child with `SIGKILL` and resolving
    * with `timedOut: true`. Omit for no timeout.
@@ -31,6 +33,7 @@ export interface RunOutcome {
    */
   // eslint-disable-next-line unicorn/no-null -- a child killed by a signal has no exit code, and Node's close event reports null
   readonly code: null | number;
+
   /**
    * The message from a failed spawn (the command was not found, not executable,
    * …). Absent when the child started, whatever exit code it then returned.
@@ -53,7 +56,7 @@ export interface RunOutcome {
  *
  * The child is spawned directly, **without a shell**, so `args` are passed
  * verbatim — no word-splitting, globbing, or injection from values interpolated
- * into them. stdout and stderr are captured as `Buffer`s, byte-exact and
+ * into them. Its stdout and stderr are captured as `Buffer`s, byte-exact and
  * un-decoded, so binary output survives; call `.toString()` on them for text.
  *
  * @param command - The executable to run, resolved against `PATH` by the OS.

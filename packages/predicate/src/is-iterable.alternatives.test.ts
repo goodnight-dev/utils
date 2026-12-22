@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { isIterable } from './is-iterable';
 import {
+  isIterableDirectRead,
   isIterableObjectCoerce,
   isIterableTypeofObject,
 } from './is-iterable.alternatives';
@@ -12,7 +13,7 @@ import { ITERABLE_INPUTS } from './predicate.fixtures';
 // identical output across the whole corpus. This also keeps the checked-in
 // alternatives from silently bit-rotting.
 describe('isIterable alternatives', () => {
-  const correct = { isIterableObjectCoerce };
+  const correct = { isIterableDirectRead, isIterableObjectCoerce };
 
   it.each(Object.entries(correct))(
     '%s matches isIterable across the corpus',

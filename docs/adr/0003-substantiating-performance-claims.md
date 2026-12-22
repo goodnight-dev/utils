@@ -105,10 +105,10 @@ for different candidates, so the snapshotted ratios were skewed.
 `experimental.viteModuleRunner: false` so Node imports the TypeScript
 sources directly, stripping the types itself. This repository's
 relative imports are extensionless, which native resolution rejects,
-so the config also preloads `scripts/bench-resolve-hook.mjs`: a
-resolve hook that retries a relative, extensionless import from a
-`.ts` file with `.ts` appended. Every snapshotted table was
-regenerated under this setup.
+so the config also preloads `scripts/bench-resolve-hook.ts`: a resolve
+hook that retries a relative, extensionless import from a `.ts` file
+with `.ts` appended. Every snapshotted table was regenerated under
+this setup.
 
 Alternatives considered:
 
@@ -143,7 +143,7 @@ side by side with the literal versions, `tokenize` ran 16% slower and
 `camelCase` 6% slower: enough to turn `tokenize`'s 1.08× lead over
 `split(/\s+/)` + filter into a loss.
 
-`scripts/bench-resolve-hook.mjs` therefore gains a load hook that does
+`scripts/bench-resolve-hook.ts` therefore gains a load hook that does
 what tsdown does. In a `.ts` module that imports from `./code-points`,
 it drops the import and writes each value in place of its name. Each
 rewritten module was compared with `main`'s literal source: once

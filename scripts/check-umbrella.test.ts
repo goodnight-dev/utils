@@ -200,4 +200,15 @@ describe('checkUmbrellaVersion', () => {
     writeMinorChangeset('umbrella.md', UTILS);
     await expect(checkUmbrellaVersion(root)).resolves.toBeUndefined();
   });
+
+  it.each([
+    ['no version', { name: UTILS }],
+    [
+      'a dependency without a range',
+      { ...UMBRELLA, dependencies: { [PREDICATE]: true } },
+    ],
+  ])('throws for an umbrella manifest with %s', async (_, manifest) => {
+    write('packages/utils/package.json', JSON.stringify(manifest));
+    await expect(checkUmbrellaVersion(root)).rejects.toThrow(TypeError);
+  });
 });

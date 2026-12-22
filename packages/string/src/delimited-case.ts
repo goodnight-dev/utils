@@ -51,6 +51,12 @@ interface WordStartOptions {
  * @param separator - The single character placed between words.
  * @returns The delimited, lowercased string. An empty string is returned
  * unchanged.
+ *
+ * @example
+ * ```ts
+ * toDelimitedCase('XMLHttpRequest', '_') // => 'xml_http_request'
+ * toDelimitedCase('fooBar baz', '-') // => 'foo-bar-baz'
+ * ```
  */
 export function toDelimitedCase(value: string, separator: string): string {
   const length = value.length;

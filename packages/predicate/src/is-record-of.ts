@@ -14,6 +14,8 @@ import { isRecord } from './is-record';
  * guard, a `true` result narrows `value` to a read-only record of the guard's
  * type, so its values can be read without a cast.
  *
+ * @typeParam T - The type the guard checks each value for.
+ *
  * @example
  * ```ts
  * const isString = (item: unknown): item is string => typeof item === 'string';

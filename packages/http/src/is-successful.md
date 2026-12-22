@@ -73,7 +73,7 @@ as its derivation from the class's first digit
 (`FIRST_SUCCESSFUL = SUCCESSFUL * CODES_PER_CLASS`). tsdown inlines
 them, so the built `dist` compares against literals
 (`status >= 200 && status <= 299`), and `pnpm bench` inlines them the
-same way (`scripts/bench-resolve-hook.mjs`).
+same way (`scripts/bench-resolve-hook.ts`).
 
 ## Alternatives considered
 

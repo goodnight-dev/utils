@@ -42,10 +42,10 @@ export function isSuccessfulFirstDigit(status: number): boolean {
 }
 
 /**
- * `Number.isInteger` in place of `Number.isSafeInteger`. The same answer for
+ * With `Number.isInteger` in place of `Number.isSafeInteger`. The same answer for
  * every number: an integer too large to be safe is outside the class either
- * way. eslint-plugin-unicorn prefers the safe-integer form, so this one carries
- * a disable comment.
+ * way. The unicorn lint rules prefer the safe-integer form, so this one
+ * carries a disable comment.
  */
 export function isSuccessfulIsInteger(status: number): boolean {
   return (

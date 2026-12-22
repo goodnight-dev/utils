@@ -25,6 +25,8 @@ import { runInSequence } from './run-in-sequence';
  * its `return` method, and the promise rejects with that error. An error the
  * source itself throws rejects it too.
  *
+ * @typeParam T - The type of the items.
+ *
  * @example
  * ```ts
  * // Apply migrations one at a time; the first failure stops the rest.

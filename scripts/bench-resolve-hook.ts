@@ -31,6 +31,16 @@
 import { createRequire, registerHooks } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
+/** One import of named numbers, as `CONSTANTS_IMPORT` matches it. */
+interface ConstantsImport {
+  /** The module's file name, without its extension. */
+  readonly moduleName: string;
+  /** The names imported, separated by commas. */
+  readonly names: string;
+  /** The whole import statement, with its line break. */
+  readonly statement: string;
+}
+
 const require = createRequire(import.meta.url);
 
 const RELATIVE = /^\.{1,2}\//v;
@@ -40,24 +50,27 @@ const CONSTANTS_IMPORT =
   /^import \{(?<names>[^\}]*)\} from '\.\/(?<moduleName>code-points|status-classes)';\n/gmv;
 const SCRIPT_EXTENSION = /\.[cm]?[jt]s$/v;
 
-// Vitest imports test files with a cache-busting query (`?vitest=…`), so test
-// the URL's path, not the whole URL.
-const isTypeScriptFile = (url) =>
-  url !== undefined && new URL(url).pathname.endsWith('.ts');
-
 // Drops one import of named numbers from `source` and writes each imported
 // value in place of its name.
-function inlineImport(source, url, match) {
-  const [statement] = match;
-  const { moduleName, names } = match.groups;
-  const values = require(fileURLToPath(new URL(`${moduleName}.ts`, url)));
+function inlineImport(
+  source: string,
+  url: string,
+  imported: ConstantsImport,
+): string {
+  const { moduleName, names, statement } = imported;
+  const values: unknown = require(
+    fileURLToPath(new URL(`${moduleName}.ts`, url)),
+  );
   let inlined = source.replace(statement, '');
   for (const entry of names.split(',')) {
     const name = entry.trim();
     if (name === '') {
       continue;
     }
-    const value = values[name];
+    const value: unknown =
+      typeof values === 'object' && values !== null
+        ? Reflect.get(values, name)
+        : undefined;
     if (typeof value !== 'number') {
       throw new TypeError(
         `${url}: './${moduleName}' export ${name} is not a number, so it cannot be inlined`,
@@ -73,20 +86,64 @@ function inlineImport(source, url, match) {
   return inlined;
 }
 
+// A module resolution error, as the default resolution throws one.
+function isModuleNotFound(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    error.code === 'ERR_MODULE_NOT_FOUND'
+  );
+}
+
+// Vitest imports test files with a cache-busting query (`?vitest=…`), so test
+// the URL's path, not the whole URL.
+function isTypeScriptFile(url: string | undefined): boolean {
+  return url !== undefined && new URL(url).pathname.endsWith('.ts');
+}
+
+// The imports of named numbers in `source`, each with its parts.
+function readConstantsImports(source: string): ConstantsImport[] {
+  const imports: ConstantsImport[] = [];
+  for (const match of source.matchAll(CONSTANTS_IMPORT)) {
+    const [statement] = match;
+    const moduleName = match.groups?.['moduleName'];
+    const names = match.groups?.['names'];
+    if (moduleName === undefined || names === undefined) {
+      throw new TypeError(
+        `An import of named numbers without its parts: ${statement}`,
+      );
+    }
+    imports.push({ moduleName, names, statement });
+  }
+  return imports;
+}
+
+// A module's source as text: Node hands a file over as bytes, which this
+// decodes as `Buffer` does, keeping a byte order mark.
+function readSource(source: unknown): string {
+  if (typeof source === 'string') {
+    return source;
+  }
+  return source instanceof Uint8Array
+    ? new TextDecoder('utf-8', { ignoreBOM: true }).decode(source)
+    : '';
+}
+
 registerHooks({
   load(url, context, nextLoad) {
     const result = nextLoad(url, context);
     if (!isTypeScriptFile(url)) {
       return result;
     }
-    const source = String(result.source);
-    const imports = source.matchAll(CONSTANTS_IMPORT).toArray();
+    const source = readSource(result.source);
+    const imports = readConstantsImports(source);
     if (imports.length === 0) {
       return result;
     }
     let inlined = source;
-    for (const match of imports) {
-      inlined = inlineImport(inlined, url, match);
+    for (const imported of imports) {
+      inlined = inlineImport(inlined, url, imported);
     }
     return { ...result, source: inlined };
   },
@@ -95,7 +152,7 @@ registerHooks({
       return nextResolve(specifier, context);
     } catch (error) {
       if (
-        error?.code === 'ERR_MODULE_NOT_FOUND' &&
+        isModuleNotFound(error) &&
         isTypeScriptFile(context.parentURL) &&
         RELATIVE.test(specifier) &&
         !SCRIPT_EXTENSION.test(specifier)

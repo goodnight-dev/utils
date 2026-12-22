@@ -371,7 +371,7 @@ At release time, `pnpm version-packages` (`changeset version`)
 consumes the accumulated changesets: it bumps each package
 independently, regenerates per-package `CHANGELOG.md` files, and bumps
 internal dependents. `pnpm release` then builds and runs
-`scripts/release-publish.mjs`, which publishes each new version
+`scripts/release-publish.ts`, which publishes each new version
 ([ADR 0002](./docs/adr/0002-oidc-trusted-publishing.md)).
 
 **Why not derive versions from the commit messages?** In a monorepo a

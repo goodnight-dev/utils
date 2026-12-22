@@ -11,6 +11,9 @@
  * type guard, a `true` result narrows `value` to the type of `allowed`'s
  * elements.
  *
+ * @typeParam T - The type of `allowed`: given a literal, a read-only tuple of
+ * its elements' literal types.
+ *
  * @example
  * ```ts
  * const MODES = ['fast', 'safe'] as const;

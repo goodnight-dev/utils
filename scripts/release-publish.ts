@@ -19,20 +19,68 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+/** The fields of a package's manifest this script reads. */
+interface PackageManifest {
+  readonly dependencies?: Readonly<Record<string, string>>;
+  readonly name: string;
+  readonly private?: boolean;
+  readonly version: string;
+}
+
+/** A public workspace package, as this script publishes it. */
+interface WorkspacePackage {
+  /** The packages of the scope it depends on. */
+  readonly deps: readonly string[];
+  /** Its directory under `packages/`. */
+  readonly directory: string;
+  /** Its name. */
+  readonly name: string;
+  /** The version its manifest gives. */
+  readonly version: string;
+}
+
 const PACKAGES_DIR = 'packages';
 const SCOPE = '@goodnight-dev/';
 
-const run = (command, commandArguments, options = {}) =>
+const run = (
+  command: string,
+  commandArguments: readonly string[],
+  options: Readonly<{ stdio?: 'inherit' }> = {},
+): string =>
   execFileSync(command, commandArguments, { encoding: 'utf8', ...options });
 
-const readManifest = (directory) =>
-  JSON.parse(
-    readFileSync(path.join(PACKAGES_DIR, directory, 'package.json'), 'utf8'),
-  );
+const isStringRecord = (
+  value: unknown,
+): value is Readonly<Record<string, string>> =>
+  typeof value === 'object' &&
+  value !== null &&
+  !Array.isArray(value) &&
+  Object.values(value).every((entry: unknown) => typeof entry === 'string');
+
+const isPackageManifest = (value: unknown): value is PackageManifest =>
+  typeof value === 'object' &&
+  value !== null &&
+  'name' in value &&
+  typeof value.name === 'string' &&
+  'version' in value &&
+  typeof value.version === 'string' &&
+  (!('private' in value) || typeof value.private === 'boolean') &&
+  (!('dependencies' in value) || isStringRecord(value.dependencies));
+
+const readManifest = (directory: string): PackageManifest => {
+  const manifestPath = path.join(PACKAGES_DIR, directory, 'package.json');
+  const manifest: unknown = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  if (!isPackageManifest(manifest)) {
+    throw new TypeError(
+      `${manifestPath} is not a package manifest with a name and a version.`,
+    );
+  }
+  return manifest;
+};
 
 // Pull the changelog section for a version (everything under `## <version>` up
 // to the next `## ` heading), to use as GitHub Release notes.
-const changelogNotes = (directory, version) => {
+const changelogNotes = (directory: string, version: string): string => {
   const changelogPath = path.join(PACKAGES_DIR, directory, 'CHANGELOG.md');
   if (!existsSync(changelogPath)) {
     return '';
@@ -44,7 +92,7 @@ const changelogNotes = (directory, version) => {
   }
   let end = lines.length;
   for (let index = start + 1; index < lines.length; index++) {
-    if (lines[index].startsWith('## ')) {
+    if (lines[index]?.startsWith('## ') ?? false) {
       end = index;
       break;
     }
@@ -56,13 +104,13 @@ const changelogNotes = (directory, version) => {
 };
 
 // Collect non-private workspace packages and their internal (@scope) deps.
-const packages = new Map();
+const packages = new Map<string, WorkspacePackage>();
 for (const directory of readdirSync(PACKAGES_DIR)) {
   if (!existsSync(path.join(PACKAGES_DIR, directory, 'package.json'))) {
     continue;
   }
   const manifest = readManifest(directory);
-  if (manifest.private) {
+  if (manifest.private ?? false) {
     continue;
   }
   packages.set(manifest.name, {
@@ -76,29 +124,33 @@ for (const directory of readdirSync(PACKAGES_DIR)) {
 }
 
 // Topological order: a package is published before anything that depends on it.
-const ordered = [];
-const resolved = new Set();
-const visit = (name, stack = new Set()) => {
+const ordered: WorkspacePackage[] = [];
+const resolved = new Set<string>();
+const visit = (
+  workspacePackage: WorkspacePackage,
+  stack: ReadonlySet<string> = new Set(),
+): void => {
+  const { deps, name } = workspacePackage;
   if (resolved.has(name)) {
     return;
   }
   if (stack.has(name)) {
     throw new Error(`Dependency cycle involving ${name}`);
   }
-  stack.add(name);
-  for (const dependency of packages.get(name).deps) {
-    if (packages.has(dependency)) {
-      visit(dependency, stack);
+  for (const dependency of deps) {
+    const dependencyPackage = packages.get(dependency);
+    if (dependencyPackage !== undefined) {
+      visit(dependencyPackage, new Set([...stack, name]));
     }
   }
   resolved.add(name);
-  ordered.push(name);
+  ordered.push(workspacePackage);
 };
-for (const name of packages.keys()) {
-  visit(name);
+for (const workspacePackage of packages.values()) {
+  visit(workspacePackage);
 }
 
-const isPublished = (name, version) => {
+const isPublished = (name: string, version: string): boolean => {
   try {
     run('npm', ['view', `${name}@${version}`, 'version']);
     return true;
@@ -108,10 +160,10 @@ const isPublished = (name, version) => {
 };
 
 const temporaryDirectory = mkdtempSync(path.join(tmpdir(), 'release-'));
-const published = [];
+const published: WorkspacePackage[] = [];
 
-for (const name of ordered) {
-  const { directory, version } = packages.get(name);
+for (const workspacePackage of ordered) {
+  const { name, version } = workspacePackage;
   if (isPublished(name, version)) {
     console.log(`${name}@${version} already on npm — skipping`);
     continue;
@@ -129,7 +181,7 @@ for (const name of ordered) {
     .split('\n')
     .map((line) => line.trim())
     .findLast((line) => line.endsWith('.tgz'));
-  if (!tarball) {
+  if (tarball === undefined) {
     throw new Error(`Could not locate packed tarball for ${name}`);
   }
 
@@ -140,8 +192,18 @@ for (const name of ordered) {
 
   run('git', ['tag', `${name}@${version}`]);
   console.log(`published and tagged ${name}@${version}`);
-  published.push({ directory, name, version });
+  published.push(workspacePackage);
 }
+
+// What a failed command reported: its standard error, or the error's message.
+const describeFailure = (error: unknown): string => {
+  if (!(error instanceof Error)) {
+    return 'an error that is not an Error';
+  }
+  return 'stderr' in error && typeof error.stderr === 'string'
+    ? error.stderr
+    : error.message;
+};
 
 if (published.length === 0) {
   console.log('Nothing to publish.');
@@ -154,6 +216,8 @@ if (published.length === 0) {
   for (const { directory, name, version } of published) {
     const tag = `${name}@${version}`;
     try {
+      // Read inside the `try`, as a failure to read it is no more fatal.
+      const notes = changelogNotes(directory, version);
       run('gh', [
         'release',
         'create',
@@ -161,13 +225,13 @@ if (published.length === 0) {
         '--title',
         tag,
         '--notes',
-        changelogNotes(directory, version) || tag,
+        notes === '' ? tag : notes,
         '--latest=false',
       ]);
       console.log(`created GitHub release ${tag}`);
     } catch (error) {
       console.warn(
-        `WARN: could not create GitHub release ${tag}: ${error.stderr ?? error.message}`,
+        `WARN: could not create GitHub release ${tag}: ${describeFailure(error)}`,
       );
     }
   }

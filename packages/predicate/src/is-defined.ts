@@ -10,6 +10,9 @@
  * `NonNullable<T>`, so `array.filter(isDefined)` turns a `(T | undefined)[]`
  * into a `T[]`.
  *
+ * @typeParam T - The type of the value, which a `true` result rids of
+ * `undefined` and `null`.
+ *
  * @example
  * ```ts
  * isDefined(0) // => true

@@ -14,54 +14,69 @@ const PACKAGES_DIR = path.join(REPO_ROOT, 'packages');
 /** The indentation of the repository's JSON files, as Prettier writes them. */
 const JSON_INDENT = 2;
 
-/** perfectionist's `natural` comparison: natural-orderby in the rule's locale. */
+/** The `natural` comparison of perfectionist: natural-orderby in its locale. */
 const compareNaturally = compare({ locale: 'en-US' });
-
-interface FunctionAnswers {
-  readonly bench: boolean;
-  readonly inputType?: string;
-  readonly name: string;
-  readonly pkg: string;
-}
-
-interface PackageAnswers {
-  readonly addFunction: boolean;
-  readonly bench?: boolean;
-  readonly description: string;
-  readonly inputType?: string;
-  readonly name?: string;
-  readonly pkg: string;
-}
 
 interface PackageManifest {
   readonly dependencies?: Readonly<Record<string, string>>;
   readonly name: string;
 }
 
+interface TypedocConfig {
+  readonly entryPoints: readonly string[];
+}
+
 function addTypedocEntryPoint(packageDirectory: string): string {
   const typedocPath = path.join(REPO_ROOT, 'typedoc.json');
-  const typedoc = JSON.parse(readFileSync(typedocPath, 'utf8')) as {
-    [key: string]: unknown;
-    entryPoints: string[];
-  };
+  const typedoc: unknown = JSON.parse(readFileSync(typedocPath, 'utf8'));
+  if (!isTypedocConfig(typedoc)) {
+    throw new TypeError('typedoc.json has no list of entry points.');
+  }
   const entryPoint = `packages/${packageDirectory}`;
   if (!typedoc.entryPoints.includes(entryPoint)) {
-    typedoc.entryPoints = [...typedoc.entryPoints, entryPoint].toSorted(
+    // The spread keeps the file's other settings, in their order.
+    const entryPoints = [...typedoc.entryPoints, entryPoint].toSorted(
       compareCodeUnits,
     );
     writeFileSync(
       typedocPath,
-      `${JSON.stringify(typedoc, undefined, JSON_INDENT)}\n`,
+      `${JSON.stringify({ ...typedoc, entryPoints }, undefined, JSON_INDENT)}\n`,
     );
   }
 
   return `added ${entryPoint} to TypeDoc's entry points`;
 }
 
+// plop types its case helpers as `Function`. Each is called through
+// `Reflect.apply`, and what it returns is checked, rather than the helper
+// being asserted to a signature.
+function applyCaseHelper(helper: unknown, text: string): string {
+  if (typeof helper !== 'function') {
+    throw new TypeError('plop returned a case helper that is not a function.');
+  }
+  const result: unknown = Reflect.apply(helper, undefined, [text]);
+  if (typeof result !== 'string') {
+    throw new TypeError(`plop's case helper returned no text for ${text}.`);
+  }
+  return result;
+}
+
 // The order `Array#sort` gives strings by default, by UTF-16 code unit,
 // spelled out as a comparison.
 function compareCodeUnits(a: string, b: string): number {
   return Number(a > b) - Number(a < b);
+}
+
+// Whether the answer to `name` is yes, after checking that it is a yes or a no.
+function didAnswerYes(
+  answers: Readonly<Record<string, unknown>> | undefined,
+  name: string,
+): boolean {
+  const answer = answers?.[name];
+  if (typeof answer !== 'boolean') {
+    throw new TypeError(`The answer to ${name} is not a yes or a no.`);
+  }
+  return answer;
 }
 
 function discoverLeafPackages(): { name: string; value: string }[] {
@@ -73,12 +88,9 @@ function discoverLeafPackages(): { name: string; value: string }[] {
     )
     .map((directory) => ({
       directory,
-      manifest: JSON.parse(
-        readFileSync(
-          path.join(PACKAGES_DIR, directory, 'package.json'),
-          'utf8',
-        ),
-      ) as PackageManifest,
+      manifest: readPackageManifest(
+        path.join(PACKAGES_DIR, directory, 'package.json'),
+      ),
     }))
     .filter(
       ({ manifest }) => Object.keys(manifest.dependencies ?? {}).length === 0,
@@ -148,6 +160,37 @@ function insertExportLine(indexPath: string, newLine: string): void {
   }
 }
 
+function isPackageManifest(value: unknown): value is PackageManifest {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'name' in value &&
+    typeof value.name === 'string' &&
+    (!('dependencies' in value) || isStringRecord(value.dependencies))
+  );
+}
+
+function isStringRecord(
+  value: unknown,
+): value is Readonly<Record<string, string>> {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.values(value).every((entry: unknown) => typeof entry === 'string')
+  );
+}
+
+function isTypedocConfig(value: unknown): value is TypedocConfig {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'entryPoints' in value &&
+    Array.isArray(value.entryPoints) &&
+    value.entryPoints.every((entry: unknown) => typeof entry === 'string')
+  );
+}
+
 function packageFileActions(): ActionType[] {
   const directory = `packages/{{dashCase pkg}}`;
   const add = packageTemplateAction;
@@ -171,6 +214,28 @@ function packageTemplateAction(file: string, target: string): AddActionConfig {
     templateFile: path.join(REPO_ROOT, 'templates', 'package', file),
     type: 'add',
   };
+}
+
+function readPackageManifest(manifestPath: string): PackageManifest {
+  const manifest: unknown = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  if (!isPackageManifest(manifest)) {
+    throw new TypeError(
+      `${manifestPath} is not a package manifest with a name.`,
+    );
+  }
+  return manifest;
+}
+
+// Reads a text answer, and checks that it is one.
+function readText(
+  answers: Readonly<Record<string, unknown>> | undefined,
+  name: string,
+): string {
+  const answer = answers?.[name];
+  if (typeof answer !== 'string') {
+    throw new TypeError(`The answer to ${name} is not text.`);
+  }
+  return answer;
 }
 
 function resolveTemplate(packageDirectory: string, file: string): string {
@@ -221,28 +286,40 @@ function splitStatements(source: string): string[] {
 // leaves `packages/utils/` alone; docs/recipes/adding-a-package.md says how to
 // wire a package in later.
 const addToTypedoc: CustomActionFunction = (answers) =>
-  addTypedocEntryPoint((answers as PackageAnswers).pkg);
+  addTypedocEntryPoint(readText(answers, 'pkg'));
 
-// inquirer types `when` with its loose Answers map (Record<string, any>),
-// which is not assignable to our answer interfaces — so these predicates take
-// the loose map and narrow it.
+// inquirer passes the answers to `when`, `default`, and the actions as a map
+// of `any`. Each answer is read with `didAnswerYes` or `readText`, which check
+// its type, rather than the map being asserted to a shape the prompts may not
+// have given.
 const isTypedPackage = (answers: Readonly<Record<string, unknown>>): boolean =>
-  doesSourceTemplateUseInputType((answers as unknown as FunctionAnswers).pkg);
+  doesSourceTemplateUseInputType(readText(answers, 'pkg'));
 const isAddingFunction = (
   answers: Readonly<Record<string, unknown>>,
-): boolean => (answers as unknown as PackageAnswers).addFunction;
+): boolean => didAnswerYes(answers, 'addFunction');
 
+/**
+ * Registers the repo's two generators with plop: `function`, which adds a
+ * function to a leaf package, and `package`, which scaffolds a leaf package.
+ *
+ * @param plop - The plop API the generators are registered with.
+ */
 export default function registerGenerators(plop: NodePlopAPI): void {
-  const dashCase = plop.getHelper('dashCase') as (text: string) => string;
-  const properCase = plop.getHelper('properCase') as (text: string) => string;
+  const dashCaseHelper = plop.getHelper('dashCase');
+  const properCaseHelper = plop.getHelper('properCase');
+  const dashCase = (text: string): string =>
+    applyCaseHelper(dashCaseHelper, text);
+  const properCase = (text: string): string =>
+    applyCaseHelper(properCaseHelper, text);
 
   const addBarrel: CustomActionFunction = (answers) => {
-    const { name, pkg } = answers as FunctionAnswers;
+    const name = readText(answers, 'name');
+    const packageDirectory = readText(answers, 'pkg');
     insertExportLine(
-      path.join(PACKAGES_DIR, pkg, 'src', 'index.ts'),
+      path.join(PACKAGES_DIR, packageDirectory, 'src', 'index.ts'),
       `export { ${name} } from './${dashCase(name)}';`,
     );
-    return `wired '${name}' into packages/${pkg}/src/index.ts`;
+    return `wired '${name}' into packages/${packageDirectory}/src/index.ts`;
   };
 
   const functionNamePrompt = {
@@ -270,10 +347,12 @@ export default function registerGenerators(plop: NodePlopAPI): void {
   };
 
   plop.setGenerator('function', {
-    actions: (data) => {
-      const { bench, pkg } = data as FunctionAnswers;
-      return [...functionFileActions(pkg, { bench }), addBarrel];
-    },
+    actions: (data) => [
+      ...functionFileActions(readText(data, 'pkg'), {
+        bench: didAnswerYes(data, 'bench'),
+      }),
+      addBarrel,
+    ],
     description: 'Add a utility function to an existing leaf package',
     prompts: [
       {
@@ -290,12 +369,12 @@ export default function registerGenerators(plop: NodePlopAPI): void {
 
   plop.setGenerator('package', {
     actions: (data) => {
-      const answers = data as PackageAnswers;
       const actions: ActionType[] = [...packageFileActions(), addToTypedoc];
-      if (answers.addFunction) {
+      if (didAnswerYes(data, 'addFunction')) {
+        // The bench prompt is asked whenever a function is added.
         actions.push(
-          ...functionFileActions(answers.pkg, {
-            bench: answers.bench ?? false,
+          ...functionFileActions(readText(data, 'pkg'), {
+            bench: didAnswerYes(data, 'bench'),
           }),
           addBarrel,
         );
@@ -321,8 +400,8 @@ export default function registerGenerators(plop: NodePlopAPI): void {
         },
       },
       {
-        default: (answers: PackageAnswers) =>
-          `${properCase(answers.pkg)} utilities — part of the @goodnight-dev utility suite.`,
+        default: (answers: Readonly<Record<string, unknown>>) =>
+          `${properCase(readText(answers, 'pkg'))} utilities — part of the @goodnight-dev utility suite.`,
         message: 'package.json description:',
         name: 'description',
         type: 'input',

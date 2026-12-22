@@ -38,12 +38,12 @@ synchronous iterable is `false`, though the loop accepts it through
 tell the two kinds apart. And a `Symbol.asyncIterator` that is not a
 function is `false`, where the loop throws a `TypeError`.
 
-**No type assertion.** `isIterable` reads its symbol through `as`.
-This guard passes the value through two annotated locals instead:
-`object`, which an object, a function, and a wrapper all are, and then
-an interface whose one member is optional, which TypeScript lets any
-`object` take. The JavaScript is the same as with an assertion; the
-difference is that nothing the checker cannot prove is asserted.
+**No type assertion.** The guard passes the value through two
+annotated locals: `object`, which an object, a function, and a wrapper
+all are, and then an interface whose one member is optional, which
+TypeScript lets any `object` take. The JavaScript is the same as with
+an assertion; the difference is that nothing the checker cannot prove
+is asserted.
 
 **A primitive is read through its wrapper.** For a string, a number, a
 boolean, a symbol, or a bigint, the member is read off
@@ -125,7 +125,7 @@ iterable, and `for await` drives it, but `typeof` calls it a
 `'function'`. The parity test shows the divergence. Kept as the
 cautionary example, never a candidate.
 
-### 5. A type assertion on the read, as `isIterable` has
+### 5. A type assertion on the read
 
 ```ts
 return (
