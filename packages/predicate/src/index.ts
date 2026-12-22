@@ -4,5 +4,7 @@ export { isAsciiString } from './is-ascii-string';
 export { isAsyncIterable } from './is-async-iterable';
 export { isDefined } from './is-defined';
 export { isIterable } from './is-iterable';
+export { isKeyOf } from './is-key-of';
+export { isOneOf } from './is-one-of';
 export { isRecord } from './is-record';
 export { isRecordOf } from './is-record-of';

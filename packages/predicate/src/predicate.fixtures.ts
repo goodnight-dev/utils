@@ -247,3 +247,70 @@ export const RECORD_OF_INPUTS: readonly unknown[] = [
   null, // not a record
   undefined, // not a record
 ];
+
+// The allowed list the `isOneOf` corpus is checked against: a few literals, as
+// a call usually passes, with `0` and `NaN`, where `includes` parts from `===`
+// (`NaN` matches `NaN`) and from `Object.is` (`-0` matches `0`).
+export const ONE_OF_ALLOWED: readonly unknown[] = [
+  'fast',
+  'safe',
+  ANY_NUMBER,
+  0,
+  NaN,
+];
+
+// A long allowed list, for the benchmark of a check that builds a `Set`.
+export const LONG_ONE_OF_ALLOWED: readonly unknown[] = LONG_STRINGS;
+
+// Mixed-type corpus for `isOneOf` against `ONE_OF_ALLOWED`. The allowed values
+// themselves; `-0` and `NaN`, which a check built on `Object.is` or on
+// `indexOf` gets wrong; then values that are not allowed: other strings, an
+// array that holds an allowed value, a symbol, and other primitives.
+export const ONE_OF_INPUTS: readonly unknown[] = [
+  'fast', // allowed
+  'safe', // allowed
+  ANY_NUMBER, // allowed
+  0, // allowed
+  -0, // allowed, as `0`
+  NaN, // allowed, as `NaN`
+  'slow', // not allowed
+  '', // not allowed
+  'item 999', // not allowed here; the last of the long list
+  1, // not allowed
+  ['fast'], // array — not allowed
+  Symbol('fast'), // symbol — not allowed
+  true, // not allowed
+  // eslint-disable-next-line unicorn/no-null -- null is one of the corpus inputs
+  null, // not allowed
+  undefined, // not allowed
+];
+
+// The object the `isKeyOf` corpus is checked against: two named keys, a
+// numeric key, and a key that is not enumerable, which `Object.keys` leaves out
+// though the object has it.
+export const KEY_OF_OBJECT: Readonly<Record<string, number>> =
+  Object.defineProperty({ 1: 1, daily: 10, weekly: ANY_NUMBER }, 'hidden', {
+    enumerable: false,
+    value: 0,
+  });
+
+// Mixed-type corpus for `isKeyOf` against `KEY_OF_OBJECT`. Its own keys, the
+// numeric one as a string and the one that is not enumerable among them; then
+// names the object only inherits, which the `in` operator accepts; then names
+// it does not have, a number, a symbol, and other values.
+export const KEY_OF_INPUTS: readonly unknown[] = [
+  'daily', // own key
+  'weekly', // own key
+  '1', // own numeric key, as a string
+  'hidden', // own key, not enumerable
+  'toString', // inherited — not its own
+  'constructor', // inherited — not its own
+  '__proto__', // inherited accessor — not its own
+  'monthly', // not a key
+  '', // not a key
+  1, // a number — only a string passes
+  Symbol('daily'), // a symbol — only a string passes
+  // eslint-disable-next-line unicorn/no-null -- null is one of the corpus inputs
+  null, // not a key
+  undefined, // not a key
+];
