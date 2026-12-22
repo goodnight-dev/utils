@@ -76,6 +76,47 @@ export const ITERABLE_INPUTS: readonly unknown[] = [
   undefined, // not iterable
 ];
 
+// Mixed-type corpus for `isAsyncIterable`, which takes `unknown`. Async
+// iterables of each shape: an async generator object, a custom async iterable,
+// an object that inherits the method, and a function that carries it, which is
+// where an object-type guard goes wrong. Then what is not async iterable: the
+// synchronous iterables a `for await` loop also accepts (through
+// `Symbol.iterator`), a `Symbol.asyncIterator` that is not a function, other
+// objects, and primitives, where `Object(value)` pays for a wrapper.
+export const ASYNC_ITERABLE_INPUTS: readonly unknown[] = [
+  (async function* () {
+    /* no-op */
+  })(), // async generator object — async iterable
+  {
+    async *[Symbol.asyncIterator](): AsyncGenerator<never, void, unknown> {
+      /* no-op */
+    },
+  }, // custom async iterable
+  Object.create({
+    async *[Symbol.asyncIterator](): AsyncGenerator<never, void, unknown> {
+      /* no-op */
+    },
+  }), // inherits the method — async iterable
+  Object.assign((): undefined => undefined, {
+    async *[Symbol.asyncIterator](): AsyncGenerator<never, void, unknown> {
+      /* no-op */
+    },
+  }), // function that carries the method — async iterable
+  [0, 1], // array — iterable, not async iterable
+  'hello', // string — iterable, not async iterable
+  new Set([0, 1]), // Set — iterable, not async iterable
+  (function* () {
+    /* no-op */
+  })(), // generator object — iterable, not async iterable
+  { [Symbol.asyncIterator]: ANY_NUMBER }, // a member that is not a function
+  {}, // plain object — not async iterable
+  ANY_NUMBER, // number — not async iterable
+  true, // boolean — not async iterable
+  // eslint-disable-next-line unicorn/no-null -- null is one of the corpus inputs
+  null, // not async iterable
+  undefined, // not async iterable
+];
+
 // Mixed-type corpus for `isRecord`, which takes `unknown` rather than a string.
 // It deliberately spans record and non-record values of both object and
 // primitive types. The discriminating inputs are the built-in exotics and the

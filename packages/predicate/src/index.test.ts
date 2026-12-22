@@ -6,7 +6,13 @@ describe('package entry point', () => {
   it('exports exactly the documented public surface', () => {
     expect(
       Object.keys(api).toSorted((a, b) => a.localeCompare(b)),
-    ).toStrictEqual(['isAsciiString', 'isDefined', 'isIterable', 'isRecord']);
+    ).toStrictEqual([
+      'isAsciiString',
+      'isAsyncIterable',
+      'isDefined',
+      'isIterable',
+      'isRecord',
+    ]);
   });
 
   it('exports each member as a function', () => {
