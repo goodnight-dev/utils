@@ -64,9 +64,9 @@ const VITEST_RULES = Object.fromEntries(
 
 // The jsdoc rules that ask a doc comment for each part of what it documents:
 // an example, the parameters, what it rejects with, the return value, the
-// exceptions, the type parameters, and what it yields. They hold for the shipped modules, whose doc
-// comments TypeDoc renders, and are off for every other file, which it never
-// renders.
+// exceptions, the type parameters, and what it yields. They hold for the
+// shipped modules, whose doc comments TypeDoc renders, and are off for every
+// other file, which it never renders.
 const JSDOC_REQUIREMENTS_OFF = {
   'jsdoc/require-example': 'off',
   'jsdoc/require-param': 'off',
@@ -812,7 +812,31 @@ export default tseslint.config(
       ...jsdoc.configs['flat/all-typescript-error'].rules,
       'jsdoc/convert-to-jsdoc-comments': 'off',
       'jsdoc/require-file-overview': 'off',
-      'jsdoc/require-jsdoc': ['error', { publicOnly: true }],
+      // A doc comment on every export, where the rule's default asks one of a
+      // function declaration alone: arrow functions, classes, function
+      // expressions, methods, enums, interfaces, type aliases, and variables
+      // too. A class expression is left out: it is a value, such as the
+      // anonymous class a corpus instantiates, not an export of its own.
+      'jsdoc/require-jsdoc': [
+        'error',
+        {
+          contexts: [
+            'TSEnumDeclaration',
+            'TSInterfaceDeclaration',
+            'TSTypeAliasDeclaration',
+            'VariableDeclaration',
+          ],
+          publicOnly: true,
+          require: {
+            ArrowFunctionExpression: true,
+            ClassDeclaration: true,
+            ClassExpression: false,
+            FunctionDeclaration: true,
+            FunctionExpression: true,
+            MethodDefinition: true,
+          },
+        },
+      ],
       'jsdoc/sort-tags': ['error', { reportIntraTagGroupSpacing: false }],
       'jsdoc/tag-lines': ['error', 'any', { startLines: 1 }],
     },

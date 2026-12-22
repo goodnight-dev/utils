@@ -24,6 +24,13 @@ export const EM_SPACE = '\u{2003}';
 /** U+3000 IDEOGRAPHIC SPACE. */
 export const IDEOGRAPHIC_SPACE = '\u{3000}';
 
+/**
+ * The package's corpus, shaped for case conversion: words split by spaces,
+ * separators, and case changes, with acronyms, digits, non-ASCII and astral
+ * letters, and a long string for throughput. The parity tests and benchmarks
+ * of `camelCase`, `capitalize`, `kebabCase`, and `snakeCase` run over it, and
+ * so do the ones `pnpm new` generates for a function added to this package.
+ */
 export const STRING_INPUTS: readonly string[] = [
   '',
   'hello world',
@@ -52,10 +59,12 @@ export const STRING_INPUTS: readonly string[] = [
   `${'lorem ipsum dolor sit amet '.repeat(LONG_CASE_INPUT_REPEATS)}consecteturAdipiscing-elit`,
 ];
 
-// Whitespace- and separator-shaped inputs for `tokenize`. The STRING_INPUTS
-// corpus above is case-conversion-shaped and exercises few of the whitespace
-// edges (tabs, blank lines, Unicode spaces) that tokenize turns on, so it gets
-// its own corpus per the one-corpus-per-shape rule.
+/**
+ * Whitespace- and separator-shaped inputs for `tokenize`. The `STRING_INPUTS`
+ * corpus above is case-conversion-shaped and exercises few of the whitespace
+ * edges (tabs, blank lines, Unicode spaces) that `tokenize` turns on, so it
+ * gets its own corpus per the one-corpus-per-shape rule.
+ */
 export const TOKENIZE_INPUTS: readonly string[] = [
   '',
   ' '.repeat(WHITESPACE_ONLY_LENGTH),
