@@ -51,6 +51,16 @@ const NAMING_CONVENTION = [
   },
 ];
 
+// Every rule of @vitest/eslint-plugin that is not deprecated, at `error`, read
+// from the plugin, so a rule that an update adds is on from that update's
+// first run. The test block below turns off by name the ones that do not fit,
+// each with its reason.
+const VITEST_RULES = Object.fromEntries(
+  Object.entries(vitest.rules)
+    .filter(([, rule]) => !rule.meta?.deprecated)
+    .map(([name]) => [`vitest/${name}`, 'error']),
+);
+
 export default tseslint.config(
   {
     ignores: [
@@ -669,38 +679,23 @@ export default tseslint.config(
     },
   },
   {
-    extends: [vitest.configs.recommended],
     // The test suites. Benchmarks (`*.bench.ts`) are not tests: they call
-    // Vitest's `test` for its `bench` fixture and assert nothing.
-    //
-    // Every rule of @vitest/eslint-plugin, the ones beyond `recommended`
-    // listed here by name, so a rule that an update adds is weighed then. Left
-    // out: the padding rules, which set blank lines, as Prettier does;
-    // `no-restricted-matchers` and `no-restricted-vi-methods`, which restrict
-    // only what a list names; `no-done-callback`, which is deprecated; and the
-    // rules that contradict one that runs: `no-importing-vitest-globals`
-    // (`prefer-importing-vitest-globals`), `prefer-to-be-truthy` and
-    // `prefer-to-be-falsy` (`prefer-strict-boolean-matchers`),
-    // `prefer-called-once` (`prefer-called-times`), `no-hooks`
-    // (`require-hook`), and `prefer-describe-function-title` (`valid-title`,
-    // which takes a string title here). `require-test-timeout` is off, as in
-    // the plugin's own `all` config: Vitest's default timeout applies to every
-    // test. `prefer-expect-assertions` is off: it would have every test state
-    // how many assertions it makes, where `expect-expect` checks that each
-    // makes one.
+    // Vitest's `test` for its `bench` fixture and assert nothing. Every rule of
+    // the plugin runs (`VITEST_RULES`); below, the ones that are off say why,
+    // and the rest set the options the tests need.
     files: ['**/*.test.ts'],
+    plugins: { vitest },
     rules: {
+      ...VITEST_RULES,
       // `.each`, the form the suites use, for `describe`, `it`, and the rest.
       'vitest/consistent-each-for': [
         'error',
         { describe: 'each', it: 'each', suite: 'each', test: 'each' },
       ],
-      'vitest/consistent-test-filename': 'error',
       'vitest/consistent-test-it': [
         'error',
         { fn: 'it', withinDescribe: 'it' },
       ],
-      'vitest/consistent-vitest-vi': 'error',
       // Every test asserts something. `expectTypeOf` counts: each package's
       // tsconfig includes its tests, so `pnpm typecheck` fails a type-level
       // assertion that does not hold.
@@ -708,61 +703,43 @@ export default tseslint.config(
         'error',
         { assertFunctionNames: ['assert', 'expect', 'expectTypeOf'] },
       ],
-      'vitest/hoisted-apis-on-top': 'error',
-      'vitest/max-expects': 'error',
-      'vitest/max-nested-describe': 'error',
-      'vitest/no-alias-methods': 'error',
-      'vitest/no-conditional-in-test': 'error',
-      'vitest/no-conditional-tests': 'error',
-      // A skipped test passes as quietly as a working one.
-      'vitest/no-disabled-tests': 'error',
-      'vitest/no-duplicate-hooks': 'error',
       // A focused test quietly skips every other test in its file. Without the
       // autofix, the commit hook fails on a `.only` instead of deleting it.
       'vitest/no-focused-tests': ['error', { fixable: false }],
-      'vitest/no-large-snapshots': 'error',
-      'vitest/no-test-prefixes': 'error',
-      'vitest/no-test-return-statement': 'error',
-      'vitest/prefer-called-times': 'error',
-      'vitest/prefer-called-with': 'error',
-      'vitest/prefer-comparison-matcher': 'error',
-      'vitest/prefer-each': 'error',
-      'vitest/prefer-equality-matcher': 'error',
-      'vitest/prefer-expect-resolves': 'error',
-      'vitest/prefer-expect-type-of': 'error',
-      'vitest/prefer-hooks-in-order': 'error',
-      'vitest/prefer-hooks-on-top': 'error',
-      'vitest/prefer-import-in-mock': 'error',
-      'vitest/prefer-importing-vitest-globals': 'error',
+      // The tests reset stubs and timers in hooks, where `require-hook`, which
+      // runs, puts setup code.
+      'vitest/no-hooks': 'off',
+      // The tests import from `vitest`, as `prefer-importing-vitest-globals`,
+      // which runs, asks.
+      'vitest/no-importing-vitest-globals': 'off',
+      // These two check nothing without a list of what to restrict.
+      'vitest/no-restricted-matchers': 'off',
+      'vitest/no-restricted-vi-methods': 'off',
+      // Style that rewrites tests without catching a wrong assertion.
+      'vitest/padding-around-all': 'off',
+      'vitest/padding-around-expect-groups': 'off',
+      // The tests write `toHaveBeenCalledTimes(1)`, as `prefer-called-times`,
+      // which runs, asks.
+      'vitest/prefer-called-once': 'off',
+      // Style that rewrites tests without catching a wrong assertion.
+      'vitest/prefer-describe-function-title': 'off',
+      // It asks each test for what the config sets once.
+      'vitest/prefer-expect-assertions': 'off',
       // A top-level `describe` names its subject as the code does, a
       // PascalCase table such as `HttpStatus` included.
       'vitest/prefer-lowercase-title': [
         'error',
         { ignoreTopLevelDescribe: true },
       ],
-      'vitest/prefer-mock-promise-shorthand': 'error',
-      'vitest/prefer-mock-return-shorthand': 'error',
-      'vitest/prefer-snapshot-hint': 'error',
-      'vitest/prefer-spy-on': 'error',
-      'vitest/prefer-strict-boolean-matchers': 'error',
-      'vitest/prefer-strict-equal': 'error',
-      'vitest/prefer-to-be': 'error',
-      'vitest/prefer-to-be-object': 'error',
-      'vitest/prefer-to-contain': 'error',
-      'vitest/prefer-to-have-been-called-times': 'error',
-      'vitest/prefer-to-have-length': 'error',
-      'vitest/prefer-todo': 'error',
-      'vitest/prefer-vi-mocked': 'error',
-      'vitest/require-awaited-expect-poll': 'error',
-      'vitest/require-hook': 'error',
-      'vitest/require-mock-type-parameters': 'error',
-      'vitest/require-to-throw-message': 'error',
-      'vitest/require-top-level-describe': 'error',
-      'vitest/unbound-method': 'error',
+      // `prefer-strict-boolean-matchers`, which runs, is stricter than these
+      // two.
+      'vitest/prefer-to-be-falsy': 'off',
+      'vitest/prefer-to-be-truthy': 'off',
+      // It asks each test for what the config sets once.
+      'vitest/require-test-timeout': 'off',
       // Allows the second argument of `expect(value, message)`, which names
       // the failing input when one assertion runs over a whole corpus.
       'vitest/valid-expect': ['error', { maxArgs: 2 }],
-      'vitest/warn-todo': 'error',
     },
   },
   prettier,
@@ -785,6 +762,21 @@ export default tseslint.config(
           tags: ['outdent', 'dedent', 'sql', 'styled'],
         },
       ],
+    },
+  },
+  {
+    // After `eslint-config-prettier`, which turns off all eight of Vitest's
+    // padding rules. These six ask only for a blank line between two
+    // statements, never at the start or end of a block, so Prettier's layout
+    // never contradicts them.
+    files: ['**/*.test.ts'],
+    rules: {
+      'vitest/padding-around-after-all-blocks': 'error',
+      'vitest/padding-around-after-each-blocks': 'error',
+      'vitest/padding-around-before-all-blocks': 'error',
+      'vitest/padding-around-before-each-blocks': 'error',
+      'vitest/padding-around-describe-blocks': 'error',
+      'vitest/padding-around-test-blocks': 'error',
     },
   },
 );
