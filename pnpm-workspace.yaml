@@ -32,7 +32,6 @@ overrides:
 # package.json refers to it with `catalog:`. In strict mode, `pnpm add` writes a
 # new dependency's range here and refuses a version outside the catalog's range.
 catalogMode: strict
-
 catalog:
   '@arethetypeswrong/cli': ^0.18.6
   '@changesets/cli': ^3.2.0

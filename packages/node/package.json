@@ -14,19 +14,19 @@
     "esm",
     "tree-shakable"
   ],
-  "license": "MIT",
-  "author": "Ian Goodnight",
   "homepage": "https://github.com/goodnight-dev/utils/tree/main/packages/node#readme",
+  "bugs": {
+    "url": "https://github.com/goodnight-dev/utils/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/goodnight-dev/utils.git",
     "directory": "packages/node"
   },
-  "bugs": {
-    "url": "https://github.com/goodnight-dev/utils/issues"
-  },
-  "type": "module",
+  "license": "MIT",
+  "author": "Ian Goodnight",
   "sideEffects": false,
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.mts",
@@ -37,12 +37,6 @@
   "files": [
     "dist"
   ],
-  "engines": {
-    "node": ">=24"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
     "build": "tsdown"
   },
@@ -50,5 +44,11 @@
     "@types/node": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

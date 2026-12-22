@@ -1,24 +1,25 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
-    /* Language & environment */
-    /* ES2024 lets a regular expression take the `v` flag, which TypeScript
-       rejects below it (error TS1501). It changes no output: tsc emits
-       nothing, tsdown takes its target from `engines.node`, and `lib` keeps
-       the types at ES2023. */
+    // Language & environment
+
+    // ES2024 lets a regular expression take the `v` flag, which TypeScript
+    // rejects below it (error TS1501). It changes no output: tsc emits
+    // nothing, tsdown takes its target from `engines.node`, and `lib` keeps
+    // the types at ES2023.
     "target": "ES2024",
     "lib": ["ES2023"],
-    /* TypeScript's own lib files, never a `@typescript/lib-*` package in
-       node_modules that would stand in for them. TypeScript 6 already
-       defaults to this; stating it keeps it from changing with the default. */
+    // TypeScript's own lib files, never a `@typescript/lib-*` package in
+    // node_modules that would stand in for them. TypeScript 6 already
+    // defaults to this; stating it keeps it from changing with the default.
     "libReplacement": false,
     "module": "preserve",
     "moduleDetection": "force",
 
-    /* Emit is handled by tsdown — tsc is used for type-checking only. */
+    // Emit is handled by tsdown — tsc is used for type-checking only.
     "noEmit": true,
 
-    /* Strictness — the whole point of this package. */
+    // Strictness — the whole point of this package.
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
@@ -33,14 +34,14 @@
     "allowUnusedLabels": false,
     "noUncheckedSideEffectImports": true,
 
-    /* Modern ESM hygiene. */
+    // Modern ESM hygiene.
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "erasableSyntaxOnly": true,
 
-    /* Every export spells out its own type, so declarations can be emitted file
-       by file without type inference (and the public API never widens by
-       accident). `declaration` is required by the flag; nothing is emitted. */
+    // Every export spells out its own type, so declarations can be emitted file
+    // by file without type inference (and the public API never widens by
+    // accident). `declaration` is required by the flag; nothing is emitted.
     "isolatedDeclarations": true,
     "declaration": true,
     "forceConsistentCasingInFileNames": true,

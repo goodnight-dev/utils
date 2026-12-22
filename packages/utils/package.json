@@ -8,24 +8,25 @@
     "esm",
     "tree-shakable"
   ],
-  "license": "MIT",
-  "author": "Ian Goodnight",
   "homepage": "https://github.com/goodnight-dev/utils#readme",
+  "bugs": {
+    "url": "https://github.com/goodnight-dev/utils/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/goodnight-dev/utils.git",
     "directory": "packages/utils"
   },
-  "bugs": {
-    "url": "https://github.com/goodnight-dev/utils/issues"
-  },
-  "type": "module",
+  "license": "MIT",
+  "author": "Ian Goodnight",
   "sideEffects": false,
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
     },
+    "./package.json": "./package.json",
     "./predicate": {
       "types": "./dist/predicate.d.mts",
       "import": "./dist/predicate.mjs"
@@ -33,18 +34,11 @@
     "./string": {
       "types": "./dist/string.d.mts",
       "import": "./dist/string.mjs"
-    },
-    "./package.json": "./package.json"
+    }
   },
   "files": [
     "dist"
   ],
-  "engines": {
-    "node": ">=24"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
     "build": "tsdown"
   },
@@ -55,5 +49,11 @@
   "devDependencies": {
     "tsdown": "catalog:",
     "typescript": "catalog:"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -1,3 +1,5 @@
+<!-- eslint-disable-line unicorn/name-replacements -- named for fingerprintDirSync, which keeps Node's dir abbreviation (readdirSync, mkdirSync) -->
+
 # `fingerprintDirSync`
 
 > A stable, order-independent fingerprint (hex digest) of a directory
