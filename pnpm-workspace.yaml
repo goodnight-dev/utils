@@ -20,3 +20,10 @@ trustPolicy: no-downgrade
 minimumReleaseAge: 4320
 minimumReleaseAgeStrict: true
 minimumReleaseAgeIgnoreMissingTime: false
+
+# @eslint/markdown reaches katex through micromark-extension-math, which asks
+# for ^0.16.0, and every release in that range has GHSA-238p-pmpm-9mq7, fixed
+# in 0.18.2. The override puts 0.18.2 in place of an affected release; remove
+# it once the extension asks for 0.18.2 or later.
+overrides:
+  katex@>=0.11.0 <0.18.2: 0.18.2
