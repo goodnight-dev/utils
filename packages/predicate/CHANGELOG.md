@@ -1,5 +1,23 @@
 # @goodnight-dev/predicate
 
+## 0.9.0
+
+### Minor Changes
+
+- 1116a10: Add `isArrayOf` and `isRecordOf`, type guards for an array whose every
+  element, and a record whose every value, passes a type guard of the
+  caller's. `isArrayOf` checks every index, holes included, so a sparse
+  array fails where a check built on `every` would pass it. `isRecordOf`
+  builds on `isRecord`, so a `Map`, a `Date`, or an object with any
+  other prototype fails whatever it holds. A `true` result narrows the
+  value to a read-only array or record of the guard's type.
+- 592aeaa: Add `isAsyncIterable`, a type guard that tests whether a value has a
+  `Symbol.asyncIterator` method, the method a `for await` loop looks for
+  first. Async generator objects pass; arrays, strings, and other
+  synchronous iterables, `null`, and `undefined` do not. A `true` result
+  narrows the value to `AsyncIterable<unknown>`, and a union of
+  iterables to its async member.
+
 ## 0.8.1
 
 ### Patch Changes
