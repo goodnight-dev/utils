@@ -18,6 +18,8 @@ const LOREM_REPEATS = 8;
  * The corpus a function that `pnpm new` adds to this package is checked and
  * benchmarked against until it has one of its own: the generated parity test
  * and benchmark import it by name. `ASCII_INPUTS` builds on it.
+ *
+ * @public
  */
 export const PREDICATE_INPUTS: readonly string[] = [
   '',

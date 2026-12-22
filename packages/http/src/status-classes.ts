@@ -6,26 +6,26 @@
 // Repo-only, like `code-points.ts` in the string package: never re-exported
 // from the barrel. tsdown inlines every import from this module, so the shipped
 // predicates compare against literals, and `pnpm bench` inlines them the same
-// way (scripts/bench-resolve-hook.ts). Keep it to `export const` numbers. See
-// docs/adr/0004-named-constants.md.
+// way (scripts/bench-resolve-hook.ts). Keep it to `const` numbers, exported
+// where another module imports them. See docs/adr/0004-named-constants.md.
 
 /** How many codes a class spans: the class is the code's hundreds digit. */
 export const CODES_PER_CLASS = 100;
 
 /** The first digit of a 1xx (Informational) status code. */
-export const INFORMATIONAL = 1;
+const INFORMATIONAL = 1;
 
 /** The first digit of a 2xx (Successful) status code. */
 export const SUCCESSFUL = 2;
 
 /** The first digit of a 3xx (Redirection) status code. */
-export const REDIRECTION = 3;
+const REDIRECTION = 3;
 
 /** The first digit of a 4xx (Client Error) status code. */
-export const CLIENT_ERROR = 4;
+const CLIENT_ERROR = 4;
 
 /** The first digit of a 5xx (Server Error) status code. */
-export const SERVER_ERROR = 5;
+const SERVER_ERROR = 5;
 
 /** The first 1xx (Informational) code, 100. */
 export const FIRST_INFORMATIONAL: number = INFORMATIONAL * CODES_PER_CLASS;

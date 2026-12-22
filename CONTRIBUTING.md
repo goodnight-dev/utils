@@ -194,6 +194,7 @@ pnpm test:coverage  # the suite, held to the coverage thresholds
 pnpm typecheck      # tsc --noEmit across packages
 pnpm docs:check     # check the API docs (TypeDoc) without writing them
 pnpm lint           # eslint: the code, JSON, Markdown, and package files
+pnpm knip           # knip: unused code and dependencies, and import cycles
 pnpm format         # prettier --check
 pnpm check:exports  # publint (warnings fail) + are-the-types-wrong
 pnpm check:notes    # every export has its notes file (§3)
