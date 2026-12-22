@@ -20,3 +20,50 @@ trustPolicy: no-downgrade
 minimumReleaseAge: 4320
 minimumReleaseAgeStrict: true
 minimumReleaseAgeIgnoreMissingTime: false
+
+# @eslint/markdown reaches katex through micromark-extension-math, which asks
+# for ^0.16.0, and every release in that range has GHSA-238p-pmpm-9mq7, fixed
+# in 0.18.2. The override puts 0.18.2 in place of an affected release; remove
+# it once the extension asks for 0.18.2 or later.
+overrides:
+  katex@>=0.11.0 <0.18.2: 0.18.2
+
+# Every dependency's version range lives in the catalog below, once, and each
+# package.json refers to it with `catalog:`. In strict mode, `pnpm add` writes a
+# new dependency's range here and refuses a version outside the catalog's range.
+catalogMode: strict
+catalog:
+  '@arethetypeswrong/cli': ^0.18.6
+  '@changesets/cli': ^3.2.0
+  '@changesets/get-release-plan': ^5.0.3
+  '@commitlint/cli': ^21.3.0
+  '@commitlint/config-conventional': ^21.3.0
+  '@eslint-community/eslint-plugin-eslint-comments': ^4.8.1
+  '@eslint/js': ^10.0.1
+  '@eslint/json': ^2.1.2
+  '@eslint/markdown': ^9.0.0
+  '@types/node': ^26.6.12
+  '@vitest/coverage-v8': ^5.1.2
+  '@vitest/eslint-plugin': ^1.6.28
+  esbuild: ^0.28.2
+  eslint: ^10.17.0
+  eslint-config-prettier: ^10.2.0
+  eslint-plugin-functional: ^10.0.1
+  eslint-plugin-jsdoc: ^65.8.8
+  eslint-plugin-package-json: ^1.15.1
+  eslint-plugin-perfectionist: ^5.14.0
+  eslint-plugin-pnpm: ^1.9.1
+  eslint-plugin-regexp: ^3.3.3
+  eslint-plugin-unicorn: ^81.0.2
+  globals: ^17.15.0
+  knip: ^6.57.0
+  lefthook: ^2.3.3
+  natural-orderby: ^5.0.0
+  plop: ^4.0.5
+  prettier: ^3.10.3
+  publint: ^0.3.25
+  tsdown: ^0.23.10
+  typedoc: ^0.28.20
+  typescript: ^6.0.3
+  typescript-eslint: ^8.76.0
+  vitest: ^5.1.2

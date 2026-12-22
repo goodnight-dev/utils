@@ -14,6 +14,13 @@ export const ANY_NUMBER = 42;
 const LONG_ASCII_LENGTH = 256;
 const LOREM_REPEATS = 8;
 
+/**
+ * The corpus a function that `pnpm new` adds to this package is checked and
+ * benchmarked against until it has one of its own: the generated parity test
+ * and benchmark import it by name. `ASCII_INPUTS` builds on it.
+ *
+ * @public
+ */
 export const PREDICATE_INPUTS: readonly string[] = [
   '',
   'hello world',
@@ -27,13 +34,15 @@ export const PREDICATE_INPUTS: readonly string[] = [
   'lorem ipsum dolor sit amet '.repeat(LOREM_REPEATS),
 ];
 
-// Mixed-type corpus for `isAsciiString`, which takes `unknown`. The strings
-// above carry the workload: all-ASCII inputs that must be scanned to the end
-// (a long one among them, to measure throughput rather than fixed overhead)
-// and non-ASCII inputs that exit early or late. The non-strings exercise the
-// `typeof` guard. The discriminating inputs are the ones whose string forms are
-// ASCII (`'42'`, `'null'`, `'[object Object]'`, …): a candidate that lets
-// `RegExp#test` convert its argument reports them as ASCII strings.
+/**
+ * Mixed-type corpus for `isAsciiString`, which takes `unknown`. The strings
+ * above carry the workload: all-ASCII inputs that must be scanned to the end
+ * (a long one among them, to measure throughput rather than fixed overhead)
+ * and non-ASCII inputs that exit early or late. The non-strings exercise the
+ * `typeof` guard. The discriminating inputs are the ones whose string forms are
+ * ASCII (`'42'`, `'null'`, `'[object Object]'`, …): a candidate that lets
+ * `RegExp#test` convert its argument reports them as ASCII strings.
+ */
 export const ASCII_INPUTS: readonly unknown[] = [
   ...PREDICATE_INPUTS,
   ANY_NUMBER, // number — its string form `'42'` is ASCII
@@ -47,11 +56,13 @@ export const ASCII_INPUTS: readonly unknown[] = [
   (): undefined => undefined, // function — its source text
 ];
 
-// Mixed-type corpus for `isIterable`, which takes `unknown` rather than a
-// string. It deliberately spans iterable and non-iterable values of both
-// object and primitive types, so the parity check exercises the string edge
-// (where the naive `typeof === 'object'` guard is wrong) and the benchmark
-// sees the wrapper-allocation cost paid on primitives.
+/**
+ * Mixed-type corpus for `isIterable`, which takes `unknown` rather than a
+ * string. It deliberately spans iterable and non-iterable values of both
+ * object and primitive types, so the parity check exercises the string edge
+ * (where the naive `typeof === 'object'` guard is wrong) and the benchmark,
+ * split by kind, shows what each form costs on objects and on primitives.
+ */
 export const ITERABLE_INPUTS: readonly unknown[] = [
   [0, 1], // array — iterable
   'hello', // string — iterable (the case the object-guard drops)
@@ -76,13 +87,15 @@ export const ITERABLE_INPUTS: readonly unknown[] = [
   undefined, // not iterable
 ];
 
-// Mixed-type corpus for `isAsyncIterable`, which takes `unknown`. Async
-// iterables of each shape: an async generator object, a custom async iterable,
-// an object that inherits the method, and a function that carries it, which is
-// where an object-type guard goes wrong. Then what is not async iterable: the
-// synchronous iterables a `for await` loop also accepts (through
-// `Symbol.iterator`), a `Symbol.asyncIterator` that is not a function, other
-// objects, and primitives, where `Object(value)` pays for a wrapper.
+/**
+ * Mixed-type corpus for `isAsyncIterable`, which takes `unknown`. Async
+ * iterables of each shape: an async generator object, a custom async iterable,
+ * an object that inherits the method, and a function that carries it, which is
+ * where an object-type guard goes wrong. Then what is not async iterable: the
+ * synchronous iterables a `for await` loop also accepts (through
+ * `Symbol.iterator`), a `Symbol.asyncIterator` that is not a function, other
+ * objects, and primitives, which the benchmark, split by kind, measures apart.
+ */
 export const ASYNC_ITERABLE_INPUTS: readonly unknown[] = [
   (async function* () {
     /* no-op */
@@ -117,14 +130,16 @@ export const ASYNC_ITERABLE_INPUTS: readonly unknown[] = [
   undefined, // not async iterable
 ];
 
-// Mixed-type corpus for `isRecord`, which takes `unknown` rather than a string.
-// It deliberately spans record and non-record values of both object and
-// primitive types. The discriminating inputs are the built-in exotics and the
-// class instance: a "record" is a plain object, so anything carrying a
-// prototype other than `Object.prototype` or `null` is excluded, which is where
-// the naive "non-null object that is not an array" guard goes wrong. The class
-// instance in particular separates "is a plain object" from the looser "prints
-// as `[object Object]`". The primitives exercise the `typeof` early exit.
+/**
+ * Mixed-type corpus for `isRecord`, which takes `unknown` rather than a string.
+ * It deliberately spans record and non-record values of both object and
+ * primitive types. The discriminating inputs are the built-in exotics and the
+ * class instance: a "record" is a plain object, so anything carrying a
+ * prototype other than `Object.prototype` or `null` is excluded, which is where
+ * the naive "non-null object that is not an array" guard goes wrong. The class
+ * instance in particular separates "is a plain object" from the looser "prints
+ * as `[object Object]`". The primitives exercise the `typeof` early exit.
+ */
 export const RECORD_INPUTS: readonly unknown[] = [
   { a: 1, b: 2 }, // plain object — record
   {}, // empty object — still a record
@@ -146,11 +161,14 @@ export const RECORD_INPUTS: readonly unknown[] = [
   undefined, // not an object — not a record
 ];
 
-// Mixed-type corpus for `isDefined`, which takes any value. Only `undefined`
-// and `null` should fail. The discriminating inputs are the falsy-but-defined
-// values (`0`, `-0`, `NaN`, `0n`, `''`, `false`): a truthiness check drops them,
-// which is where `filter(Boolean)` goes wrong. The remaining entries cover each
-// other `typeof` result, so no branch of a candidate goes unexercised.
+/**
+ * Mixed-type corpus for `isDefined`, which takes any value. Only `undefined`
+ * and `null` should fail. The discriminating inputs are the falsy-but-defined
+ * values (`0`, `-0`, `NaN`, `0n`, `''`, `false`): a truthiness check drops
+ * them, which is where `filter(Boolean)` goes wrong. The remaining entries
+ * cover each other `typeof` result, so no branch of a candidate goes
+ * unexercised.
+ */
 export const DEFINED_INPUTS: readonly unknown[] = [
   undefined, // not defined
   // eslint-disable-next-line unicorn/no-null -- null is one of the corpus inputs
@@ -209,13 +227,15 @@ const LONG_RECORD: Readonly<Record<string, string>> = Object.fromEntries(
   LONG_STRINGS.map((item) => [item, item]),
 );
 
-// Mixed-type corpus for `isArrayOf`, checked with `isString`. Arrays that pass:
-// empty, short, and long, where the loop is the cost. Arrays that fail at the
-// first, a middle, and the last element, so a candidate's early exit shows.
-// Sparse arrays, whose hole reads as `undefined` and so fails: a check built on
-// `every` skips the hole and passes them, which is where it goes wrong. Then
-// what is not an array: an array-like object, a string, a `Set`, a typed array,
-// and primitives.
+/**
+ * Mixed-type corpus for `isArrayOf`, checked with `isString`. Arrays that pass:
+ * empty, short, and long, where the loop is the cost. Arrays that fail at the
+ * first, a middle, and the last element, so a candidate's early exit shows.
+ * Sparse arrays, whose hole reads as `undefined` and so fails: a check built on
+ * `every` skips the hole and passes them, which is where it goes wrong. Then
+ * what is not an array: an array-like object, a string, a `Set`, a typed array,
+ * and primitives.
+ */
 export const ARRAY_OF_INPUTS: readonly unknown[] = [
   [], // empty — passes
   ['a'], // one string — passes
@@ -238,11 +258,13 @@ export const ARRAY_OF_INPUTS: readonly unknown[] = [
   undefined, // not an array
 ];
 
-// Mixed-type corpus for `isRecordOf`, checked with `isString`. Records that
-// pass: empty, short, long, and one with a `null` prototype. Records that fail
-// at the first, a middle, and the last value. Then what is not a record, though
-// a looser object test would accept it: an object with another prototype and
-// string values, a `Map`, and a `Date`; and an array and primitives.
+/**
+ * Mixed-type corpus for `isRecordOf`, checked with `isString`. Records that
+ * pass: empty, short, long, and one with a `null` prototype. Records that fail
+ * at the first, a middle, and the last value. Then what is not a record, though
+ * a looser object test would accept it: an object with another prototype and
+ * string values, a `Map`, and a `Date`; and an array and primitives.
+ */
 export const RECORD_OF_INPUTS: readonly unknown[] = [
   {}, // empty — passes
   { a: 'x' }, // one value — passes
@@ -263,9 +285,11 @@ export const RECORD_OF_INPUTS: readonly unknown[] = [
   undefined, // not a record
 ];
 
-// The allowed list the `isOneOf` corpus is checked against: a few literals, as
-// a call usually passes, with `0` and `NaN`, where `includes` parts from `===`
-// (`NaN` matches `NaN`) and from `Object.is` (`-0` matches `0`).
+/**
+ * The allowed list the `isOneOf` corpus is checked against: a few literals, as
+ * a call usually passes, with `0` and `NaN`, where `includes` parts from `===`
+ * (`NaN` matches `NaN`) and from `Object.is` (`-0` matches `0`).
+ */
 export const ONE_OF_ALLOWED: readonly unknown[] = [
   'fast',
   'safe',
@@ -274,13 +298,15 @@ export const ONE_OF_ALLOWED: readonly unknown[] = [
   NaN,
 ];
 
-// A long allowed list, for the benchmark of a check that builds a `Set`.
+/** A long allowed list, for the benchmark of a check that builds a `Set`. */
 export const LONG_ONE_OF_ALLOWED: readonly unknown[] = LONG_STRINGS;
 
-// Mixed-type corpus for `isOneOf` against `ONE_OF_ALLOWED`. The allowed values
-// themselves; `-0` and `NaN`, which a check built on `Object.is` or on
-// `indexOf` gets wrong; then values that are not allowed: other strings, an
-// array that holds an allowed value, a symbol, and other primitives.
+/**
+ * Mixed-type corpus for `isOneOf` against `ONE_OF_ALLOWED`. The allowed values
+ * themselves; `-0` and `NaN`, which a check built on `Object.is` or on
+ * `indexOf` gets wrong; then values that are not allowed: other strings, an
+ * array that holds an allowed value, a symbol, and other primitives.
+ */
 export const ONE_OF_INPUTS: readonly unknown[] = [
   'fast', // allowed
   'safe', // allowed
@@ -300,19 +326,23 @@ export const ONE_OF_INPUTS: readonly unknown[] = [
   undefined, // not allowed
 ];
 
-// The object the `isKeyOf` corpus is checked against: two named keys, a
-// numeric key, and a key that is not enumerable, which `Object.keys` leaves out
-// though the object has it.
+/**
+ * The object the `isKeyOf` corpus is checked against: two named keys, a
+ * numeric key, and a key that is not enumerable, which `Object.keys` leaves out
+ * though the object has it.
+ */
 export const KEY_OF_OBJECT: Readonly<Record<string, number>> =
   Object.defineProperty({ 1: 1, daily: 10, weekly: ANY_NUMBER }, 'hidden', {
     enumerable: false,
     value: 0,
   });
 
-// Mixed-type corpus for `isKeyOf` against `KEY_OF_OBJECT`. Its own keys, the
-// numeric one as a string and the one that is not enumerable among them; then
-// names the object only inherits, which the `in` operator accepts; then names
-// it does not have, a number, a symbol, and other values.
+/**
+ * Mixed-type corpus for `isKeyOf` against `KEY_OF_OBJECT`. Its own keys, the
+ * numeric one as a string and the one that is not enumerable among them; then
+ * names the object only inherits, which the `in` operator accepts; then names
+ * it does not have, a number, a symbol, and other values.
+ */
 export const KEY_OF_INPUTS: readonly unknown[] = [
   'daily', // own key
   'weekly', // own key
@@ -330,18 +360,22 @@ export const KEY_OF_INPUTS: readonly unknown[] = [
   undefined, // not a key
 ];
 
-// The code the `isErrorWithCode` corpus is checked against, as a call passes
-// it: the code of a file that is not there.
+/**
+ * The code the `isErrorWithCode` corpus is checked against, as a call passes
+ * it: the code of a file that is not there.
+ */
 export const ERROR_CODE = 'ENOENT';
 
-// Mixed-type corpus for `isErrorWithCode` against `ERROR_CODE`. Errors that
-// carry a string code, as a runtime's do, that one among them; an error whose
-// prototype chain skips `Error.prototype`, as one from another realm (a `vm`
-// context, an iframe) does, which `instanceof Error` misses; an error with a
-// tag of its own, which a check of the `toString` tag misses. Then errors
-// without a string code, and objects that are not errors though they look like
-// one: one that spoofs the tag, one made from `Error.prototype` alone, a proxy
-// of an error, and plain objects that carry a code.
+/**
+ * Mixed-type corpus for `isErrorWithCode` against `ERROR_CODE`. Errors that
+ * carry a string code, as a runtime's do, that one among them; an error whose
+ * prototype chain skips `Error.prototype`, as one from another realm (a `vm`
+ * context, an iframe) does, which `instanceof Error` misses; an error with a
+ * tag of its own, which a check of the `toString` tag misses. Then errors
+ * without a string code, and objects that are not errors though they look like
+ * one: one that spoofs the tag, one made from `Error.prototype` alone, a proxy
+ * of an error, and plain objects that carry a code.
+ */
 export const ERROR_WITH_CODE_INPUTS: readonly unknown[] = [
   Object.assign(new Error('ENOENT: no such file or directory'), {
     code: 'ENOENT',

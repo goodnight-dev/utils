@@ -95,7 +95,7 @@ Markdown file describing _how else it could be done_ and _why we chose
 what we chose_, and `pnpm check` fails when one is missing
 (`pnpm check:notes`):
 
-```
+```text
 packages/string/src/capitalize.ts
 packages/string/src/capitalize.md   ← sibling note
 ```
@@ -177,6 +177,14 @@ The shapes, and the evidence that they cost nothing at runtime, are in
 This is a [pnpm](https://pnpm.io) workspace; Node `>=24` (see
 `.nvmrc`).
 
+Every dependency's version range lives once, in the catalog in
+`pnpm-workspace.yaml`, and each `package.json` refers to it with
+`catalog:`. Under `catalogMode: strict`, `pnpm add` writes a new
+dependency's range to the catalog and refuses a version outside the
+range the catalog gives: a version changes in the catalog, for every
+package at once. A package publishes with the range itself in place of
+`catalog:`.
+
 ```sh
 pnpm install        # install + link workspace packages
 pnpm new            # scaffold a new function (plop); see "Adding a function"
@@ -185,7 +193,8 @@ pnpm test           # run the test suite (vitest)
 pnpm test:coverage  # the suite, held to the coverage thresholds
 pnpm typecheck      # tsc --noEmit across packages
 pnpm docs:check     # check the API docs (TypeDoc) without writing them
-pnpm lint           # eslint (strictTypeChecked)
+pnpm lint           # eslint: the code, JSON, Markdown, and package files
+pnpm knip           # knip: unused code and dependencies, and import cycles
 pnpm format         # prettier --check
 pnpm check:exports  # publint (warnings fail) + are-the-types-wrong
 pnpm check:notes    # every export has its notes file (§3)
@@ -311,7 +320,7 @@ Every change starts from an issue:
 
 Format:
 
-```
+```text
 <type>(<optional scope>): <description>
 ```
 
@@ -320,7 +329,7 @@ Format:
 - **scope** (optional, encouraged) — the affected package or area:
   `string`, `utils`, `repo`, `ci`, `deps`.
 
-```
+```text
 feat(string): add kebabCase
 fix(array): handle empty input in chunk
 docs(string): expand capitalize.md notes
@@ -331,7 +340,7 @@ The header is at most 72 characters, the width git and GitHub show on
 one line, and a blank line separates it from the body and the body
 from the trailer:
 
-```
+```text
 feat(predicate): add isAsyncIterable
 
 Add a type guard that tests whether a value has a Symbol.asyncIterator

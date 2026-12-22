@@ -19,7 +19,7 @@ Two generators:
 
 ## Layout
 
-```
+```text
 templates/
   function/            ← the default function shape (string in, string out)
     source.ts.hbs

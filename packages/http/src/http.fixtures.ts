@@ -11,31 +11,31 @@ import { HttpStatus } from './http-status';
  * The status of a fetch `Response` that has none to read: a network error, or
  * an opaque response.
  */
-export const NO_STATUS = 0;
+const NO_STATUS = 0;
 
 /** The integer below 100, the first valid status code. */
-export const BELOW_VALID_STATUS = 99;
+const BELOW_VALID_STATUS = 99;
 
 /** The last 1xx code, which no RFC registers. */
-export const LAST_1XX = 199;
+const LAST_1XX = 199;
 
 /** The last 2xx code, which no RFC registers. */
-export const LAST_2XX = 299;
+const LAST_2XX = 299;
 
 /** The last 3xx code, which no RFC registers. */
-export const LAST_3XX = 399;
+const LAST_3XX = 399;
 
 /** The last 4xx code, which no RFC registers. */
-export const LAST_4XX = 499;
+const LAST_4XX = 499;
 
 /** The last 5xx code, which no RFC registers. */
-export const LAST_5XX = 599;
+const LAST_5XX = 599;
 
 /**
  * The integer above 599, the last valid status code: RFC 9110 calls a code
  * outside 100 to 599 invalid.
  */
-export const ABOVE_VALID_STATUS = 600;
+const ABOVE_VALID_STATUS = 600;
 
 /** A number inside the 2xx range that is not a status code: not an integer. */
 export const FRACTIONAL_STATUS = 250.5;
