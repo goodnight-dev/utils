@@ -1,6 +1,6 @@
 {
   "name": "@goodnight-dev/utils",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "The @goodnight-dev utility suite for any JavaScript runtime — import everything or by subpath.",
   "keywords": [
     "utils",

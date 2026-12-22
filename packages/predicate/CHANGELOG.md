@@ -1,5 +1,37 @@
 # @goodnight-dev/predicate
 
+## 0.10.0
+
+### Minor Changes
+
+- 56e0cac: Add `isErrorWithCode`, which tests whether a value is an error that
+  carries a string `code`, such as `'ENOENT'`, and, given a code,
+  whether it carries that one. An error is what `Error.isError` reports
+  one to be, so an error from another realm passes, though
+  `instanceof Error` misses it; where the runtime has no
+  `Error.isError`, the `Object.prototype.toString` tag decides. A `true`
+  result narrows the value to `Error & { readonly code: string }`.
+- f0b2479: Add `isOneOf` and `isKeyOf`. `isOneOf` tests whether a value is one of
+  a list of allowed values, compared as `Array.prototype.includes`
+  compares them, and takes a value of any type with no cast. `isKeyOf`
+  tests whether a value is a string that names one of an object's own
+  properties, so an inherited name such as `'toString'` does not pass. A
+  `true` result narrows the value to the allowed values' type, or to the
+  object's keys as strings.
+
+### Patch Changes
+
+- 40f454b: The doc comments that the built modules and their declarations carry
+  name each generic function's type parameters and what `inSequence`
+  yields, and give the internal helpers their parameters, results, and
+  examples; a sentence in `kebabCase`'s and one in `runProcess`'s now
+  start with a capital. The code is the same as in the previous release.
+- 2adf8e3: `isIterable` reads a primitive's `Symbol.iterator` through the
+  primitive's wrapper object, as `for...of` does, in place of reading it
+  off the primitive itself. It gives the same answers; in V8 it is about
+  1.8 times as fast on strings, numbers, and booleans, and about 1.4
+  times as fast over a mix of values.
+
 ## 0.9.0
 
 ### Minor Changes
