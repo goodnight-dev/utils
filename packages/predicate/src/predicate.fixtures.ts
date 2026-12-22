@@ -314,3 +314,56 @@ export const KEY_OF_INPUTS: readonly unknown[] = [
   null, // not a key
   undefined, // not a key
 ];
+
+// The code the `isErrorWithCode` corpus is checked against, as a call passes
+// it: the code of a file that is not there.
+export const ERROR_CODE = 'ENOENT';
+
+// Mixed-type corpus for `isErrorWithCode` against `ERROR_CODE`. Errors that
+// carry a string code, as a runtime's do, that one among them; an error whose
+// prototype chain skips `Error.prototype`, as one from another realm (a `vm`
+// context, an iframe) does, which `instanceof Error` misses; an error with a
+// tag of its own, which a check of the `toString` tag misses. Then errors
+// without a string code, and objects that are not errors though they look like
+// one: one that spoofs the tag, one made from `Error.prototype` alone, a proxy
+// of an error, and plain objects that carry a code.
+export const ERROR_WITH_CODE_INPUTS: readonly unknown[] = [
+  Object.assign(new Error('ENOENT: no such file or directory'), {
+    code: 'ENOENT',
+    path: '/missing',
+    syscall: 'open',
+  }), // the code checked for
+  Object.assign(new TypeError('The "path" argument must be of type string'), {
+    code: 'ERR_INVALID_ARG_TYPE',
+  }), // another code
+  Object.assign(new RangeError('The value is out of range'), {
+    code: 'ERR_OUT_OF_RANGE',
+  }), // another code
+  Object.setPrototypeOf(
+    Object.assign(new Error('made in another realm'), { code: 'ENOENT' }),
+    Object.prototype,
+  ), // skips `Error.prototype`, as another realm's error does
+  Object.defineProperty(
+    Object.assign(new Error('tagged'), { code: 'ENOENT' }),
+    Symbol.toStringTag,
+    { value: 'TaggedError' },
+  ), // a tag of its own
+  new Error('no code'), // no code
+  Object.assign(new Error('a numeric code'), { code: ANY_NUMBER }), // a code that is not a string
+  new SyntaxError('Unexpected end of JSON input'), // no code
+  {
+    code: 'ENOENT',
+    message: 'spoofed',
+    name: 'Error',
+    [Symbol.toStringTag]: 'Error',
+  }, // spoofs the tag — not an error
+  Object.assign(Object.create(Error.prototype), { code: 'ENOENT' }), // `Error.prototype` alone — not an error
+  new Proxy(Object.assign(new Error('proxied'), { code: 'ENOENT' }), {}), // a proxy — not an error
+  { code: 'ENOENT' }, // carries a code — not an error
+  { code: 'ENOENT', message: 'shaped like one', name: 'Error' }, // shaped like one — not an error
+  'ENOENT', // a string — not an error
+  ANY_NUMBER, // a number — not an error
+  // eslint-disable-next-line unicorn/no-null -- null is one of the corpus inputs
+  null, // not an error
+  undefined, // not an error
+];

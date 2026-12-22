@@ -84,6 +84,21 @@ See the
 [implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-defined.md)
 for the alternatives considered and why this approach was chosen.
 
+### `isErrorWithCode(value: unknown, code?: string): value is Error & { readonly code: string }`
+
+Returns `true` if the value is an error whose `code` is a string, as a
+runtime's errors carry one (`'ENOENT'`, `'ERR_INVALID_ARG_TYPE'`),
+and, given a code, if it is that one; `false` otherwise, for an error
+with no code as for a plain object that carries one. An error is what
+`Error.isError` reports one to be, so an error from another realm (a
+`vm` context, an iframe) passes, though `instanceof Error` misses it.
+Where the runtime has no `Error.isError`, an object whose
+`Object.prototype.toString` tag is `Error` passes instead. As a type
+guard, a `true` result narrows the value to
+`Error & { readonly code: string }`. See the
+[implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-error-with-code.md)
+for the alternatives considered and why this approach was chosen.
+
 ### `isIterable(value: unknown): value is Iterable<unknown>`
 
 Returns `true` if the value implements the iterable protocol (a

@@ -11,6 +11,7 @@ describe('package entry point', () => {
       'isAsciiString',
       'isAsyncIterable',
       'isDefined',
+      'isErrorWithCode',
       'isIterable',
       'isKeyOf',
       'isOneOf',
