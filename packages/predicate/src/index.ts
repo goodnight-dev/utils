@@ -3,6 +3,7 @@ export type { AsciiString } from './is-ascii-string';
 export { isAsciiString } from './is-ascii-string';
 export { isAsyncIterable } from './is-async-iterable';
 export { isDefined } from './is-defined';
+export { isErrorWithCode } from './is-error-with-code';
 export { isIterable } from './is-iterable';
 export { isKeyOf } from './is-key-of';
 export { isOneOf } from './is-one-of';
