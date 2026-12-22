@@ -169,3 +169,81 @@ export const DEFINED_INPUTS: readonly unknown[] = [
   [], // array — defined
   (): undefined => undefined, // function — defined
 ];
+
+/**
+ * The type guard the `isArrayOf` and `isRecordOf` corpora are checked with: a
+ * string.
+ *
+ * @param item - The element or value to test.
+ * @returns `true` when `item` is a string.
+ */
+export function isString(item: unknown): item is string {
+  return typeof item === 'string';
+}
+
+// The length of the long array and the long record: long enough that a
+// benchmark over them measures the loop, not the call.
+const LONG_COLLECTION_LENGTH = 1_000;
+
+const LONG_STRINGS: readonly string[] = Array.from(
+  { length: LONG_COLLECTION_LENGTH },
+  (_, index) => `item ${String(index)}`,
+);
+
+const LONG_RECORD: Readonly<Record<string, string>> = Object.fromEntries(
+  LONG_STRINGS.map((item) => [item, item]),
+);
+
+// Mixed-type corpus for `isArrayOf`, checked with `isString`. Arrays that pass:
+// empty, short, and long, where the loop is the cost. Arrays that fail at the
+// first, a middle, and the last element, so a candidate's early exit shows.
+// Sparse arrays, whose hole reads as `undefined` and so fails: a check built on
+// `every` skips the hole and passes them, which is where it goes wrong. Then
+// what is not an array: an array-like object, a string, a `Set`, a typed array,
+// and primitives.
+export const ARRAY_OF_INPUTS: readonly unknown[] = [
+  [], // empty — passes
+  ['a'], // one string — passes
+  ['a', 'b', 'c'], // short — passes
+  LONG_STRINGS, // long — passes, after reading every element
+  [ANY_NUMBER, 'a'], // fails at the first element
+  ['a', ANY_NUMBER, 'c'], // fails in the middle
+  [...LONG_STRINGS, ANY_NUMBER], // fails at the last element
+  // eslint-disable-next-line no-sparse-arrays -- the hole is the case under test
+  [, 'a'], // a hole first — fails, though `every` skips it
+  // eslint-disable-next-line no-sparse-arrays -- the hole is the case under test
+  ['a', , 'c'], // a hole in the middle — fails, though `every` skips it
+  { 0: 'a', length: 1 }, // array-like object — not an array
+  'ab', // string — not an array
+  new Set(['a']), // Set — not an array
+  new Uint8Array(1), // typed array — not an array
+  ANY_NUMBER, // number — not an array
+  // eslint-disable-next-line unicorn/no-null -- null is one of the corpus inputs
+  null, // not an array
+  undefined, // not an array
+];
+
+// Mixed-type corpus for `isRecordOf`, checked with `isString`. Records that
+// pass: empty, short, long, and one with a `null` prototype. Records that fail
+// at the first, a middle, and the last value. Then what is not a record, though
+// a looser object test would accept it: an object with another prototype and
+// string values, a `Map`, and a `Date`; and an array and primitives.
+export const RECORD_OF_INPUTS: readonly unknown[] = [
+  {}, // empty — passes
+  { a: 'x' }, // one value — passes
+  { a: 'x', b: 'y', c: 'z' }, // short — passes
+  LONG_RECORD, // long — passes, after reading every value
+  Object.setPrototypeOf({ a: 'x' }, null), // null prototype — passes
+  { a: ANY_NUMBER, b: 'y' }, // fails at the first value
+  { a: 'x', b: ANY_NUMBER, c: 'z' }, // fails in the middle
+  { ...LONG_RECORD, last: ANY_NUMBER }, // fails at the last value
+  Object.setPrototypeOf({ a: 'x' }, {}), // another prototype — not a record, though its values are strings
+  new Map([['a', 'x']]), // Map — not a record
+  new Date(0), // Date — not a record
+  ['x'], // array — not a record
+  'x', // string — not a record
+  ANY_NUMBER, // number — not a record
+  // eslint-disable-next-line unicorn/no-null -- null is one of the corpus inputs
+  null, // not a record
+  undefined, // not a record
+];

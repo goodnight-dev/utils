@@ -40,6 +40,17 @@ import { isAsciiString } from '@goodnight-dev/utils';
 
 ## API
 
+### `isArrayOf<T>(value: unknown, isItem: (item: unknown) => item is T): value is readonly T[]`
+
+Returns `true` if the value is an array and every element passes the
+type guard `isItem`, `false` otherwise. Every index is checked, holes
+included: a hole reads as `undefined`, so `[, 'a']` is not an array of
+strings, where a check built on `every` would skip the hole. As a type
+guard, a `true` result narrows the value to a read-only array of the
+guard's type. See the
+[implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-array-of.md)
+for the alternatives considered and why this approach was chosen.
+
 ### `isAsciiString(value: unknown): value is AsciiString`
 
 Returns `true` if the value is a string and every character in it is
@@ -90,6 +101,17 @@ an object with a prototype of `null` or `Object.prototype`. Returns
 `false` for arrays, functions, `null`, and any object with a custom
 prototype. See the
 [implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-record.md)
+for the alternatives considered and why this approach was chosen.
+
+### `isRecordOf<T>(value: unknown, isValue: (item: unknown) => item is T): value is Readonly<Record<string, T>>`
+
+Returns `true` if the value is a record, as `isRecord` defines one,
+and the value under every own enumerable string key passes the type
+guard `isValue`; `false` otherwise. A `Map`, a `Date`, and any other
+object with a custom prototype return `false`, whatever they hold. As
+a type guard, a `true` result narrows the value to a read-only record
+of the guard's type. See the
+[implementation notes](https://github.com/goodnight-dev/utils/blob/main/packages/predicate/src/is-record-of.md)
 for the alternatives considered and why this approach was chosen.
 
 ## License

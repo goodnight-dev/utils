@@ -7,11 +7,13 @@ describe('package entry point', () => {
     expect(
       Object.keys(api).toSorted((a, b) => a.localeCompare(b)),
     ).toStrictEqual([
+      'isArrayOf',
       'isAsciiString',
       'isAsyncIterable',
       'isDefined',
       'isIterable',
       'isRecord',
+      'isRecordOf',
     ]);
   });
 
