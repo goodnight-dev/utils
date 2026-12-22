@@ -14,13 +14,16 @@ import { ITERABLE_INPUTS } from './predicate.fixtures';
 describe('isIterable alternatives', () => {
   const correct = { isIterableObjectCoerce };
 
-  for (const [name, candidate] of Object.entries(correct)) {
-    it(`${name} matches isIterable across the corpus`, () => {
-      for (const input of ITERABLE_INPUTS) {
-        expect(candidate(input), String(input)).toBe(isIterable(input));
+  it.each(Object.entries(correct))(
+    '%s matches isIterable across the corpus',
+    (_name, candidate) => {
+      for (const [index, input] of ITERABLE_INPUTS.entries()) {
+        expect(candidate(input), `input #${String(index)}`).toBe(
+          isIterable(input),
+        );
       }
-    });
-  }
+    },
+  );
 
   it('isIterableTypeofObject is disqualified — it drops strings', () => {
     // `typeof 'hello' === 'string'`, not 'object', so the object-guard reports

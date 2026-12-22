@@ -25,7 +25,7 @@ describe('package entry point', () => {
     );
 
     for (const [name, member] of predicates) {
-      expect(typeof member, name).toBe('function');
+      expect(member, name).toBeTypeOf('function');
     }
   });
 

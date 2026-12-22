@@ -65,7 +65,7 @@ describe('forEachInSequence alternatives', () => {
         const actual = callsOf(candidate, items());
         const expected = callsOf(forEachInSequence, items());
 
-        expect(await actual).toStrictEqual(await expected);
+        await expect(actual).resolves.toStrictEqual(await expected);
       },
     );
   });

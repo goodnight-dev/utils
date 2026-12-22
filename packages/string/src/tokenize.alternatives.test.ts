@@ -26,13 +26,14 @@ describe('tokenize alternatives', () => {
     tokenizeWhitespaceHelper,
   };
 
-  for (const [name, candidate] of Object.entries(correct)) {
-    it(`${name} matches tokenize across the corpus`, () => {
+  it.each(Object.entries(correct))(
+    '%s matches tokenize across the corpus',
+    (_name, candidate) => {
       for (const input of TOKENIZE_INPUTS) {
         expect(candidate(input), input).toStrictEqual(tokenize(input));
       }
-    });
-  }
+    },
+  );
 
   it('tokenizeNaiveSpace is disqualified — it only splits on the space character', () => {
     // It ignores tab / newline / Unicode whitespace; benchmarked for reference

@@ -32,7 +32,7 @@ async function bundleNamedImport(
   name: string,
   resolveDirectory = UMBRELLA_DIRECTORY,
 ): Promise<string> {
-  return bundleSource(
+  return await bundleSource(
     specifier,
     `import { ${name} } from '${specifier}';\nglobalThis.__keep = ${name};`,
     resolveDirectory,
@@ -102,8 +102,8 @@ const specifiers = [
 ];
 
 describe('tree-shaking', () => {
-  for (const { label, specifier } of specifiers) {
-    it(`${label}: importing capitalize excludes camelCase`, async () => {
+  describe.each(specifiers)('$label', ({ specifier }) => {
+    it('importing capitalize excludes camelCase', async () => {
       const bundle = await bundleNamedImport(specifier, 'capitalize');
 
       expect(bundle).toMatch(CAPITALIZE_FN);
@@ -112,7 +112,7 @@ describe('tree-shaking', () => {
       expect(bundle).not.toContain(CAMEL_CASE_INTERNAL);
     });
 
-    it(`${label}: importing camelCase excludes capitalize`, async () => {
+    it('importing camelCase excludes capitalize', async () => {
       const bundle = await bundleNamedImport(specifier, 'camelCase');
 
       expect(bundle).toMatch(CAMEL_CASE_FN);
@@ -120,7 +120,7 @@ describe('tree-shaking', () => {
       expect(bundle).not.toMatch(CAPITALIZE_FN);
       expect(bundle).not.toContain(CAPITALIZE_INTERNAL);
     });
-  }
+  });
 });
 
 // Cross-package: importing one leaf's function through the umbrella must not drag
@@ -140,8 +140,9 @@ describe('tree-shaking across packages', () => {
     },
   ];
 
-  for (const { label, specifier } of crossPackage) {
-    it(`${label}: importing isAsciiString excludes the string package`, async () => {
+  it.each(crossPackage)(
+    '$label: importing isAsciiString excludes the string package',
+    async ({ specifier }) => {
       const bundle = await bundleNamedImport(specifier, 'isAsciiString');
 
       expect(bundle).toMatch(ASCII_STRING_PREDICATE_FN);
@@ -149,8 +150,8 @@ describe('tree-shaking across packages', () => {
       expect(bundle).not.toMatch(CAPITALIZE_FN);
       expect(bundle).not.toContain(CAMEL_CASE_INTERNAL);
       expect(bundle).not.toContain(CAPITALIZE_INTERNAL);
-    });
-  }
+    },
+  );
 
   it('umbrella barrel: importing camelCase excludes the predicate package', async () => {
     const bundle = await bundleNamedImport('@goodnight-dev/utils', 'camelCase');

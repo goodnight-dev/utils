@@ -42,10 +42,10 @@ export function camelCaseAlphanumericHelper(value: string): string {
     const code = value.charCodeAt(index);
 
     if (isAsciiLetterOrDigit(code)) {
-      const character = value.charAt(index);
+      const asciiCharacter = value.charAt(index);
       output[outIndex++] = shouldCapitalizeNext
-        ? character.toUpperCase()
-        : character.toLowerCase();
+        ? asciiCharacter.toUpperCase()
+        : asciiCharacter.toLowerCase();
       shouldCapitalizeNext = false;
       hasStarted = true;
       index++;
@@ -109,10 +109,10 @@ export function camelCaseArrayFrom(value: string): string {
       (code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z);
 
     if (isAsciiAlphanumeric) {
-      const character = value.charAt(index);
+      const asciiCharacter = value.charAt(index);
       output[outIndex++] = shouldCapitalizeNext
-        ? character.toUpperCase()
-        : character.toLowerCase();
+        ? asciiCharacter.toUpperCase()
+        : asciiCharacter.toLowerCase();
       shouldCapitalizeNext = false;
       hasStarted = true;
       index++;
@@ -212,10 +212,10 @@ export function camelCaseAsciiFirstHelper(value: string): string {
 
     if (code <= MAX_ASCII_CODE_POINT) {
       if (isAsciiLetterOrDigit(code)) {
-        const character = value.charAt(index);
+        const asciiCharacter = value.charAt(index);
         output[outIndex++] = shouldCapitalizeNext
-          ? character.toUpperCase()
-          : character.toLowerCase();
+          ? asciiCharacter.toUpperCase()
+          : asciiCharacter.toLowerCase();
         shouldCapitalizeNext = false;
         hasStarted = true;
       } else {
@@ -278,10 +278,10 @@ export function camelCaseCodePointAt(value: string): string {
       (code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z);
 
     if (isAsciiAlphanumeric) {
-      const character = value.charAt(index);
+      const asciiCharacter = value.charAt(index);
       output[outIndex++] = shouldCapitalizeNext
-        ? character.toUpperCase()
-        : character.toLowerCase();
+        ? asciiCharacter.toUpperCase()
+        : asciiCharacter.toLowerCase();
       shouldCapitalizeNext = false;
       hasStarted = true;
       index++;
@@ -361,11 +361,11 @@ export function camelCasePush(value: string): string {
       (code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z);
 
     if (isAsciiAlphanumeric) {
-      const character = value.charAt(index);
+      const asciiCharacter = value.charAt(index);
       output.push(
         shouldCapitalizeNext
-          ? character.toUpperCase()
-          : character.toLowerCase(),
+          ? asciiCharacter.toUpperCase()
+          : asciiCharacter.toLowerCase(),
       );
       shouldCapitalizeNext = false;
       hasStarted = true;

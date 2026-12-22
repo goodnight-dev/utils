@@ -60,7 +60,7 @@ describe('runProcess', () => {
     const outcome = await runProcess('this-command-does-not-exist-xyz', []);
     expect(outcome.code).toBeNull();
     expect(outcome.spawnError).toBeDefined();
-    expect(outcome.stdout.length).toBe(0);
+    expect(outcome.stdout).toHaveLength(0);
   });
 
   it('pipes input to stdin', async () => {
@@ -77,7 +77,7 @@ describe('runProcess', () => {
       '-e',
       `process.stdout.write(Buffer.from(${JSON.stringify(RAW_BYTES)}))`,
     ]);
-    expect([...outcome.stdout]).toEqual(RAW_BYTES);
+    expect([...outcome.stdout]).toStrictEqual(RAW_BYTES);
   });
 
   it('merges env onto process.env so the child keeps PATH', async () => {
@@ -108,14 +108,14 @@ describe('runProcess', () => {
     const outcome = await runProcess(NODE, ['-e', '\0']);
     expect(outcome.code).toBeNull();
     expect(outcome.spawnError).toMatch(/null bytes/v);
-    expect(outcome.stdout.length).toBe(0);
+    expect(outcome.stdout).toHaveLength(0);
     expect(outcome.timedOut).toBe(false);
   });
 
   it('reports a spawn that throws something other than an Error as its text', async () => {
     vi.resetModules();
-    vi.doMock('node:child_process', async (importOriginal) => ({
-      ...(await importOriginal<Record<string, unknown>>()),
+    vi.doMock(import('node:child_process'), async (importOriginal) => ({
+      ...(await importOriginal()),
       spawn: (): never => {
         const notAnError: unknown = 'spawn failed';
         // eslint-disable-next-line @typescript-eslint/only-throw-error -- a spawn that throws something other than an Error, which runProcess still reports
@@ -137,6 +137,7 @@ describe('runProcess', () => {
   it('keeps the first outcome when close follows error', async () => {
     const child = new ChildProcess();
     vi.resetModules();
+    // eslint-disable-next-line vitest/prefer-import-in-mock -- the stand-in spawn returns a bare ChildProcess, which the module's overloads of spawn do not accept
     vi.doMock('node:child_process', async (importOriginal) => ({
       ...(await importOriginal<Record<string, unknown>>()),
       spawn: (): ChildProcess => child,

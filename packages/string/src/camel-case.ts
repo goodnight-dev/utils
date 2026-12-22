@@ -10,7 +10,7 @@ import {
   SURROGATE_PAIR_LENGTH,
 } from './code-points';
 
-// for unicode fallback detection
+// for Unicode fallback detection
 const UNICODE_ALPHANUMERIC_REGEX = /\p{L}|\p{N}/u;
 
 /**
@@ -45,17 +45,17 @@ export function camelCase(value: string): string {
   while (index < length) {
     // eslint-disable-next-line unicorn/prefer-code-point -- codePointAt measured slower in this loop; see camel-case.bench.ts
     const code = value.charCodeAt(index);
-    // ascii character fast path, skipping any regex checks for non-alphanumeric
+    // ASCII character fast path, skipping any regex checks for non-alphanumeric
     const isAsciiAlphanumeric =
       (code >= DIGIT_ZERO && code <= DIGIT_NINE) ||
       (code >= LATIN_CAPITAL_LETTER_A && code <= LATIN_CAPITAL_LETTER_Z) ||
       (code >= LATIN_SMALL_LETTER_A && code <= LATIN_SMALL_LETTER_Z);
 
     if (isAsciiAlphanumeric) {
-      const character = value.charAt(index);
+      const asciiCharacter = value.charAt(index);
       output[outIndex++] = shouldCapitalizeNext
-        ? character.toUpperCase()
-        : character.toLowerCase();
+        ? asciiCharacter.toUpperCase()
+        : asciiCharacter.toLowerCase();
       shouldCapitalizeNext = false;
       hasStarted = true;
       index++;

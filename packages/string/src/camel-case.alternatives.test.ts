@@ -26,13 +26,14 @@ describe('camelCase alternatives', () => {
     camelCasePush,
   };
 
-  for (const [name, candidate] of Object.entries(correct)) {
-    it(`${name} matches camelCase across the corpus`, () => {
+  it.each(Object.entries(correct))(
+    '%s matches camelCase across the corpus',
+    (_name, candidate) => {
       for (const input of STRING_INPUTS) {
         expect(candidate(input), input).toBe(camelCase(input));
       }
-    });
-  }
+    },
+  );
 
   it('camelCaseAsciiBitwise is disqualified — it is not Unicode-correct', () => {
     // The fastest variant, but it drops non-ASCII letters; it is benchmarked

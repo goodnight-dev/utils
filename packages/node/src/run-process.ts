@@ -1,5 +1,6 @@
 import type { ChildProcess, SpawnOptions } from 'node:child_process';
 import { spawn } from 'node:child_process';
+import { format } from 'node:util';
 
 /** Options for {@link runProcess}. */
 export interface RunOptions {
@@ -22,6 +23,7 @@ export interface RunOptions {
 }
 
 /** The result of {@link runProcess}. It always resolves — it never rejects. */
+// eslint-disable-next-line functional/type-declaration-immutability -- `stderr` and `stdout` are Buffers, which have no read-only form
 export interface RunOutcome {
   /**
    * The child's exit code, or `null` when it was killed by a signal (including
@@ -80,7 +82,7 @@ export async function runProcess(
   args: readonly string[] = [],
   options: RunOptions = {},
 ): Promise<RunOutcome> {
-  return new Promise<RunOutcome>((resolve) => {
+  return await new Promise<RunOutcome>((resolve) => {
     const stdout: Buffer[] = [];
     const stderr: Buffer[] = [];
     let isSettled = false;
@@ -107,7 +109,8 @@ export async function runProcess(
       settle({
         // eslint-disable-next-line unicorn/no-null -- a child killed by a signal has no exit code, and Node's close event reports null
         code: null,
-        spawnError: error instanceof Error ? error.message : String(error),
+        spawnError:
+          error instanceof Error ? error.message : format('%s', error),
         stderr: Buffer.alloc(0),
         stdout: Buffer.alloc(0),
         timedOut: false,

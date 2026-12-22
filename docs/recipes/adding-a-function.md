@@ -23,7 +23,8 @@ also scaffold the harness from
 
 What it deliberately leaves to you it marks with `TODO` comments: the
 implementation itself, the entry-point test, the README, and the
-changeset. The repo bans `todo`/`fixme` comments in ESLint, so
+changeset. The repo's ESLint config fails a `TODO` or `FIXME` comment
+that does not name the issue tracking it (`TODO(#123)`), so
 **`pnpm check` stays red until you resolve every one** — the scaffold
 cannot be half-finished and still pass. The checklist below is
 therefore both the manual recipe and the description of what the

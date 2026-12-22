@@ -23,7 +23,7 @@ describe('mapInSequence', () => {
     it('resolves to each step’s result, in order, with each item’s index', async () => {
       const { items, step } = traced(ITEMS, { isAsync });
 
-      expect(await mapInSequence(items, step)).toStrictEqual([
+      await expect(mapInSequence(items, step)).resolves.toStrictEqual([
         'a0',
         'b1',
         'c2',
@@ -86,7 +86,7 @@ describe('mapInSequence', () => {
     it('resolves to an empty array and calls no step for an empty source', async () => {
       const { events, items, step } = traced([], { isAsync });
 
-      expect(await mapInSequence(items, step)).toStrictEqual([]);
+      await expect(mapInSequence(items, step)).resolves.toStrictEqual([]);
       expect(events).toStrictEqual(['close']);
     });
   });
@@ -94,12 +94,15 @@ describe('mapInSequence', () => {
   it('steps through any synchronous iterable', async () => {
     const { step } = traced([]);
 
-    expect(await mapInSequence(new Set(ITEMS), step)).toStrictEqual([
+    await expect(mapInSequence(new Set(ITEMS), step)).resolves.toStrictEqual([
       'a0',
       'b1',
       'c2',
     ]);
-    expect(await mapInSequence('ab', step)).toStrictEqual(['a0', 'b1']);
+    await expect(mapInSequence('ab', step)).resolves.toStrictEqual([
+      'a0',
+      'b1',
+    ]);
   });
 
   it('hands synchronous items to the step as they are, promises included', async () => {
@@ -109,7 +112,7 @@ describe('mapInSequence', () => {
       return item === promise;
     });
 
-    expect(await results).toStrictEqual([true]);
+    await expect(results).resolves.toStrictEqual([true]);
   });
 
   it('sees items that the steps add to the source', async () => {
@@ -129,7 +132,9 @@ describe('mapInSequence', () => {
       return item;
     };
 
-    expect(await mapInSequence(drain(), pushMore)).toStrictEqual(ITEMS);
+    await expect(mapInSequence(drain(), pushMore)).resolves.toStrictEqual(
+      ITEMS,
+    );
   });
 
   it.each([

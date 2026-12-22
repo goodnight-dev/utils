@@ -13,7 +13,7 @@
 // only after the default resolution has already failed, so dependencies and
 // anything that resolves on its own are untouched.
 //
-// Load: a package's repo-only `code-points.ts`, and the http package's
+// Load: a package's repo-only `code-points.ts`, and the `http` package's
 // `status-classes.ts`, hold named numbers and nothing else. tsdown inlines
 // every import from them, so the shipped scanners and predicates compare
 // against literals. Run natively, each use of an imported constant is instead a

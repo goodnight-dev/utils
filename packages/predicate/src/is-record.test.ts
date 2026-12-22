@@ -3,33 +3,41 @@ import { assert, describe, expect, it } from 'vitest';
 import { isRecord } from './is-record';
 import { ANY_NUMBER } from './predicate.fixtures';
 
+// The samples are typed `unknown`, so no sample's type decides the guard, and
+// labeled by index, since a null-prototype object has no `toString`.
 describe('isRecord', () => {
   it('returns `true` for record values', () => {
-    expect(isRecord({ a: 1, b: 2 })).toBe(true);
-    expect(isRecord({})).toBe(true);
-    expect(isRecord({ key: undefined })).toBe(true);
-    expect(isRecord(Object.create(null))).toBe(true);
+    const values: readonly unknown[] = [
+      { a: 1, b: 2 },
+      {},
+      { key: undefined },
+      Object.create(null),
+    ];
+    for (const [index, value] of values.entries()) {
+      expect(isRecord(value), `value #${String(index)}`).toBe(true);
+    }
   });
 
   it('returns `false` for non-record values', () => {
-    expect(
-      isRecord(
-        new (class Example {
-          value = 1;
-        })(),
-      ),
-    ).toBe(false);
-    expect(isRecord(new Map())).toBe(false);
-    expect(isRecord(new Set())).toBe(false);
-    expect(isRecord(new Date())).toBe(false);
-    expect(isRecord([])).toBe(false);
-    expect(isRecord((): undefined => undefined)).toBe(false);
-    expect(isRecord('hello')).toBe(false);
-    expect(isRecord(ANY_NUMBER)).toBe(false);
-    expect(isRecord(true)).toBe(false);
-    // eslint-disable-next-line unicorn/no-null -- null is the input under test
-    expect(isRecord(null)).toBe(false);
-    expect(isRecord(undefined)).toBe(false);
+    const values: readonly unknown[] = [
+      new (class Example {
+        value = 1;
+      })(),
+      new Map(),
+      new Set(),
+      new Date(),
+      [],
+      (): undefined => undefined,
+      'hello',
+      ANY_NUMBER,
+      true,
+      // eslint-disable-next-line unicorn/no-null -- null is the input under test
+      null,
+      undefined,
+    ];
+    for (const [index, value] of values.entries()) {
+      expect(isRecord(value), `value #${String(index)}`).toBe(false);
+    }
   });
 
   it('narrows the value to Record<string, unknown> when it returns true', () => {

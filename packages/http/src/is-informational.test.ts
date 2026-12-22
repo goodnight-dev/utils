@@ -43,7 +43,7 @@ describe('isInformational', () => {
   });
 
   it('returns `false` for a non-number from untyped code, without converting it', () => {
-    const valueOf = vi.fn(() => HttpStatus.CONTINUE);
+    const valueOf = vi.fn<() => number>(() => HttpStatus.CONTINUE);
 
     // @ts-expect-error: the value is outside the parameter's type on purpose
     expect(isInformational(String(HttpStatus.CONTINUE))).toBe(false);

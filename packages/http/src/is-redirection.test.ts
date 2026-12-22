@@ -43,7 +43,7 @@ describe('isRedirection', () => {
   });
 
   it('returns `false` for a non-number from untyped code, without converting it', () => {
-    const valueOf = vi.fn(() => HttpStatus.FOUND);
+    const valueOf = vi.fn<() => number>(() => HttpStatus.FOUND);
 
     // @ts-expect-error: the value is outside the parameter's type on purpose
     expect(isRedirection(String(HttpStatus.FOUND))).toBe(false);

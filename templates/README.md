@@ -91,7 +91,8 @@ it, and the benchmark-harness templates in `function/` still return
 
 The scaffold deliberately leaves `TODO` markers wherever it cannot
 make the call for you — the implementation itself, the README entry,
-the changeset. The repo's ESLint config bans `todo`/`fixme` comments
+the changeset. The repo's ESLint config fails a `todo` or `fixme`
+comment unless it names the issue that tracks it, as `TODO(#123)` does
 ([`eslint.config.js`](../eslint.config.js)), so `pnpm check` stays red
 until you resolve every one. The barrel export — the step that
 silently shipped a broken `camelCase` in `0.2.0` — is the exception:

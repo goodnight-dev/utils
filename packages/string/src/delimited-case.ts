@@ -24,6 +24,18 @@ import {
 // numeric comparisons
 const UNICODE_ALPHANUMERIC_REGEX = /\p{L}|\p{N}/u;
 
+// The values `isWordStart` decides from, in one options object, as
+// `max-params` asks of a function with more than three parameters. The object
+// costs nothing measurable in this loop: the form with five parameters measured
+// a tie. See snake-case.bench.ts.
+interface WordStartOptions {
+  readonly hasStarted: boolean;
+  readonly isUpper: boolean;
+  readonly next: number;
+  readonly value: string;
+  readonly wasPreviousUpper: boolean;
+}
+
 /**
  * Lowercase every word in `value` and join the words with `separator`. A word
  * boundary is any of: a run of non-alphanumeric characters (dropped), a
@@ -89,7 +101,13 @@ export function toDelimitedCase(value: string, separator: string): string {
     // `hasStarted`
     if (
       isSeparatorPending ||
-      isWordStart(value, index + step, hasStarted, isUpper, wasPreviousUpper)
+      isWordStart({
+        hasStarted,
+        isUpper,
+        next: index + step,
+        value,
+        wasPreviousUpper,
+      })
     ) {
       output.push(separator);
     }
@@ -135,14 +153,10 @@ function isLowercaseAt(value: string, index: number): boolean {
 // a new word starts at an uppercase letter once output has begun: after a
 // lower/digit/caseless run, or at the tail of an acronym; `&&` keeps the
 // lookahead for that last case only
-function isWordStart(
-  value: string,
-  next: number,
-  hasStarted: boolean,
-  isUpper: boolean,
-  wasPreviousUpper: boolean,
-): boolean {
+function isWordStart(options: WordStartOptions): boolean {
   return (
-    hasStarted && isUpper && (!wasPreviousUpper || isLowercaseAt(value, next))
+    options.hasStarted &&
+    options.isUpper &&
+    (!options.wasPreviousUpper || isLowercaseAt(options.value, options.next))
   );
 }
