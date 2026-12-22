@@ -16,7 +16,7 @@ import baseConfig from './vitest.config';
 // docs/adr/0003-substantiating-performance-claims.md.
 // The module hooks every benchmark runs with; see the script for why.
 const BENCH_RESOLVE_HOOK = fileURLToPath(
-  new URL('scripts/bench-resolve-hook.mjs', import.meta.url),
+  new URL('scripts/bench-resolve-hook.ts', import.meta.url),
 );
 
 const config: ViteUserConfig = mergeConfig(

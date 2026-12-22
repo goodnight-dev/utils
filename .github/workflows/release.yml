@@ -30,7 +30,7 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: true # zizmor: ignore[artipacked] release-publish.mjs pushes the release tags with git
+          persist-credentials: true # zizmor: ignore[artipacked] release-publish.ts pushes the release tags with git
 
       - name: Install pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -54,7 +54,7 @@ jobs:
         with:
           version-script: pnpm run version-packages
           publish-script: pnpm run release
-          # release-publish.mjs creates the git tags and GitHub Releases itself
+          # release-publish.ts creates the git tags and GitHub Releases itself
           # (changeset publish can't drive npm's OIDC handshake, so we publish by
           # hand). Keep changesets/action from also doing it: it reads the
           # published set from a CHANGESETS_OUTPUT file our custom script never

@@ -532,7 +532,8 @@ export default tseslint.config(
     files: ['**/*.{js,cjs,mjs}'],
     languageOptions: { globals: globals.node },
     rules: {
-      // The core forms of the TypeScript rules above, for the scripts.
+      // The core forms of the TypeScript rules above, for the two config files
+      // that are JavaScript: this one and commitlint's.
       'class-methods-use-this': 'error',
       'max-params': ['error', { max: 3 }],
       'no-loop-func': 'error',

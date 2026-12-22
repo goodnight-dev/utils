@@ -2,7 +2,7 @@
 // against. (`isAsciiString` itself bounds ASCII with the regex property
 // `\p{ASCII}`, not a number.) Repo-only: never re-exported from the barrel.
 // `pnpm bench` inlines its values into each importing module, as tsdown does
-// (scripts/bench-resolve-hook.mjs), so keep it to `export const` numbers. See
+// (scripts/bench-resolve-hook.ts), so keep it to `export const` numbers. See
 // docs/adr/0004-named-constants.md.
 
 /** The last ASCII code point, U+007F. */

@@ -30,7 +30,7 @@ rewrite it to real versions.
 
 Keep `changesets/action` for **versioning only** (the "Version
 Packages" PR), and do the **publish** in
-[`scripts/release-publish.mjs`](../../scripts/release-publish.mjs).
+[`scripts/release-publish.ts`](../../scripts/release-publish.ts).
 
 For each public workspace package whose version is not yet on npm, in
 dependency order:

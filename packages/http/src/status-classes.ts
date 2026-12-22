@@ -6,7 +6,7 @@
 // Repo-only, like `code-points.ts` in the string package: never re-exported
 // from the barrel. tsdown inlines every import from this module, so the shipped
 // predicates compare against literals, and `pnpm bench` inlines them the same
-// way (scripts/bench-resolve-hook.mjs). Keep it to `export const` numbers. See
+// way (scripts/bench-resolve-hook.ts). Keep it to `export const` numbers. See
 // docs/adr/0004-named-constants.md.
 
 /** How many codes a class spans: the class is the code's hundreds digit. */

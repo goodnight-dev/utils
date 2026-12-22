@@ -28,7 +28,7 @@ rationale.
    with provenance.
 
    The publish is done by
-   [`scripts/release-publish.mjs`](../../scripts/release-publish.mjs)
+   [`scripts/release-publish.ts`](../../scripts/release-publish.ts)
    rather than `changeset publish` — `changeset publish` doesn't drive
    npm's OIDC handshake. The script packs each package with
    `pnpm pack` (which resolves the `workspace:` protocol) and runs
