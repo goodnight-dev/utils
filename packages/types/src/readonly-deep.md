@@ -98,30 +98,77 @@ rates the aliases in the tests as a consumer's lint may rate theirs.
 With the plugin's default overrides and its cache off, an alias of
 `ReadonlyDeep` of:
 
-| Type                                                  | Rating                                    |
-| ----------------------------------------------------- | ----------------------------------------- |
-| Plain data: objects, arrays, tuples, index signatures | `ReadonlyDeep` or `Immutable`             |
-| A `Map` or a `Set`                                    | `ReadonlyDeep`                            |
-| A JSON value, which refers to itself                  | `ReadonlyDeep`                            |
-| A type that holds a `Date`                            | `ReadonlyShallow`: reported, as it should |
-| A class instance                                      | `Immutable`, though methods can change it |
-| A type with a property that holds an array of arrays  | `ReadonlyShallow`                         |
+| Type                                                  | Rating                                                       |
+| ----------------------------------------------------- | ------------------------------------------------------------ |
+| Plain data: objects, arrays, tuples, index signatures | `ReadonlyDeep` or `Immutable`                                |
+| An array of arrays, such as `number[][]`              | `ReadonlyShallow`: reported, though nothing in it can change |
+| A `Map` or a `Set`                                    | `ReadonlyDeep`                                               |
+| A JSON value, which refers to itself                  | `ReadonlyDeep`                                               |
+| An object with a `Date` property                      | `ReadonlyShallow`: reported, as it should                    |
+| An object with a `Date` in an object it holds         | `Immutable` or `ReadonlyDeep`: not reported                  |
+| An object with a `Date` in an array, a map, or a set  | Reported or not, by the rest of the type (below)             |
+| A class instance                                      | `Immutable`, though methods can change it                    |
 
-The last row is is-immutable-type's own: it rates
-`{ readonly matrix: readonly (readonly number[])[] }` written out by
-hand `ReadonlyShallow` too, while an alias of the bare
-`readonly (readonly number[])[]` rates `ReadonlyDeep`. No form of this
-type can change that.
+The array of arrays and a `Date` held deeper owe their ratings to how
+is-immutable-type 5.0.4 caches what it works out about a type: its
+rating, its rating so far, or a mark that it is being rated. It caches
+each under the type's node, where the type has one, and under its
+recursion identity, which TypeScript gives every instantiation of one
+generic type alike. The types `ReadonlyDeep` builds below the alias
+have no node of their own, so each is looked up by an identity it
+shares with every other of its kind: the objects `ReadonlyDeep` maps
+share one, and so do the arrays it builds, its `ReadonlyMap`s, and its
+`ReadonlySet`s. Of each kind, the rule rates only the first it
+reaches, going depth first from the last property or element to the
+first, and every later one takes what is cached for that first one:
 
-is-immutable-type 5.0.4 also caches each rating, under the type's node
-and under its recursion identity, which TypeScript gives every
-instantiation of one mapped type alike. With the cache on, a type that
-has no node of its own, such as a member of a union, can read back the
-rating of another instantiation, so a rating can depend on the order
-the aliases are linted in. Here, the JSON alias rated
-`ReadonlyShallow` when the alias that holds a `Date` was linted before
-it, and `ReadonlyDeep` otherwise. eslint-plugin-functional turns the
-cache off when `NODE_ENV` is `test`.
+- **Inside the first object.** An object finds the mark, counts as a
+  reference back to it, and adds nothing to the rating. So no object
+  inside the alias's object is rated, nor anything it holds:
+  `ReadonlyDeep<{ inner: { placed: Date } }>` rates `Immutable`.
+  Written out, `{ readonly inner: { readonly placed: Date } }` is
+  reported, since an object type written out has an identity of its
+  own.
+- **Inside the first array, map, or set.** An array takes what is
+  cached for the first at that point, which makes
+  `ReadonlyDeep<number[][]>` `ReadonlyShallow`. Written out in an
+  object type, `{ readonly matrix: readonly (readonly number[])[] }`
+  rates the same, as arrays written out there share `ReadonlyArray`'s
+  identity. A map inside the first map and a set inside the first set
+  go unrated: `ReadonlyDeep<Map<string, Map<string, Date>>>` rates
+  `ReadonlyDeep`.
+- **Beside the first.** One the rule reaches after the first takes the
+  first one's rating: `ReadonlyDeep<{ dates: Date[]; ids: number[] }>`
+  rates `ReadonlyDeep`, the rating of `ids`, while
+  `ReadonlyDeep<{ ids: number[]; dates: Date[] }>` is reported.
+
+So the rule reports a `Date` held directly by the first object, array,
+map, or set of its kind that it reaches, and can miss one anywhere
+else. A `RegExp` fares the same.
+
+With the cache on, is-immutable-type keeps what it caches for the
+whole lint, so a type can also take what was cached for another alias,
+and a rating can depend on the order the aliases are linted in. Here,
+the JSON alias rated `ReadonlyShallow` when the alias that holds a
+`Date` was linted before it, and `ReadonlyDeep` otherwise.
+eslint-plugin-functional turns the cache off when `NODE_ENV` is
+`test`, as `eslint.config.js` sets it, and each rating then starts
+from an empty cache. That fixes the order, and nothing else above.
+
+Upstream, issue
+[is-immutable-type#625](https://github.com/RebeccaStevens/is-immutable-type/issues/625)
+tracks the cache key, and pull request
+[is-immutable-type#659](https://github.com/RebeccaStevens/is-immutable-type/pull/659)
+would change it. With its changes applied by hand to 5.0.4, the order
+stops mattering, and the cases beside the first, the maps and sets
+inside the first, and the arrays of arrays rate right. But one inside
+the first that is not among the first one's type arguments still
+counts as a reference back, so
+`ReadonlyDeep<{ inner: { placed: Date } }>` still rates `Immutable`,
+as
+[a comment on the pull request](https://github.com/RebeccaStevens/is-immutable-type/pull/659#issuecomment-8007222490)
+reports. Both were open on 2026-12-23, when the ratings above were
+taken with eslint-plugin-functional 10.0.1 and TypeScript 6.0.3.
 
 ## Alternatives considered
 

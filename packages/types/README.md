@@ -76,9 +76,12 @@ describeOrder(parsedOrder); // compiles: an `Order` is assignable
   map, and it reports error TS2589.
 
 A lint rule that holds types to deep immutability, such as
-eslint-plugin-functional's `type-declaration-immutability`, rates
-`ReadonlyDeep` of plain data read-only all the way down, and still
-reports a type that holds a `Date`.
+eslint-plugin-functional's `type-declaration-immutability` with
+is-immutable-type 5.0.4, rates `ReadonlyDeep` of plain data read-only
+all the way down, though it can rate an array of arrays read-only at
+the top only, and report it. It reports a type with a `Date` property,
+but can miss a `Date` deeper in, such as one in an object inside
+another.
 
 ## License
 

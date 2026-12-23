@@ -113,6 +113,9 @@ const JSDOC_REQUIREMENTS_OFF = {
 // union, can read back the rating of another instantiation, and a result
 // depends on the order the files are linted in. The plugin turns its cache off
 // when NODE_ENV is 'test', its only switch; a full lint takes about 3% longer.
+// Off, each rating starts from an empty cache, which fixes the order but not
+// the rest: within one type, an instantiation can still read back what was
+// cached for another and go unrated (packages/types/src/readonly-deep.md).
 // eslint-disable-next-line unicorn/no-top-level-side-effects -- the plugin reads NODE_ENV as it rates, so setting it as ESLint loads this config covers every lint: the scripts, the pre-commit hook, and an editor
 process.env.NODE_ENV = 'test';
 
