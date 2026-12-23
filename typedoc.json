@@ -6,7 +6,8 @@
     "packages/http",
     "packages/node",
     "packages/predicate",
-    "packages/string"
+    "packages/string",
+    "packages/types"
   ],
   "out": "docs/api",
   "name": "@goodnight-dev/utils",

@@ -49,6 +49,7 @@ Node-platform utilities come from `@goodnight-dev/node` alone.
 | `@goodnight-dev/node`      | Filesystem, process, and PATH helpers for Node (not in the umbrella) |
 | `@goodnight-dev/predicate` | Type and value predicates (`is*`)                                    |
 | `@goodnight-dev/string`    | String utilities                                                     |
+| `@goodnight-dev/types`     | Type utilities: a deep read-only type (not yet in the umbrella)      |
 
 ## Project goals
 

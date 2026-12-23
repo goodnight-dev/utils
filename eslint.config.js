@@ -106,6 +106,16 @@ const JSDOC_REQUIREMENTS_OFF = {
   'jsdoc/require-yields': 'off',
 };
 
+// eslint-plugin-functional rates a type through is-immutable-type, which
+// caches each rating under the type's recursion identity as well as its node.
+// TypeScript gives every instantiation of one mapped type the same identity, so
+// with the cache on, a type with no node of its own, such as a member of a
+// union, can read back the rating of another instantiation, and a result
+// depends on the order the files are linted in. The plugin turns its cache off
+// when NODE_ENV is 'test', its only switch; a full lint takes about 3% longer.
+// eslint-disable-next-line unicorn/no-top-level-side-effects -- the plugin reads NODE_ENV as it rates, so setting it as ESLint loads this config covers every lint: the scripts, the pre-commit hook, and an editor
+process.env.NODE_ENV = 'test';
+
 export default tseslint.config(
   {
     ignores: [
