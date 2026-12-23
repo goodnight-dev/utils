@@ -1,0 +1,48 @@
+{
+  "name": "@goodnight-dev/types",
+  "version": "0.0.0",
+  "description": "TypeScript type utilities (deep read-only types) — part of the @goodnight-dev utility suite.",
+  "keywords": [
+    "utils",
+    "types",
+    "typescript",
+    "esm",
+    "tree-shakable"
+  ],
+  "homepage": "https://github.com/goodnight-dev/utils/tree/main/packages/types#readme",
+  "bugs": {
+    "url": "https://github.com/goodnight-dev/utils/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/goodnight-dev/utils.git",
+    "directory": "packages/types"
+  },
+  "license": "MIT",
+  "author": "Ian Goodnight",
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown"
+  },
+  "devDependencies": {
+    "tsdown": "catalog:",
+    "typescript": "catalog:"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
