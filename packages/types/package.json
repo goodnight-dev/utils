@@ -1,6 +1,6 @@
 {
   "name": "@goodnight-dev/types",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "TypeScript type utilities (deep read-only types) — part of the @goodnight-dev utility suite.",
   "keywords": [
     "utils",
