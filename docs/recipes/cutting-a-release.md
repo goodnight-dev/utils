@@ -62,9 +62,17 @@ publish of each new package is a one-time manual bootstrap:
 
 ```sh
 npm login
-pnpm --filter @goodnight-dev/<name> publish --access public
+pnpm --filter @goodnight-dev/<name> build
+pnpm --filter @goodnight-dev/<name> publish --access public --otp <code>
 ```
 
+- Build first. A package publishes only `dist`, so a bootstrap from an
+  unbuilt checkout would ship a version with no code, which npm serves
+  as `latest` until the first release replaces it.
+- `<code>` is the one-time password from the authenticator app set up
+  for the npm account's two-factor authentication, which a publish
+  from the command line needs. It changes about every 30 seconds, so
+  read it just before the command runs.
 - Use `pnpm publish` (not `npm publish`) so the `workspace:` protocol
   in the umbrella's dependencies is resolved to real versions.
 - This bootstrap has **no provenance** — provenance is generated only

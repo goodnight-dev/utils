@@ -238,8 +238,12 @@ packages already have — CI's OIDC publish **cannot create a package
 that does not exist yet**, so the first release will not work until
 these are done:
 
-1. **Bootstrap publish** to create the package on npm:
-   `pnpm --filter @goodnight-dev/array publish --access public`.
+1. **Bootstrap publish** to create the package on npm: build it
+   (`pnpm --filter @goodnight-dev/array build`), then publish it with
+   the one-time password from the npm account's authenticator app,
+   read just before the command runs, since it changes about every 30
+   seconds
+   (`pnpm --filter @goodnight-dev/array publish --access public --otp <code>`).
 2. **Configure its Trusted Publisher** on npmjs.com so the `Release`
    workflow can publish it over OIDC afterwards.
 
