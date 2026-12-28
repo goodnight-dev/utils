@@ -48,29 +48,29 @@ catalog:
   '@eslint-community/eslint-plugin-eslint-comments': ^4.8.1
   '@eslint/js': ^10.0.1
   '@eslint/json': ^2.1.2
-  '@eslint/markdown': ^9.0.0
+  '@eslint/markdown': ^9.1.0
   '@types/node': ^26.6.12
   '@vitest/coverage-v8': ^5.1.2
-  '@vitest/eslint-plugin': ^1.6.28
+  '@vitest/eslint-plugin': ^1.6.29
   esbuild: ^0.28.2
   eslint: ^10.17.0
   eslint-config-prettier: ^10.2.0
   eslint-plugin-functional: ^10.0.1
-  eslint-plugin-jsdoc: ^65.8.8
+  eslint-plugin-jsdoc: ^65.10.0
   eslint-plugin-package-json: ^1.15.1
   eslint-plugin-perfectionist: ^5.14.0
-  eslint-plugin-pnpm: ^1.9.1
+  eslint-plugin-pnpm: ^1.10.0
   eslint-plugin-regexp: ^3.3.3
   eslint-plugin-unicorn: ^81.0.2
-  globals: ^17.15.0
-  knip: ^6.57.0
+  globals: ^17.15.1
+  knip: ^6.58.0
   lefthook: ^2.3.3
   natural-orderby: ^5.0.0
   plop: ^4.0.5
   prettier: ^3.10.3
   publint: ^0.3.25
-  tsdown: ^0.23.11
+  tsdown: ^0.23.12
   typedoc: ^0.28.20
   typescript: ^6.0.3
-  typescript-eslint: ^8.76.0
+  typescript-eslint: ^8.77.0
   vitest: ^5.1.2
