@@ -7,14 +7,14 @@ import { isRecord } from './is-record';
  * `Object.values` lists, so the value under a symbol key, a non-enumerable
  * property, and an inherited one are not checked.
  *
+ * @typeParam T - The type the guard checks each value for.
+ *
  * @param value - The value to test.
  * @param isValue - The type guard each value must pass.
  * @returns `true` when `value` is a record and `isValue` returns `true` for the
  * value under every own enumerable string key; `false` otherwise. As a type
  * guard, a `true` result narrows `value` to a read-only record of the guard's
  * type, so its values can be read without a cast.
- *
- * @typeParam T - The type the guard checks each value for.
  *
  * @example
  * ```ts

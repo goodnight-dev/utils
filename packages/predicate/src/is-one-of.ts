@@ -4,15 +4,15 @@
  * `NaN`, and `0` matches `-0`. Unlike `includes` on a read-only array of
  * literals, it takes any value, with no cast at the call site, and narrows it.
  *
+ * @typeParam T - The type of `allowed`: given a literal, a read-only tuple of
+ * its elements' literal types.
+ *
  * @param value - The value to test.
  * @param allowed - The allowed values. Given as a literal, its elements keep
  * their literal types, so `['fast', 'safe']` allows `'fast' | 'safe'`.
  * @returns `true` when `value` is one of `allowed`; `false` otherwise. As a
  * type guard, a `true` result narrows `value` to the type of `allowed`'s
  * elements.
- *
- * @typeParam T - The type of `allowed`: given a literal, a read-only tuple of
- * its elements' literal types.
  *
  * @example
  * ```ts

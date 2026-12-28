@@ -4,14 +4,14 @@
  * `undefined`, so `[, 'a']` is not an array of strings, where a check built on
  * `every` would skip the hole and say it is.
  *
+ * @typeParam T - The type the guard checks each element for.
+ *
  * @param value - The value to test.
  * @param isItem - The type guard each element must pass.
  * @returns `true` when `value` is an array and `isItem` returns `true` for the
  * element at every index; `false` otherwise. As a type guard, a `true` result
  * narrows `value` to a read-only array of the guard's type, so its elements can
  * be read without a cast.
- *
- * @typeParam T - The type the guard checks each element for.
  *
  * @example
  * ```ts

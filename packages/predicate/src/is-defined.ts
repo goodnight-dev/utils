@@ -4,14 +4,14 @@
  * `false`), which is what separates it from a truthiness check like
  * `filter(Boolean)`.
  *
+ * @typeParam T - The type of the value, which a `true` result rids of
+ * `undefined` and `null`.
+ *
  * @param value - The value to test.
  * @returns `true` when the value is neither `undefined` nor `null`; `false`
  * otherwise. As a type guard, a `true` result narrows `value` to
  * `NonNullable<T>`, so `array.filter(isDefined)` turns a `(T | undefined)[]`
  * into a `T[]`.
- *
- * @typeParam T - The type of the value, which a `true` result rids of
- * `undefined` and `null`.
  *
  * @example
  * ```ts

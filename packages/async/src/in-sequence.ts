@@ -15,6 +15,9 @@ import { isAsyncIterable } from './is-async-iterable';
  * source as well: its `return` method runs, so a generator's `finally` blocks
  * run and no further item is pulled.
  *
+ * @typeParam T - The type of the items.
+ * @typeParam R - The type each step's promise resolves to.
+ *
  * @param items - The items to step through: an async iterable, iterated with
  * `for await`, or a synchronous one (an array, a `Set`, a generator), iterated
  * with `for...of`. Synchronous items reach `step` as they are, promises
@@ -29,9 +32,6 @@ import { isAsyncIterable } from './is-async-iterable';
  *
  * @yields {R} Each step's result, in the order of the items, once its step
  * has settled.
- *
- * @typeParam T - The type of the items.
- * @typeParam R - The type each step's promise resolves to.
  *
  * @example
  * ```ts

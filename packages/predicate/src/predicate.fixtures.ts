@@ -205,10 +205,9 @@ export function isString(item: unknown): item is string {
  * guard narrows a union starts from the union through this: the compiler
  * checks that the value is a `T`, where an assertion would only claim it.
  *
+ * @typeParam T - The wider type the value is given.
  * @param value - The value, of a type that `T` takes in.
  * @returns `value`.
- *
- * @typeParam T - The wider type the value is given.
  */
 export function widen<T>(value: T): T {
   return value;
