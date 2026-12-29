@@ -10,6 +10,9 @@ import { runInSequence } from './run-in-sequence';
  * Items are pulled one at a time, each after the step before it settles, so a
  * source that the steps themselves extend, such as a work queue, is seen whole.
  *
+ * @typeParam T - The type of the items.
+ * @typeParam R - The type each step's promise resolves to.
+ *
  * @param items - The items to step through: an async iterable, iterated with
  * `for await`, or a synchronous one (an array, a `Set`, a generator), iterated
  * with `for...of`. Synchronous items reach `step` as they are, promises
@@ -21,9 +24,6 @@ import { runInSequence } from './run-in-sequence';
  * If a step rejects (or throws), no later item is pulled, the source is closed
  * through its `return` method, and the promise rejects with that error. An
  * error the source itself throws rejects it too.
- *
- * @typeParam T - The type of the items.
- * @typeParam R - The type each step's promise resolves to.
  *
  * @example
  * ```ts

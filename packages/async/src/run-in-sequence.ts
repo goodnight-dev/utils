@@ -16,6 +16,9 @@ import { isAsyncIterable } from './is-async-iterable';
  * pulled one at a time, after the step before them settles, so a source that
  * grows while the loop runs is seen whole.
  *
+ * @typeParam T - The type of the items.
+ * @typeParam R - The type each step's promise resolves to.
+ *
  * @param items - An async iterable, iterated with `for await`, or a synchronous
  * iterable, iterated with `for...of`. Synchronous items reach `step` as they
  * are, promises included; `for await` would await each one first.
@@ -26,9 +29,6 @@ import { isAsyncIterable } from './is-async-iterable';
  * rejects (or throws), no later item is pulled, the source is closed through
  * its `return` method, and the promise rejects with that error. An error the
  * source itself throws rejects it too.
- *
- * @typeParam T - The type of the items.
- * @typeParam R - The type each step's promise resolves to.
  *
  * @example
  * ```ts

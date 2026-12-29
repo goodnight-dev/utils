@@ -13,6 +13,8 @@ import { runInSequence } from './run-in-sequence';
  * Nothing is kept per item, so a long or endless async source runs in constant
  * memory.
  *
+ * @typeParam T - The type of the items.
+ *
  * @param items - The items to step through: an async iterable, iterated with
  * `for await`, or a synchronous one (an array, a `Set`, a generator), iterated
  * with `for...of`. Synchronous items reach `step` as they are, promises
@@ -24,8 +26,6 @@ import { runInSequence } from './run-in-sequence';
  * rejects (or throws), no later item is pulled, the source is closed through
  * its `return` method, and the promise rejects with that error. An error the
  * source itself throws rejects it too.
- *
- * @typeParam T - The type of the items.
  *
  * @example
  * ```ts

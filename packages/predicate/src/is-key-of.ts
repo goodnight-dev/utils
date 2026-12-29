@@ -3,6 +3,9 @@
  * properties. Inherited names do not count: `'toString'` and `'constructor'`
  * are not keys of `{}`, though the `in` operator says they are.
  *
+ * @typeParam T - The type of `object`, whose keys a `true` result narrows
+ * `value` to.
+ *
  * @param value - The value to test.
  * @param object - The object whose own keys are allowed.
  * @returns `true` when `value` is a string that names an own property of
@@ -10,9 +13,6 @@
  * included. As a type guard, a `true` result
  * narrows `value` to the object's keys as strings, a numeric key such as `1`
  * as `'1'`, so it can index the object without a cast.
- *
- * @typeParam T - The type of `object`, whose keys a `true` result narrows
- * `value` to.
  *
  * @example
  * ```ts
